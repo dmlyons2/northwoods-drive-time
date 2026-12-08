@@ -1,0 +1,36 @@
+slug,name,street,city,zip,lat,lon,geocode_source
+aurora-two-rivers-memory-assessment-clinic,Aurora Two Rivers Memory Assessment Clinic,2219 Garfield St.,Two Rivers,54241,44.153909799954,-87.557966844533,census_batch
+center-for-senior-health-and-longevity,Center for Senior Health and Longevity,36500 Aurora Dr.,Oconomowoc,53066,43.0656744,-88.4672145,nominatim
+door-county-memory-care,Door County Memory Care,323 S. 18th Ave.,Sturgeon Bay,54235,44.833103476181,-87.351543138689,census_batch
+essentia-health-ashland,Essentia Health Ashland,1625 Maple Lane,Ashland,54806,46.56693299729,-90.889725011508,census_batch
+froedtert-and-medical-college-of-wisconsin-geriatric-psychiatry-clinic,Froedtert and Medical College of Wisconsin Geriatric Psychiatry Clinic,W129 N7055 Northfield Dr.,Menomonee Falls,53051,43.14279684122,-88.070554790549,census_batch
+froedtert-and-medical-college-of-wisconsin-neurology-memory-disorders-clinic,Froedtert and Medical College of Wisconsin Neurology Memory Disorders Clinic,9200 W Wisconsin Ave,Wauwatosa,53226,43.038416313394,-88.031655405557,census_batch
+froedtert-and-medical-college-wi-mil18,Froedtert and Medical College of Wisconsin Geriatrics Memory Disorders Clinic,8700 W. Wisconsin Avenue,Wauwatosa,53226,43.038620236423,-88.019805798783,census_batch
+green-bay-va-bro07,Green Bay VA Health Care Center – Memory Assessment Clinic,2851 University Ave.,Green Bay,54301,44.523370506166,-87.940771041251,census_batch
+lakeshore-memory-clinic,Lakeshore Memory Clinic,1635 South 21st St.,Manitowoc,54220,44.079590136555,-87.674738990194,census_batch
+latino-geriatric-center-memory-clinic,Latino Geriatric Center Memory Clinic,730 W. Washington Street,Milwaukee,53204,43.020198935484,-87.92014099692,census_batch
+madison-veterans-administration-memory-assessment-clinic,Madison Veterans Administration Memory Assessment Clinic,2500 Overlook Terrace,Madison,53705,43.074013602825,-89.428971349434,census_batch
+marshfield-clinic-memory-disorders-clinic-eau-claire,Marshfield Clinic Memory Disorders Clinic – Eau Claire,2116 Craig Road,Eau Claire,54701,44.796476594151,-91.519147658887,census_batch
+marshfield-clinic-memory-disorders-clinic-rice-lake,Marshfield Clinic Memory Disorders Clinic – Rice Lake,1215 Knapp Center,Rice Lake,54868,45.509208404294,-91.752387414616,census_batch
+marshfield-memory-disorders-clinic,Marshfield Clinic Cognitive Neurology and Memory Disorders Clinic,611 N. Saint Joseph Avenue,Marshfield,54449,44.675958657982,-90.179978190853,census_oneline
+mayo-clinic-health-system-dementia-program,Mayo Clinic Health System Dementia Program,800 W. Avenue South,La Crosse,54601,43.8035760459,-91.239626750586,census_oneline
+mayo-clinic-health-system-memory-care-clinic,Mayo Clinic Health System Memory Care Clinic,"1400 Bellinger Street, 5th Floor Neurosciences",Eau Claire,54703,44.814195270572,-91.511391733959,census_batch
+mile-bluff-memory-assessment-clinic,Mile Bluff Memory Assessment Clinic,1040 Division St.,Mauston,53948,43.783554879234,-90.076743754149,census_batch
+milwaukee-va-geriatrics-outpatient,Milwaukee VA Geriatrics Outpatient Consult Clinic,5000 W National Ave,Milwaukee,53295,43.020268571228,-87.972172511791,census_batch
+milwaukee-va-geropsychiatry-residency-clinic,Milwaukee VA Geropsychiatry Residency Clinic,5000 W National Ave,Milwaukee,53295,43.020268571228,-87.972172511791,census_batch
+mind-clinic,MiND Clinic,1900 South Ave.,La Crosse,54601,43.795155163737,-91.246977572472,census_batch
+monroe-clinic-memory-center,Monroe Clinic Memory Center,515 22nd Ave.,Monroe,53566,42.607643910829,-89.632681422559,census_batch
+mosaic-family-health-fox-valley-family-medicine,Mosaic Family Health – Fox Valley Family Medicine,100 N. Oneida Street,Appleton,,44.262462373314,-88.405863088856,census_batch
+neuroscience-group,Neuroscience Group,1305 W. American Drive,Neenah,54956,44.221683308011,-88.491281616521,census_batch
+prevea,Prevea Health Clinic,1821 S. Webster Ave.,Green Bay,54301,44.487683722169,-88.019397694215,census_batch
+prohealth-care-senior-health-services,Prohealth Care Senior Health Services,"721 American Avenue, Suite 508",Waukesha,53188,43.012082326822,-88.242581544834,census_batch
+richland-hospital-clinic,Richland Hospital Clinic,333 East Second St.,Richland Center,53581,43.339048368108,-90.382394623671,census_batch
+southwest-health-center-memory-diagnostic-clinic,Southwest Health Center Memory Diagnostic Clinic,1400 East Side Rd,Platteville,53818,42.721106451798,-90.455834681423,census_batch
+st-croix-memory,St. Croix Health Memory Clinic,216 S. Adam Street,Saint Croix Falls,54024,45.407057220403,-92.643388883613,census_batch
+uw-health-east,UW Health Geriatrics Clinic East Terrace,5249 E. Terrace Dr.,Madison,53718,43.14448071263,-89.290486464867,census_batch
+uw-health-fitchburg,UW Health Geriatrics Clinic Fitchburg,5443 E. Cheryl Parkway,Fitchburg,53711,43.004844540285,-89.419979916235,census_batch
+uw-health-geriatrics-clinic-eastpark,UW Health Geriatrics Clinic Eastpark,"4621 Eastpark Blvd, South Tower, 6 floor, Clinic A",Madison,53718,43.153668579262,-89.303107028893,census_batch
+uw-health-neurology-clinic-eastpark,UW Health Neurology Clinic Eastpark,4621 Eastpark Blvd,Madison,53718,43.153668579262,-89.303107028893,census_batch
+uw-health-neurology-park-street,UW Health Neurology Memory Clinic – 20 S. Park,20 S. Park St.,Madison,53715,43.067360485908,-89.400997052657,census_batch
+uw-health-neurology,UW Health Neurology Memory Clinic,600 Highland Ave.,Madison,53792,43.077156159602,-89.429170510732,census_batch
+uw-health-specialty-clinic-sauk-prairie,UW Health Specialty Clinic – Sauk Prairie,"250 26th Street, Suite 120",Prairie Du Sac,53578,43.2892836,-89.7559973,nominatim_neighbor_260

@@ -1,0 +1,9 @@
+county,geoid,o_lat,o_lon,osrm_min,clinic,street,city,d_lat,d_lon
+Florence,55037190200,45.779901,-88.2386,146.0,green-bay-va-bro07,2851 University Ave.,Green Bay,44.523370506166,-87.940771041251
+Vilas,55125950700,45.927407,-89.642287,150.8,essentia-health-ashland,1625 Maple Lane,Ashland,46.56693299729,-90.889725011508
+Oneida,55085971500,45.647075,-89.410503,135.8,marshfield-memory-disorders-clinic,611 N. Saint Joseph Avenue,Marshfield,44.675958657982,-90.179978190853
+Langlade,55067960600,45.140044,-89.161643,119.1,marshfield-memory-disorders-clinic,611 N. Saint Joseph Avenue,Marshfield,44.675958657982,-90.179978190853
+Price,55099970200,45.935694,-90.442512,81.6,essentia-health-ashland,1625 Maple Lane,Ashland,46.56693299729,-90.889725011508
+Forest,55041950300,45.562744,-88.841748,152.8,green-bay-va-bro07,2851 University Ave.,Green Bay,44.523370506166,-87.940771041251
+Brown,55009002001,44.497569,-87.961329,8.3,green-bay-va-bro07,2851 University Ave.,Green Bay,44.523370506166,-87.940771041251
+Douglas,55031030200,46.580575,-92.067895,93.2,essentia-health-ashland,1625 Maple Lane,Ashland,46.56693299729,-90.889725011508
