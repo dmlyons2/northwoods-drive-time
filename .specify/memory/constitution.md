@@ -77,8 +77,9 @@ Rationale: reproducibility is how a reviewer, or Dave later, verifies that Princ
 - Features follow the spec-kit flow: specify, clarify as needed, plan, tasks, implement.
 - Each `/speckit-plan` MUST include a Constitution Check against Principles I through V.
 - Before publishing, re-check every factual claim and citation on the page against its source.
-- Before submitting, self-score the entry against the four BTAA rubric categories and record
-  the scores and the weakest area in the feature folder.
+- Before submitting, self-score the entry against the four categories of the BTAA 2026 rubric
+  (https://btaa.org/docs/default-source/research-data/btaa-ldw-2026-data-viz-scoring.pdf) and
+  record the scores and the weakest area in the feature folder.
 - Commits use single-line Conventional Commits messages.
 
 ## Governance
@@ -92,4 +93,4 @@ amendment.
 - A plan or task that conflicts with a principle MUST either change to comply or document a
   justified exception in the plan's Complexity Tracking section.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.0.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-11
