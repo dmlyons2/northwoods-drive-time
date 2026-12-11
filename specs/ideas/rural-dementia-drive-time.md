@@ -79,7 +79,7 @@ One static map of Wisconsin, shaded by drive time to the nearest WAI memory clin
 
 - Challenge: https://data.wisc.edu/love-data-week/buckys-data-viz-challenge/
 - BTAA faculty championship: https://btaa.org/technology/love-data-week/data-viz-faculty-championship
-- BTAA 2026 scoring rubric: `reference/btaa-ldw-2026-data-viz-scoring.pdf`
+- BTAA 2026 scoring rubric: https://btaa.org/docs/default-source/research-data/btaa-ldw-2026-data-viz-scoring.pdf
 - Alzheimer's Association Wisconsin prevalence: https://www.alz.org/getmedia/0618d96c-e04d-4227-86e6-a0f157f4a997/wi_prevalence-map-and-spreadsheet.pdf
 - DHS dementia projections (P-01049): https://www.dhs.wisconsin.gov/publications/p01049.pdf
 - WAI memory clinic network list: https://wai.wisc.edu/memory-clinic-network-list/
