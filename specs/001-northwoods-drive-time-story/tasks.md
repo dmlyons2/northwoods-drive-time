@@ -1,0 +1,237 @@
+---
+
+description: "Task list for the Northwoods memory clinic drive-time story"
+---
+
+# Tasks: Northwoods memory clinic drive-time story
+
+**Input**: Design documents from `specs/001-northwoods-drive-time-story/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
+
+**Tests**: The spec does not ask for test-first development. Test tasks are included only where the plan and quickstart name a check that proves a requirement: the pipeline build checks (contract `story-data.md`) and the page checks (contract `page.md`, quickstart steps 3 and 4).
+
+**Organization**: Tasks are grouped by user story so each story can be built and checked on its own.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependency on unfinished tasks)
+- **[Story]**: The user story the task serves (US1 to US4)
+- **Dave:** marks a task only Dave can do (an account, a message to someone, a judgment call)
+
+## Path Conventions
+
+Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `site/` (static page, draws only `site/public/data/`). Derived tables go to `data/interim/` (tracked). Downloads and caches go to `data/raw/` (ignored).
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Project skeletons and the AI-use record
+
+- [ ] T001 Create the `uv` project in `pipeline/pyproject.toml` (Python 3.12, pytest as a dev dependency) with the package folder `pipeline/pipeline/__init__.py`
+- [ ] T002 [P] Create the Vite project in `site/package.json` with D3, Scrollama, Vite, mapshaper, Playwright, and `@axe-core/playwright`, plus `dev`, `build`, and `check` scripts, and a stub `site/index.html`
+- [ ] T003 [P] Add `site/node_modules/`, `site/dist/`, and `pipeline/.venv/` to `.gitignore`
+- [ ] T004 [P] Create `pipeline/pipeline/config.py` with the data paths, the Valhalla base URL, the matrix batch size (about 20 origins per request, research R1), a generic User-Agent, and the band cut points for `data-model.md` Trip.band
+- [ ] T005 [P] Start the AI-use log in `specs/001-northwoods-drive-time-story/ai-use.md` (constitution Contest Constraints), with entries back to the idea-shaping session, and keep adding to it as work goes on
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: The pipeline that produces `story.json` and the map files, and the page shell that loads them. Every user story reads these.
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete.
+
+### Inputs that need Dave or a browser
+
+- [ ] T006 Dave: get a free Census API key and export `CENSUS_API_KEY`, or say to use the bulk DHC fallback (research R5). Record which in `pipeline/README.md`
+- [ ] T007 [P] Search by hand for memory clinics within about 2 hours of the Wisconsin border in Michigan's Upper Peninsula and northeastern Minnesota, starting with Iron Mountain, Ironwood, and Duluth. Record each candidate in `data/interim/border_clinics.csv` with `data-model.md` Clinic.source_url, Clinic.access, Clinic.state, and address (research R3)
+- [ ] T008 [P] Check about 20 trips by hand in Google Maps, covering `data-model.md` Check trip.setting values rural, small_city, and urban. Include the Forest County origin to Prevea Health Clinic in Green Bay and a Madison origin to its nearest public clinic. Record `data-model.md` Check trip.label, Check trip.geoid, Check trip.clinic_id, Check trip.reference_minutes, Check trip.reference_service, and Check trip.checked in `data/interim/check_trips.csv`, carrying forward the 8 trips in `data/interim/validation_results.csv` (research R2)
+
+### Pipeline
+
+- [ ] T009 [P] Implement `pipeline/pipeline/clinics.py`: read `data/interim/wai_clinics_geocoded.csv` and `data/interim/border_clinics.csv`, merge duplicate sites (Marshfield), and set `data-model.md` Clinic.clinic_id, Clinic.name, Clinic.street, Clinic.city, Clinic.zip, Clinic.lat, Clinic.lon, Clinic.network, Clinic.access (the 4 VA clinics are restricted), Clinic.included (FR-006), Clinic.state, Clinic.source_url, Clinic.retrieved, and Clinic.geocode_source. Geocode border clinics. Write `data/interim/clinics.csv`
+- [ ] T010 [P] Implement `pipeline/pipeline/origins.py`: read `data/raw/census_cenpop/CenPop2020_Mean_TR55.txt` and set `data-model.md` Origin.geoid, Origin.county_fips, Origin.county_name, Origin.lat, Origin.lon, and Origin.pop_total. Fetch DHC table P12 for Origin.pop_65plus through the Census API, or the bulk files when no key is set, caching to `data/raw/census_dhc/`. Write `data/interim/origins.csv`. The cached `p12_65plus_bg55.json` is empty, so it must not be reused
+- [ ] T011 Implement `pipeline/pipeline/routing.py`: Valhalla `/sources_to_targets` in batches of origins against all included clinics, and `/route` with shape for named trips. Cache each request and response under `data/raw/valhalla/` with a retrieval date. Set `data-model.md` Trip.unroutable when an origin cannot snap to a road (depends on T009, T010)
+- [ ] T012 Implement `pipeline/pipeline/calibrate.py`: get the Valhalla time for each check trip in `data/interim/check_trips.csv` (`data-model.md` Check trip.valhalla_minutes), compute the median ratio, and write `data/interim/calibration.json` with the factor and trip count (depends on T008, T011)
+- [ ] T013 Add nearest-clinic selection to `pipeline/pipeline/routing.py`: for each origin, set `data-model.md` Trip.geoid, Trip.clinic_id, Trip.raw_minutes, Trip.minutes (calibrated), Trip.band, Trip.runner_up_clinic_id, Trip.runner_up_minutes, and Trip.border_closer (FR-007). Write `data/interim/trips.csv` (depends on T012)
+- [ ] T014 [P] Create `data/interim/sources.csv` with one row per source in research R10, filling `data-model.md` Source record.name, Source record.publisher, Source record.vintage, Source record.url, Source record.retrieved, Source record.terms, and Source record.page_obligation. Leave the WAI `terms` as "pending confirmation" until T042 resolves it
+- [ ] T015 [P] Implement `pipeline/pipeline/shapes.py`: download the 2020 Census cartographic boundary files for Wisconsin tracts, counties, and state, plus primary roads, into `data/raw/census_shapes/`, and simplify them with mapshaper. Write `site/public/data/tracts.topojson` carrying only `data-model.md` Trip.band per tract, and `site/public/data/context.topojson` with clinic points where `data-model.md` Clinic.included is true (depends on T013)
+- [ ] T016 Implement `pipeline/pipeline/story.py`: apply the `data-model.md` Northwoods rule (drop a county with Trip.border_closer set or a calibrated time under 90 minutes), build the `data-model.md` Story trip records for beats one and two with Story trip.beat, Story trip.origin_label, Story trip.geoid, Story trip.clinic_id, Story trip.minutes, and a simplified Story trip.route, and write `story.json`, `route-beat1.geojson`, `route-beat2.geojson`, and `sources.json` to `site/public/data/` per `contracts/story-data.md` (depends on T013, T014)
+- [ ] T017 Implement `pipeline/pipeline/build.py` as the single entry point from raw data to `site/public/data/`, and make it fail with the rule name when any build check in `contracts/story-data.md` is false (depends on T009 to T016)
+- [ ] T018 [P] Write `pipeline/tests/test_build_checks.py` covering the four contract build checks: every story trip passes SC-002 against `check_trips.csv`, no restricted clinic is shipped or used as a destination, no Northwoods county has `border_closer` set, and every source has non-empty `terms`. Add a check that no shipped file carries tract-level minutes or population (research R8)
+
+### Page shell
+
+- [ ] T019 Build the page shell in `site/index.html` and `site/src/main.js`: semantic sections for the first screen, the scroll story with three step elements, method, sources, and credits. Load `story.json` and `sources.json` and fail visibly if they are missing (depends on T017)
+- [ ] T020 [P] Set base typography, spacing, and color tokens in `site/styles.css`, including a 4-step sequential palette for the bands (checked in T036)
+
+**Checkpoint**: `uv run --project pipeline python -I -m pipeline.build` writes every file in `contracts/story-data.md` with all build checks passing, and the page shell loads them.
+
+---
+
+## Phase 3: User Story 1 - Get the headline from the first screen (Priority: P1) 🎯 MVP
+
+**Goal**: A first-time viewer gets the Northwoods finding within about 10 seconds, before scrolling.
+
+**Independent Test**: Show only the first screen to someone who has not seen it, hide it after 10 seconds, and ask for the finding (spec Story 1).
+
+- [ ] T021 [P] [US1] Implement the drive-time clock in `site/src/clock.js`: show minutes as hours and minutes, accept a progress value from 0 to 1, and render the beat-one `minutes` from `story.json` at full progress
+- [ ] T022 [P] [US1] Implement the Wisconsin locator in `site/src/map.js`: draw the state and county lines from `context.topojson` and mark the counties in `story.json` `northwoods_counties`
+- [ ] T023 [US1] Lay out the first screen in `site/index.html` and `site/styles.css`: the headline as the page's main heading, the clock at its final value, and the locator, all inside the viewport at 1366 by 768 and 390 by 844 (FR-001, FR-019) (depends on T021, T022)
+- [ ] T024 [US1] Write `site/tests/first-screen.spec.js` with Playwright: at both viewports, assert that the headline, clock, and locator are inside the viewport with no scrolling (contract `page.md`, First screen)
+
+**Checkpoint**: The first screen alone delivers the headline. This is the smallest piece worth deploying.
+
+---
+
+## Phase 4: User Story 2 - Feel the trip through the guided story (Priority: P2)
+
+**Goal**: Three scroll beats: the Crandon-area trip with route and clock in step, the Madison comparison, and the statewide map.
+
+**Independent Test**: Scroll top to bottom and back, and confirm each beat's end state matches `story.json` (spec Story 2).
+
+- [ ] T025 [US2] Dave: write or approve the beat copy and the composite caregiver's name in `site/index.html` step elements, including the visible composite label from `story.json` `caregiver_label` (FR-008). No recommendations or need rankings (FR-009)
+- [ ] T026 [US2] Set up Scrollama in `site/src/beats.js` with step enter, exit, and progress handlers and a resize handler. Render each beat from its own state, not from the previous beat, so scrolling back restores it (spec Story 2, scenario 4)
+- [ ] T027 [US2] Add beat one to `site/src/map.js` and `site/src/beats.js`: draw `route-beat1.geojson` progressively with scroll progress and advance the clock from `site/src/clock.js` in step, ending at the published minutes (FR-003) (depends on T026)
+- [ ] T028 [US2] Add beat two to `site/src/map.js` and `site/src/beats.js`: draw `route-beat2.geojson` and show the Madison and Crandon-area times so both read at once (FR-004) (depends on T027)
+- [ ] T029 [US2] Add beat three to `site/src/map.js`: shade `tracts.topojson` by band with direct band labels, mark included clinics, show a legend, restate the headline, and annotate the 65-and-older count in the 90-minute-or-more band from `story.json` (FR-005) (depends on T026)
+- [ ] T030 [US2] Write `site/tests/beats.spec.js` with Playwright: scroll through all beats, assert each end state, then scroll back and assert beats one and two re-render correctly
+
+**Checkpoint**: The full story works by scrolling, on phone and laptop.
+
+---
+
+## Phase 5: User Story 3 - Experience the story without animation or sight (Priority: P3)
+
+**Goal**: Keyboard, screen reader, and reduced-motion users get every beat's finding and number.
+
+**Independent Test**: Complete the story by keyboard only, with VoiceOver, and with reduced motion on (spec Story 3).
+
+- [ ] T031 [US3] Add the reduced-motion path to `site/src/beats.js`: when `prefers-reduced-motion: reduce` is set, show each beat's end state on entry with no animation (FR-015)
+- [ ] T032 [P] [US3] Write `site/scripts/render-static.js` to capture each beat's end state as an image in `site/public/img/`, and add a no-script fallback in `site/index.html` that shows those images with their text (contract `page.md`, Reduced motion and no-script)
+- [ ] T033 [P] [US3] Add per-beat text equivalents and map alt text from `story.json` `alt_text` in `site/index.html` and `site/src/main.js` (FR-016)
+- [ ] T034 [US3] Make every step and link keyboard reachable with visible focus, and add a skip link to the method and sources, in `site/index.html` and `site/styles.css` (FR-018)
+- [ ] T035 [US3] Write `site/tests/a11y.spec.js` with Playwright and axe-core: no WCAG 2.2 AA violations, and with reduced motion emulated, beats show end states with no animation
+- [ ] T036 [P] [US3] Write `site/scripts/check-palette.js` to check band and text colors for WCAG 2.2 AA contrast and for distinguishability under common color-vision deficiencies, and wire it into `npm run check` (FR-017)
+- [ ] T037 [US3] Run the manual keyboard, VoiceOver, and reduced-motion passes from quickstart step 3 and record results in `specs/001-northwoods-drive-time-story/a11y-check.md`
+
+**Checkpoint**: Every beat's finding is reachable without sight, without a mouse, and without motion.
+
+---
+
+## Phase 6: User Story 4 - Check the method and sources (Priority: P4)
+
+**Goal**: A judge can find every source, the method, its calibration, and its limits on the page.
+
+**Independent Test**: Ask someone unfamiliar with the project to find the clinic list source, the population data year, and how drive time was calculated (spec Story 4).
+
+- [ ] T038 [US4] Write the method note in `site/index.html`: the clinic rule (public clinics only, VA excluded, border check), trip origins, Valhalla with OpenStreetMap, the calibration factor and per-trip error, the Northwoods county list, unroutable origins, typical-conditions timing, and the composite caregiver. Fill numbers from `story.json`, not by hand (FR-011)
+- [ ] T039 [P] [US4] Render the sources list and the "© OpenStreetMap contributors" attribution from `sources.json` in `site/src/main.js` (FR-011, research R10)
+- [ ] T040 [P] [US4] Add the AI-use statement, drawn from `specs/001-northwoods-drive-time-story/ai-use.md`, and the author credits to `site/index.html`. Dave: confirm who is credited (FR-013, FR-014)
+- [ ] T041 [US4] Write `site/tests/method.spec.js` with Playwright: every `sources.json` entry is listed with a working link, the method note shows the calibration factor and the Northwoods counties, and the page has no download control (FR-020)
+- [ ] T042 [US4] Dave: email WAI to confirm the clinic list may be cited in a public visualization, and ask about the Rhinelander clinic. Record the answer in the WAI row's `terms` in `data/interim/sources.csv` (research R10, constitution Principle II)
+
+**Checkpoint**: Sources, method, limits, AI use, and credits are all on the page.
+
+---
+
+## Phase 7: Polish & Submission
+
+**Purpose**: Checks and steps that span stories and lead to submission
+
+- [ ] T043 [P] Write `site/scripts/thumbnail.js` to render the first screen to `site/dist/thumbnail.png`, then check that the headline is legible at gallery thumbnail size (FR-021, research R12)
+- [ ] T044 [P] Check that the first screen is readable within 3 seconds on a throttled connection for both viewports, and record the result in `specs/001-northwoods-drive-time-story/a11y-check.md` (SC-004)
+- [ ] T045 Dave: run the 10-second test with 5 people who have not seen the piece and record answers in `specs/001-northwoods-drive-time-story/ten-second-test.md` (SC-001)
+- [ ] T046 Confirm T042 has an answer. If WAI declines or does not reply, decide with Dave whether to proceed on the public-facts basis and record the decision in `data/interim/sources.csv`
+- [ ] T047 Dave: confirm the GitHub account and public repository, then add `.github/workflows/pages.yml` to build `site/` and deploy to GitHub Pages (research R9). The first deploy waits for Dave's go-ahead
+- [ ] T048 Open the deployed URL in a private window and confirm no login, no download control, and a working first screen. Record in `specs/001-northwoods-drive-time-story/a11y-check.md` (FR-020)
+- [ ] T049 Re-check every number and claim on the live page against `data/interim/` and the cited sources, and record each in `specs/001-northwoods-drive-time-story/fact-check.md` (SC-006, constitution workflow gate)
+- [ ] T050 Self-score the four BTAA rubric categories and record the scores and weakest area in `specs/001-northwoods-drive-time-story/rubric-self-score.md` (FR-022)
+- [ ] T051 Draft the submission title and a description of 250 words or fewer in `specs/001-northwoods-drive-time-story/submission.md`, then Dave submits the Google Form with the thumbnail and URL before 11:59 pm Wednesday, January 6, 2027 (FR-021, SC-007)
+- [ ] T052 Run every step in `specs/001-northwoods-drive-time-story/quickstart.md` from a clean clone and fix anything that fails
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: No dependencies.
+- **Foundational (Phase 2)**: Depends on Setup. Blocks every user story, because every story reads `story.json`.
+- **User stories (Phases 3 to 6)**: All depend on Foundational. US2 builds on the clock and map modules from US1. US3 and US4 can run alongside US2.
+- **Polish (Phase 7)**: Depends on US1 and US2 at minimum. Submission (T051) depends on everything before it.
+
+### Critical path
+
+T001 → T009, T010 → T011 → T012 (which also needs the hand checks in T008) → T013 → T016 → T017 → T019 → T021 to T023 → T026 to T029 → T047 → T049 → T051
+
+The hand-checked trips (T008) sit on the critical path because calibration (T012) needs them. Start T007 and T008 on day one.
+
+### User Story Dependencies
+
+- **US1 (P1)**: After Foundational. No dependency on other stories.
+- **US2 (P2)**: After Foundational. Reuses `clock.js` (T021) and `map.js` (T022) from US1.
+- **US3 (P3)**: After Foundational. Its tasks touch beats from US2, so its tests (T035) run after T029.
+- **US4 (P4)**: After Foundational. Independent of US2 and US3.
+
+### Within Each User Story
+
+- Data before page. Page modules before layout. Layout before tests that measure it.
+
+### Parallel Opportunities
+
+- Setup: T002, T003, T004, and T005 together after T001.
+- Foundational: T007, T008, T009, T010, and T014 together. T015 and T018 once trips exist.
+- US1: T021 and T022 together.
+- US3: T032, T033, and T036 together.
+- US4: T039 and T040 together, and the whole story alongside US2.
+- Polish: T043 and T044 together.
+
+---
+
+## Parallel Example: Foundational inputs
+
+```text
+Task: "Search for border memory clinics and record them in data/interim/border_clinics.csv" (T007)
+Task: "Check about 20 trips in Google Maps and record them in data/interim/check_trips.csv" (T008)
+Task: "Implement pipeline/pipeline/clinics.py" (T009)
+Task: "Implement pipeline/pipeline/origins.py" (T010)
+Task: "Create data/interim/sources.csv" (T014)
+```
+
+## Parallel Example: User Story 1
+
+```text
+Task: "Implement the drive-time clock in site/src/clock.js" (T021)
+Task: "Implement the Wisconsin locator in site/src/map.js" (T022)
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Complete Phase 1 and Phase 2. The pipeline numbers are the real work.
+2. Complete Phase 3: the first screen alone.
+3. **Stop and validate**: run a 10-second test with one or two people.
+4. A first-screen-only page is a valid fallback entry if time runs short, because it carries the headline.
+
+### Incremental Delivery
+
+1. Setup and Foundational: numbers exist and pass the build checks.
+2. US1: the first screen carries the headline.
+3. US2: the guided story, which is what earns the creativity score.
+4. US3 and US4: accessibility and transparency, both scored by the rubric and required by the constitution.
+5. Polish: deploy, check, self-score, submit.
+
+---
+
+## Notes
+
+- [P] tasks touch different files and have no unfinished dependencies.
+- Tasks marked **Dave:** need Dave. Claude prepares the material but does not send, publish, or submit.
+- Commit after each task or logical group with a single-line Conventional Commits message.
+- Every number on the page comes from `story.json`. A number typed into HTML is a bug.
