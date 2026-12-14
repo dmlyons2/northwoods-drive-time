@@ -51,6 +51,25 @@ test("the whole flow works by keyboard and matches places.json", async ({ page }
   await expect(page.locator("#map .clinic--picked")).toHaveCount(1);
 });
 
+// T078: near the state line the finder names the closer clinic across it, from places.json.
+test("a border place names the closer clinic across the state line", async ({ page }) => {
+  const data = await ready(page);
+  const place = data.places.find((p) => p.name === "Superior" && p.kind === "city");
+  expect(place.border).toBeTruthy();
+  const bc = data.border_clinics[place.border[0]];
+  await page.locator("#finder-input").fill("Superior");
+  await page.locator("#finder-list [role=option]").filter({ hasText: "Superior (city), Douglas County" }).click();
+  const note = page.locator("#finder-border");
+  await expect(note).toBeVisible();
+  await expect(note).toContainText(`${bc.name} in ${bc.city}, ${bc.state}`);
+  await expect(note).toContainText(spokenMinutes(place.border[1]));
+  await expect(page.locator("#finder-result")).toContainText(`${bc.name} in ${bc.city}`);
+  // A place with no closer border clinic shows no note.
+  await page.locator("#finder-input").fill("Rhinelander");
+  await page.locator("#finder-list [role=option]").first().click();
+  await expect(note).toBeHidden();
+});
+
 test("typing sends nothing and leaves the address alone", async ({ page }) => {
   await ready(page);
   const url = page.url();

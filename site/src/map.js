@@ -114,10 +114,17 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   function hideTip() { tooltip.attr("hidden", true); }
 
   // A sign chip (handoff section 4): a filled box with an inset border, kept inside the map.
+  // `text` is a string or a list of parts. Parts are set apart by a middle dot with fixed gaps,
+  // because a plain space at this weight renders too narrow to read ("Green Bay ·Prevea").
   function chip(xy, text, { variant = "pine", anchor = "start", dx = 12, dy = 0 } = {}) {
     const g = layers.labels.append("g").attr("class", `chip chip--${variant}`);
-    const t = g.append("text").attr("class", "chip__text").text(text);
-    const w = t.node().getComputedTextLength();
+    const t = g.append("text").attr("class", "chip__text");
+    const parts = Array.isArray(text) ? text : [text];
+    parts.forEach((part, i) => {
+      if (i) t.append("tspan").attr("dx", 7).attr("aria-hidden", "true").text("·");
+      t.append("tspan").attr("dx", i ? 7 : 0).text(part);
+    });
+    const w = t.node().getBBox().width;
     const h = 28;
     const padX = 10;
     const boxW = w + padX * 2;
@@ -131,7 +138,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
       .attr("x", x).attr("y", y).attr("width", boxW).attr("height", h).attr("rx", 6);
     g.insert("rect", "text").attr("class", "chip__inner")
       .attr("x", x + 3).attr("y", y + 3).attr("width", boxW - 6).attr("height", h - 6).attr("rx", 4);
-    t.attr("x", x + padX).attr("y", y + h / 2 + 5.5);
+    t.attr("x", x + padX - t.node().getBBox().x).attr("y", y + h / 2 + 5.5);
     return g;
   }
 
@@ -186,7 +193,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     dot(start, "endpoint endpoint--origin", 7);
     if (progress < 1) dot(pts[pts.length - 1], "endpoint endpoint--origin", 5);
     chip(start, shortPlace(beat1.origin_label), { anchor: "middle", dy: -30 });
-    chip(end, `${beat1.clinic_city} · ${beat1.clinic_name}`, { anchor: right(end) ? "end" : "start", dy: 30 });
+    chip(end, [beat1.clinic_city, beat1.clinic_name], { anchor: right(end) ? "end" : "start", dy: 30 });
   }
 
   function renderBeat2() {
@@ -200,7 +207,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
       drawRoute(coords, 1, "route route--done");
       const s = projection(coords[0]);
       dot(s, "endpoint endpoint--origin", 6);
-      chip(s, `${shortPlace(beat.origin_label)} ${time}`, { variant, anchor: right(s) ? "end" : "start" });
+      chip(s, [shortPlace(beat.origin_label), time], { variant, anchor: right(s) ? "end" : "start" });
     }
   }
 
@@ -209,9 +216,30 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     const a = projection(route1[0]);
     const b = projection(route2[0]);
     dot(a, "endpoint endpoint--origin", 7);
-    chip(a, `${shortPlace(beat1.origin_label)} ${clockMinutes(beat1.minutes)}`, { variant: "accent", dy: 26, dx: 4 });
+    chip(a, [shortPlace(beat1.origin_label), clockMinutes(beat1.minutes)], { variant: "accent", dy: 26, dx: 4 });
     dot(b, "endpoint endpoint--madison", 6);
-    chip(b, `${shortPlace(beat2.origin_label)} ${formatMinutes(beat2.minutes)}`, { variant: "cream", dy: 26, dx: 4 });
+    chip(b, [shortPlace(beat2.origin_label), formatMinutes(beat2.minutes)], { variant: "cream", dy: 26, dx: 4 });
+  }
+
+  // A compact band key drawn inside the map (T081), so the key is on screen with the shading
+  // on phones too. The HTML legend in step three stays the readable one; this copy is hidden
+  // from screen readers.
+  function mapKey() {
+    const short = { lt30: "Under 30", "30to60": "30–60", "60to90": "60–90", ge90: "90+ min" };
+    const g = layers.labels.append("g").attr("class", "map-key").attr("aria-hidden", "true");
+    const rowH = 20;
+    const boxW = 104;
+    const boxH = 12 + rowH * 4;
+    const x = width - boxW - 8;
+    const y = 8;
+    g.append("rect").attr("class", "map-key__box").attr("x", x).attr("y", y)
+      .attr("width", boxW).attr("height", boxH).attr("rx", 6);
+    Object.keys(short).forEach((band, i) => {
+      const ry = y + 6 + i * rowH;
+      g.append("rect").attr("class", `map-key__swatch tract--${band}`)
+        .attr("x", x + 8).attr("y", ry + 3).attr("width", 22).attr("height", 14).attr("rx", 2);
+      g.append("text").attr("class", "map-key__text").attr("x", x + 38).attr("y", ry + 15).text(short[band]);
+    });
   }
 
   // Space above the phone finder card, in map coordinates; never less than 40% of the map.
@@ -226,12 +254,13 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     drawBase({ showTracts: true });
     layers.tracts.classed("layer--dim", dim);
     drawClinics(true);
+    mapKey();
     if (dim) return;
     const nw = tractFeatures.filter((d) => d.properties.band === "ge90");
     if (nw.length) {
       const c = path.centroid({ type: "FeatureCollection", features: nw });
       const xy = Number.isFinite(c[0]) ? c : projection([-89.0, 45.9]);
-      chip(xy, "Northwoods · 90+ min", { anchor: "middle", dy: -48 });
+      chip(xy, ["Northwoods", "90+ min"], { anchor: "middle", dy: -48 });
     }
     storyChips();
   }

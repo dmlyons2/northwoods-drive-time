@@ -18,7 +18,8 @@
       <div class="first-screen__text">
         <p class="kicker">Memory care in rural Wisconsin</p>
         <h1 id="headline" data-bind="headline">
-          In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away.
+          In Wisconsin's Northwoods, the nearest memory clinic open to the public is close to two
+          hours away.
         </h1>
       </div>
       <div class="first-screen__sign" id="sign-hero"></div>
@@ -63,6 +64,7 @@
             <p data-bind="beat3_text"></p>
             <div class="sign-slot" id="sign-stat"></div>
             <div class="legend" id="legend"></div>
+            <p class="step__note" data-bind="border_caveat"></p>
             <p class="visually-hidden" data-bind="alt_beat3"></p>
           </article>
           <article class="step step--finder" data-step="4" aria-labelledby="finder-title">
@@ -77,6 +79,7 @@
               <p id="finder-status" class="visually-hidden" role="status"></p>
               <p id="finder-result" class="finder__result" aria-live="polite"></p>
               <div class="sign-slot" id="sign-finder" aria-hidden="true" hidden></div>
+              <p id="finder-border" class="finder__border" aria-hidden="true" hidden></p>
               <p class="finder__note">
                 <span id="finder-compare" data-bind="finder_compare" hidden></span>
                 <span data-bind="finder_privacy"></span>

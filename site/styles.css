@@ -223,11 +223,16 @@ h1 {
 .map .hatch__ground { fill: var(--surface-1); }
 .map .hatch__line { stroke: var(--text-primary); stroke-width: 0.8; opacity: 0.45; }
 .map .county-line { fill: none; stroke: var(--surface-1); stroke-width: 1; }
-.map .layer--dim { opacity: 0.55; }
+/* The finder map keeps its full colors (T080); the pick stands out by its ringed markers and chips. */
+.map .layer--dim { opacity: 1; }
+.map .map-key__box { fill: var(--surface-1); stroke: rgb(36 66 56 / 0.35); stroke-width: 1; }
+.map .map-key__swatch { stroke: rgb(36 66 56 / 0.35); stroke-width: 1; }
+.map .map-key__text { font-family: var(--font); font-size: 13px; font-weight: 700; fill: var(--text-primary); }
 .map .route { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .map .route--done { stroke-width: 3; }
 .map .clinic { fill: var(--clinic-fill); stroke: var(--clinic-stroke); stroke-width: 1.5; }
-.map .clinic--picked { stroke-width: 3; }
+.map .clinic--picked { stroke-width: 3; paint-order: stroke; }
+.map .place-marker { stroke-width: 4; }
 .map .endpoint--origin, .map .place-marker { fill: var(--accent); stroke: var(--surface-1); stroke-width: 3; }
 .map .endpoint--clinic { fill: var(--clinic-fill); stroke: var(--clinic-stroke); stroke-width: 3; }
 .map .endpoint--madison { fill: var(--band-60to90); stroke: var(--surface-1); stroke-width: 2; }
@@ -253,6 +258,25 @@ h1 {
 /* Same hatch as the map's #hatch-none pattern: pine lines leaning right, on cream, 5 px apart. */
 .legend .swatch--hatch {
   background: repeating-linear-gradient(135deg, rgb(36 66 56 / 0.45) 0 1px, var(--surface-1) 1px 5px);
+}
+/* Legend rows carry each band's people 65 and older as a thin bar plus the rounded count (T082). */
+.legend__unit {
+  display: block; margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--text-secondary);
+}
+.legend li.legend__row {
+  display: grid; grid-template-columns: 3.5rem 8.5rem minmax(3rem, 1fr) 4.25rem;
+  align-items: center; gap: 0.6rem;
+}
+.legend__bar {
+  height: 0.5rem; width: var(--w); border-radius: 0 3px 3px 0;
+  background: var(--text-secondary);
+}
+.legend__count { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.step__note { font-size: 0.9375rem; color: var(--text-secondary); margin-top: 0.75rem; }
+.finder__border {
+  margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.4;
+  border-left: 3px solid var(--accent); padding-left: 0.6rem;
 }
 .legend .swatch--clinic {
   width: 0.9rem; height: 0.9rem; margin: 0 1.3rem; border-radius: 50%;
@@ -363,7 +387,9 @@ h1 {
   .step > .sign-slot { background: none; padding: 0; box-shadow: none; }
   /* Beat three has text, a sign, and the legend. Spread them out so the statewide map shows
      between the cards as the reader scrolls (phone layout not covered by the handoff). */
-  .step[data-step="3"] { min-height: 200svh; justify-content: space-between; }
+  .step[data-step="3"] { min-height: 240svh; justify-content: space-between; }
+  /* Beat two's text and sign likewise sit apart, so the two routes show between them (T081). */
+  .step[data-step="2"] { min-height: 160svh; justify-content: space-between; }
   /* The finder card sits at the bottom of its step, and the map draws the state in the top half
      (T077). After a pick the heading and intro leave the screen but stay for screen readers. */
   .step--finder { min-height: 100svh; justify-content: flex-end; }

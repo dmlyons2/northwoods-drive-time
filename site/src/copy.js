@@ -1,4 +1,5 @@
-// Story copy, approved by Dave on 2026-12-14 (task T025). Every number comes from story.json.
+// Story copy, approved by Dave on 2026-12-14 (task T025), with the tier 1 to 3 changes of
+// 2026-12-14 (T078 to T083) awaiting his review. Every number comes from story.json.
 import { formatMinutes, shortPlace, spokenMinutes } from "./format.js";
 
 export function buildCopy(story) {
@@ -8,12 +9,14 @@ export function buildCopy(story) {
     nw.length > 1 ? `${nw.slice(0, -1).join(", ")}, and ${nw[nw.length - 1]}` : nw[0];
   const cal = story.calibration;
   const pop = b3.pop65_ge90;
+  const near = (n) => (Math.round(n / 100) * 100).toLocaleString("en-US");
 
   return {
     headline: story.headline,
     dek:
       "Finding out whether memory loss is dementia usually starts at a memory clinic. " +
-      `In ${countyList} counties, that means a long drive.`,
+      `In ${countyList} counties, the nearest one in the Wisconsin Alzheimer's Institute ` +
+      "network is a long drive.",
     locator_caption: `The Northwoods counties in this story: ${countyList}.`,
     alt_first_screen: story.alt_text.first_screen,
     caregiver_label: b1.caregiver_label,
@@ -22,16 +25,29 @@ export function buildCopy(story) {
       `The nearest memory clinic open to the public is ${b1.clinic_name} in ${b1.clinic_city}.`,
     beat1_drive:
       `Keep scrolling to make the drive. It takes about ${spokenMinutes(b1.minutes)} each way, ` +
-      "before the appointment even starts.",
+      `about ${spokenMinutes(b1.round_trip_minutes)} there and back, before the appointment ` +
+      "even starts. The Wisconsin Alzheimer's Institute suggests bringing a family member or " +
+      "friend who knows the patient well, and results may come at a follow-up visit, which can " +
+      "mean a second trip.",
     alt_beat1: story.alt_text.beat1,
     beat2_text:
       `From ${b2.origin_label}, the nearest memory clinic is about ${spokenMinutes(b2.minutes)} ` +
-      `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.`,
+      `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.` +
+      (b3.median65_minutes_state != null && b3.median65_minutes_northwoods != null
+        ? ` Those are the two ends. Half of Wisconsinites 65 and older live within about ` +
+          `${spokenMinutes(b3.median65_minutes_state)} of a memory clinic open to the public; in ` +
+          `${countyList} counties, half live about ` +
+          `${spokenMinutes(b3.median65_minutes_northwoods)} away or more.`
+        : ""),
     alt_beat2: story.alt_text.beat2,
     beat3_text:
-      `About ${b3.share_within_60}% of Wisconsin residents live within an hour of a memory ` +
-      "clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
-      `Northwoods, led by ${b3.ge90_leaders.join(" and ")} counties.`,
+      `About ${b3.share65_within_60}% of Wisconsinites 65 and older live within an hour of a ` +
+      "memory clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
+      `Northwoods: ${b3.leaders_share_ge90}% of the people 65 and older in that band live in ` +
+      `${b3.ge90_leaders.join(" and ")} counties. Those places are also older: ` +
+      `${b3.older_share_ge90}% of their residents are 65 or older, against ` +
+      `${b3.older_share_state}% statewide.`,
+    border_caveat: borderCaveat(story),
     alt_beat3: story.alt_text.beat3,
     // Direction C signs (handoff sections 4, 5, and 7). Every place and time comes from story.json.
     hero_sign: {
@@ -53,7 +69,7 @@ export function buildCopy(story) {
     },
     stat_sign: pop != null
       ? {
-          number: (Math.round(pop / 100) * 100).toLocaleString("en-US"),
+          number: near(pop),
           text: "people 65 and older live 90 minutes or more from a memory clinic",
         }
       : null,
@@ -64,7 +80,10 @@ export function buildCopy(story) {
     finder_privacy: "What you type stays in your browser.",
     finder_intro:
       "How far is the drive from where you live? Find any Wisconsin city, village, or town to " +
-      "see its nearest memory clinic open to the public.",
+      "see its nearest memory clinic open to the public in the Wisconsin Alzheimer's Institute " +
+      "network. Near the Minnesota and Michigan lines, it also names a closer clinic across the " +
+      "state line.",
+    legend_counts: Object.fromEntries(Object.entries(b3.band_pop65 ?? {}).map(([b, n]) => [b, near(n)])),
     method: methodHtml(story, countyList, cal),
     ai_use:
       "Claude Code (Anthropic) helped research the contest and prior work, write the data " +
@@ -93,6 +112,19 @@ function waterText(story) {
       `${are(n)} not drawn. `;
   }
   return text;
+}
+
+// Tracts where a clinic across the state line is closer than the shading shows (T079).
+function borderCaveat(story) {
+  const bc = story.border_closer;
+  if (!bc || !bc.tracts) return "";
+  const c = bc.counties;
+  const list = c.length > 1 ? `${c.slice(0, -1).join(", ")}${c.length > 2 ? "," : ""} and ${c[c.length - 1]}` : c[0];
+  return (
+    `In parts of ${list} ${c.length > 1 ? "counties" : "County"}, a clinic across the state line ` +
+    "is closer than the shading shows. The map counts only clinics in the Wisconsin " +
+    "Alzheimer's Institute network."
+  );
 }
 
 function capitalize(s) {

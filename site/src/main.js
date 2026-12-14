@@ -7,7 +7,7 @@ import "@fontsource/overpass/800.css";
 import { reducedMotion, setupBeats } from "./beats.js";
 import { buildCopy } from "./copy.js";
 import { createCounter } from "./counter.js";
-import { createFinder } from "./finder.js";
+import { borderText, createFinder } from "./finder.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
 import { compareSign, guideSign, mount, statSign } from "./sign.js";
 
@@ -58,17 +58,27 @@ function boldFirstSentence(el) {
 }
 
 // The hatch entry shows only when the map draws a tract with no residents (T076).
-function renderLegend(el, story) {
+// The legend doubles as a distribution: each band's bar is its share of people 65 and older
+// (T082), so the small 90-minute band reads as small and its count stays legible.
+function renderLegend(el, story, counts) {
+  const pop = story.beats[2].band_pop65;
+  const max = pop ? Math.max(...Object.values(pop)) : 0;
   const hatch = story.no_population_drawn
-    ? '<li><span class="swatch swatch--hatch"></span>Water, no residents</li>'
+    ? '<li><span class="swatch swatch--hatch"></span><span class="legend__label">Water, no residents</span></li>'
+    : "";
+  const bar = (band) => pop
+    ? `<span class="legend__bar" style="--w:${Math.max(2, (100 * pop[band]) / max).toFixed(1)}%"></span>` +
+      `<span class="legend__count">${counts[band]}</span>`
     : "";
   el.innerHTML =
-    '<p class="legend__title">Drive to the nearest memory clinic</p><ul>' +
+    '<p class="legend__title">Drive to the nearest memory clinic' +
+    (pop ? '<span class="legend__unit">People 65 and older</span>' : "") + "</p><ul>" +
     Object.entries(BAND_LABELS)
-      .map(([band, text]) => `<li><span class="swatch" style="background:var(--band-${band})"></span>${text}</li>`)
+      .map(([band, text]) => `<li class="legend__row"><span class="swatch" style="background:var(--band-${band})"></span>` +
+        `<span class="legend__label">${text}</span>${bar(band)}</li>`)
       .join("") +
     hatch +
-    '<li><span class="swatch swatch--clinic"></span>Memory clinic open to the public</li></ul>';
+    '<li><span class="swatch swatch--clinic"></span><span class="legend__label">Memory clinic in the Wisconsin Alzheimer\'s Institute network, open to the public</span></li></ul>';
 }
 
 function showError(err) {
@@ -102,7 +112,7 @@ async function main() {
 
   mount(document.getElementById("sign-compare"), compareSign(copy.compare_sign));
   if (copy.stat_sign) mount(document.getElementById("sign-stat"), statSign(copy.stat_sign));
-  renderLegend(document.getElementById("legend"), story);
+  renderLegend(document.getElementById("legend"), story, copy.legend_counts);
 
   const [tracts, r1, r2] = await Promise.all([
     load("tracts.topojson"),
@@ -122,6 +132,7 @@ async function main() {
   const places = await load("places.json");
   const signSlot = document.getElementById("sign-finder");
   const finderStep = document.querySelector(".step--finder");
+  const borderNote = document.getElementById("finder-border");
   const phone = window.matchMedia("(max-width: 760px)");
   const compareLine = document.getElementById("finder-compare");
   createFinder({
@@ -130,7 +141,7 @@ async function main() {
     status: document.getElementById("finder-status"),
     result: document.getElementById("finder-result"),
     data: places,
-    onPick: (place, clinic) => {
+    onPick: (place, clinic, border) => {
       mount(signSlot, guideSign({
         eyebrow: copy.hero_sign.eyebrow,
         place: clinic.city,
@@ -140,6 +151,8 @@ async function main() {
       }));
       signSlot.hidden = false;
       compareLine.hidden = false;
+      borderNote.textContent = border ? borderText(border) : "";
+      borderNote.hidden = !border;
       finderStep.classList.add("has-pick");
       beats.setPick(place, clinic);
       // On phones, bring the card's bottom edge to the bottom of the screen so the map shows
@@ -153,6 +166,7 @@ async function main() {
     onClear: () => {
       signSlot.hidden = true;
       compareLine.hidden = true;
+      borderNote.hidden = true;
       finderStep.classList.remove("has-pick");
     },
   });

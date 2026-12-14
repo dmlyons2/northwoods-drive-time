@@ -39,6 +39,16 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
   await expect(page.locator("#map .tract").first()).toBeVisible();
   await expect(page.locator("#legend")).toBeVisible();
   await expect(page.locator("#legend .swatch--hatch")).toHaveCount(story.no_population_drawn ? 1 : 0);
+  // T082: legend counts are story.json's people 65 and older per band, rounded to hundreds.
+  const near = (n) => (Math.round(n / 100) * 100).toLocaleString("en-US");
+  for (const [band, n] of Object.entries(story.beats[2].band_pop65)) {
+    await expect(page.locator("#legend .legend__count").nth(story.beats[2].bands.indexOf(band))).toHaveText(near(n));
+  }
+  // T081: the band key inside the map; T079: the border caveat names the counties.
+  await expect(page.locator("#map .map-key text")).toHaveCount(4);
+  for (const c of story.border_closer.counties) {
+    await expect(page.locator('[data-bind="border_caveat"]')).toContainText(c);
+  }
   await expect(page.locator("#counter")).toBeHidden();
   await expect(page.locator("#map-alt")).toHaveText(story.alt_text.beat3);
 

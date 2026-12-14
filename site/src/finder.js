@@ -21,12 +21,29 @@ export function placeLabel(p) {
   return `${p.name} (${p.kind}), ${p.county} County`;
 }
 
-export function resultText(p, clinic) {
+export function resultText(p, clinic, border = null) {
   return (
     `From the ${p.kind} of ${p.name}, ${p.county} County, the nearest memory clinic open to the ` +
     `public is ${clinic.name} in ${clinic.city}, about ${spokenMinutes(p.minutes)} away by car. ` +
-    `On the map, that is ${BAND_LABELS[p.band].toLowerCase()}.`
+    `On the map, that is ${BAND_LABELS[p.band].toLowerCase()}.` +
+    (border ? ` ${borderText(border)}` : "")
   );
+}
+
+// Near the state line a clinic in Minnesota or Michigan can be closer than the Wisconsin
+// network clinic (T078). The pipeline marks those places; the page names the closer clinic.
+export function borderText(b) {
+  return (
+    `A clinic across the state line is closer: ${b.name} in ${b.city}, ${b.state}, about ` +
+    `${spokenMinutes(b.minutes)} away. It is not in the Wisconsin Alzheimer's Institute network ` +
+    "that this story maps."
+  );
+}
+
+export function borderFor(p, data) {
+  if (!p.border) return null;
+  const [i, minutes] = p.border;
+  return { ...data.border_clinics[i], minutes };
 }
 
 // Exact name matches first (all of them), then names that start with the query, then names
@@ -76,8 +93,9 @@ export function createFinder({ input, list, status, result, data, onPick, onClea
     input.value = placeLabel(p);
     close();
     result.classList.add("visually-hidden");
-    result.textContent = resultText(p, data.clinics[p.clinic]);
-    onPick(p, data.clinics[p.clinic]);
+    const border = borderFor(p, data);
+    result.textContent = resultText(p, data.clinics[p.clinic], border);
+    onPick(p, data.clinics[p.clinic], border);
   }
 
   function update() {
