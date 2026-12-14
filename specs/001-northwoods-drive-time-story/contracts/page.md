@@ -1,0 +1,44 @@
+# Contract: what the public page shows and does
+
+This is the viewer-facing interface. Each item maps to a spec requirement and is checked in [quickstart.md](../quickstart.md).
+
+## First screen, before any scrolling (FR-001, FR-019)
+
+At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible with no scrolling:
+
+1. The headline from `story.json`, as the page's main heading.
+2. The beat-one clock, showing the beat-one `minutes` as hours and minutes.
+3. A Wisconsin locator with the Northwoods marked.
+
+## Story beats (FR-002 to FR-005)
+
+| Beat | Enters when | Shows | Ends with |
+|---|---|---|---|
+| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the clock advances in step with scroll progress | Full route and the final `minutes` |
+| 2 | Its step reaches the trigger line | The Madison trip, with both trip times readable together | Both times on screen |
+| 3 | Its step reaches the trigger line | Statewide tract map by band, included clinics, legend, headline, count of people 65 and older in the 90-minute-or-more band | Full map |
+
+- Scrolling back re-enters each beat in its correct state (spec Story 2, scenario 4).
+- The composite label is visible whenever the caregiver is named (FR-008).
+
+## Reduced motion and no-script (FR-015)
+
+- With `prefers-reduced-motion: reduce`, each beat shows its end state on entry. Nothing animates.
+- If scripts fail to load, the page still reads top to bottom: headline, three beats as static images with text, method, and sources.
+
+## Text equivalents and labels (FR-016, FR-017, FR-018)
+
+- Each beat has visible or screen-reader text stating its finding and minutes, taken from `story.json`.
+- Each map has alt text that states the headline finding.
+- Bands carry direct labels on the map and in the legend, so color is not the only channel.
+- Every control and step is reachable and operable by keyboard. Focus is visible.
+
+## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
+
+After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. No recommendations or need rankings appear anywhere.
+
+## Not on the page (FR-009, FR-020)
+
+- No data download link or button.
+- No login, cookie banner, or third-party tracker.
+- No "find your town" control in this version.
