@@ -56,8 +56,9 @@ T048.
 - **Fixed:** with motion on, tabbing to the drive step left the map clock partway (54 min on the
   laptop, 1 hr 19 min on the phone). The drive is tied to scroll position, and focus jumps the
   page instead of scrolling through it. `site/src/beats.js` now plays the drive to the end over
-  4 seconds when the step gets keyboard focus. A mouse click does not trigger it, and scrolling
-  afterward does not rewind it. The test "keyboard focus on the drive step plays the trip to
+  4 seconds when the step gets keyboard focus. By design it starts only on `:focus-visible`
+  focus, so a mouse click should not start it, and scroll progress is ignored once it finishes.
+  Neither of those two cases was tested. The test "keyboard focus on the drive step plays the trip to
   the end" in `site/tests/a11y.spec.js` covers it.
 
 ### Reduced motion (FR-015)
