@@ -97,3 +97,19 @@ Not yet run. Needs a person listening: Dave.
   minutes") and hide the "2 hr 02 min" form from screen readers; the arrow and divider are
   hidden. The counter sits in the map graphic, which screen readers skip; the step text carries
   the same numbers. Not yet heard with VoiceOver.
+
+## Deployed page (T048, FR-020, SC-004)
+
+- **Date:** 2026-12-14.
+- **URL:** https://dmlyons2.github.io/northwoods-drive-time/, deployed by `.github/workflows/pages.yml` from `main` in https://github.com/dmlyons2/northwoods-drive-time.
+- **How:** a Playwright script opened the URL in a fresh browser context (no cookies or saved login, the same as a private window) at 1366 by 768 and 390 by 844, waited for the first screen, the map, and the finder to load, searched for Rhinelander, and logged every request host, failed response, and console error.
+- **Result:** Pass at both sizes. The page returned HTTP 200 with no redirect, has no login field and no download control, and made requests only to `dmlyons2.github.io`. The first-screen sign read Green Bay, 2 hr 02 min; the sources list had 12 entries; the finder named Marshfield, about 1 hour 43 minutes away.
+- **Fixed:** the first run logged one console error, a 404 for `/favicon.ico`, because the page named no icon. A road sign icon (`site/public/favicon.svg`) was added and deployed; the rerun logged no console errors at either size.
+- **Load time on the live page:** Pass. `node site/scripts/load-time.js --url <address>` (option added for this check). GitHub Pages compresses the data files (`tracts.topojson` is served with `content-encoding: gzip`).
+
+| Connection | Compression | Laptop 1366 by 768 | Phone 390 by 844 | Result |
+| --- | --- | --- | --- | --- |
+| Home broadband (10 Mbps, 40 ms) | gzip | 0.41 s | 0.34 s | Pass |
+| Home broadband (10 Mbps, 40 ms) | none | 0.59 s | 0.45 s | Pass |
+| Slow 4G (1.6 Mbps, 150 ms) | gzip | 1.22 s | 1.22 s | Pass |
+| Slow 4G (1.6 Mbps, 150 ms) | none | 2.38 s | 2.40 s | Pass |
