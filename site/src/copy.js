@@ -1,5 +1,5 @@
 // Story copy, approved by Dave on 2026-12-14 (task T025). Every number comes from story.json.
-import { spokenMinutes } from "./clock.js";
+import { formatMinutes, shortPlace, spokenMinutes } from "./format.js";
 
 export function buildCopy(story) {
   const [b1, b2, b3] = story.beats;
@@ -12,8 +12,8 @@ export function buildCopy(story) {
   return {
     headline: story.headline,
     dek:
-      "Finding out whether memory loss is dementia usually starts with an evaluation at a memory " +
-      "clinic. For families in the Northwoods, getting there is a long drive.",
+      "Finding out whether memory loss is dementia usually starts at a memory clinic. " +
+      `In ${countyList} counties, that means a long drive.`,
     locator_caption: `The Northwoods counties in this story: ${countyList}.`,
     alt_first_screen: story.alt_text.first_screen,
     caregiver_label: b1.caregiver_label,
@@ -31,11 +31,37 @@ export function buildCopy(story) {
     beat3_text:
       `About ${b3.share_within_60}% of Wisconsin residents live within an hour of a memory ` +
       "clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
-      `Northwoods, led by ${b3.ge90_leaders.join(" and ")} counties.` +
-      (pop != null
-        ? ` About ${(Math.round(pop / 100) * 100).toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
-        : ""),
+      `Northwoods, led by ${b3.ge90_leaders.join(" and ")} counties.`,
     alt_beat3: story.alt_text.beat3,
+    // Direction C signs (handoff sections 4, 5, and 7). Every place and time comes from story.json.
+    hero_sign: {
+      eyebrow: "Nearest memory clinic",
+      place: b1.clinic_city,
+      minutes: b1.minutes,
+      from: [
+        `by car from ${b1.origin_label}, to ${b1.clinic_name}`,
+        `from ${b1.origin_label}`,
+      ],
+    },
+    counter: { eyebrow: "On the road", unit: "hr : min" },
+    compare_sign: {
+      eyebrow: "Nearest memory clinic",
+      rows: [
+        { label: `from ${shortPlace(b1.origin_label)}`, minutes: b1.minutes },
+        { label: `from ${shortPlace(b2.origin_label)}`, minutes: b2.minutes },
+      ],
+    },
+    stat_sign: pop != null
+      ? {
+          number: (Math.round(pop / 100) * 100).toLocaleString("en-US"),
+          text: "people 65 and older live 90 minutes or more from a memory clinic",
+        }
+      : null,
+    finder_title: "Make your own sign",
+    finder_compare:
+      `For comparison: ${shortPlace(b1.origin_label)}, ${formatMinutes(b1.minutes)}. ` +
+      `${capitalize(shortPlace(b2.origin_label))}, ${formatMinutes(b2.minutes)}.`,
+    finder_privacy: "What you type stays in your browser.",
     finder_intro:
       "How far is the drive from where you live? Find any Wisconsin city, village, or town to " +
       "see its nearest memory clinic open to the public.",
@@ -46,6 +72,10 @@ export function buildCopy(story) {
       "and data decision and checked the results. A full log is kept with the project.",
     credits: "Made by Dave Lyons, UW-Madison.",
   };
+}
+
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function droppedText(story) {

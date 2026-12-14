@@ -1,5 +1,6 @@
 // T030: each beat reaches its end state, and scrolling back restores earlier beats.
 import { expect, test } from "@playwright/test";
+import { clockMinutes, shortPlace } from "../src/format.js";
 
 // Scroll the way a reader does, in small increments so progress events fire along the way,
 // until the trigger line (60% down the viewport) sits inside the step: near its end for the
@@ -27,15 +28,17 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
 
   await scrollToStep(page, 1);
   await expect(page.locator("#map .route")).toHaveCount(1);
-  await expect(page.locator("#clock-map .clock__readout")).toContainText(String(b1.minutes % 60).padStart(2, "0"));
+  await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(b1.minutes));
 
   await scrollToStep(page, 2);
   await expect(page.locator("#map .route")).toHaveCount(2);
-  await expect(page.locator("#map .label").filter({ hasText: b2.origin_label })).toHaveCount(1);
+  await expect(page.locator("#map .chip").filter({ hasText: shortPlace(b2.origin_label) })).toHaveCount(1);
+  await expect(page.locator("#sign-compare .sign__rows dd")).toHaveCount(2);
 
   await scrollToStep(page, 3);
   await expect(page.locator("#map .tract").first()).toBeVisible();
   await expect(page.locator("#legend")).toBeVisible();
+  await expect(page.locator("#counter")).toBeHidden();
   await expect(page.locator("#map-alt")).toHaveText(story.alt_text.beat3);
 
   await scrollToStep(page, 1);

@@ -1,22 +1,27 @@
-/* Roles, not raw hex, in the rest of the file. Band ramp validated as an ordinal one-hue
-   ramp (light end 2.06:1 on white); see site/scripts/check-palette.js. */
+/* Direction C, "Road sign" (specs/001-northwoods-drive-time-story/design/design-handoff.md).
+   Roles, not raw hex, in the rest of the file. site/scripts/check-palette.js tests these
+   values; keep the two in step. */
 :root {
   color-scheme: light;
-  --surface-1: #ffffff;
-  --surface-2: #f5f5f3;
-  --text-primary: #191919;
-  --text-secondary: #595959;
-  --rule: #d9d9d6;
-  --county-line: #c9c9c4;
-  --road: #b8b8b2;
-  --band-lt30: #84b9f3;
-  --band-30to60: #338ced;
-  --band-60to90: #1b64be;
-  --band-ge90: #0e3d7e;
-  --route: #b54708;
-  --clinic: #191919;
-  --focus: #b54708;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --surface-1: #f5efe6;        /* cream: page ground, sign text */
+  --surface-2: #eae1d3;        /* raised panels, selected rows, counties on the route map */
+  --map-ground: #e9e2d6;       /* land and water outside Wisconsin on the route map */
+  --text-primary: #244238;     /* pine: text, outlines, sign panels */
+  --text-secondary: #4d5e56;
+  --accent: #b83a2d;           /* barn red: route, origin, kicker, focus, links, counter */
+  --sign-number: #d98a2b;      /* ochre: drive times on pine only, large bold text */
+  --rule: #dcd0bc;
+  --county-line: #c8bca8;
+  --road: #c8bca8;
+  --band-lt30: #dce6e1;
+  --band-30to60: #9dbbb7;
+  --band-60to90: #4f7c82;      /* teal: fills and large type only */
+  --band-ge90: #244238;
+  --clinic-fill: #d98a2b;
+  --clinic-stroke: #244238;
+  --focus: var(--accent);
+  --white: #ffffff;
+  --font: "Overpass", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --measure: 36rem;
 }
 
@@ -32,11 +37,11 @@ body {
   background: var(--surface-1);
   color: var(--text-primary);
   font-family: var(--font);
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   line-height: 1.55;
 }
 
-a { color: #0f4a96; text-underline-offset: 0.15em; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
 a:focus-visible, .step:focus-visible, button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -48,6 +53,7 @@ a:focus-visible, .step:focus-visible, button:focus-visible {
   margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+.only-narrow { display: none; }
 
 .skip-link {
   position: absolute; left: 1rem; top: -3rem;
@@ -55,77 +61,124 @@ a:focus-visible, .step:focus-visible, button:focus-visible {
 }
 .skip-link:focus { top: 1rem; }
 
-/* First screen (FR-001, FR-019): headline, clock, and locator inside one viewport. */
+/* First screen (FR-001, FR-019): headline, sign, and locator inside one viewport. */
 .first-screen {
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+  grid-template-areas:
+    "text sign"
+    "locator sign"
+    "cue cue";
+  grid-template-rows: 1fr auto auto;
   align-items: center;
-  gap: 1rem 3rem;
-  padding: 2.5rem clamp(1rem, 5vw, 4rem) 1.25rem;
-  max-width: 76rem;
+  gap: 1.75rem 4rem;
+  padding: 2.5rem clamp(1rem, 5vw, 6rem) 1.25rem;
+  max-width: 85rem;
   margin: 0 auto;
 }
+.first-screen__text { grid-area: text; align-self: end; }
+.first-screen__sign { grid-area: sign; }
+.first-screen__locator {
+  grid-area: locator; align-self: start;
+  margin: 0; display: flex; align-items: center; gap: 1.75rem;
+}
 .kicker {
-  margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  margin: 0 0 1rem;
+  font-size: 0.9375rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent);
 }
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 4.4vw, 3.4rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  max-width: 18ch;
+  font-size: clamp(2rem, 4vw, 3.375rem);
+  font-weight: 800;
+  line-height: 1.06;
+  max-width: 16ch;
 }
-.dek { margin: 1rem 0 0; max-width: var(--measure); color: var(--text-secondary); }
-.first-screen__visual {
-  margin: 0;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 1.5rem;
-}
-.locator { width: 100%; max-width: 15rem; height: auto; aspect-ratio: 1 / 1.05; }
-.locator-caption {
-  grid-column: 1 / -1;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
+.dek { display: block; max-width: 30ch; color: var(--text-secondary); font-size: 1.0625rem; }
+.locator { flex: none; width: 7.5rem; height: auto; aspect-ratio: 1 / 1.05; }
+.locator .county { fill: var(--surface-2); stroke: var(--county-line); stroke-width: 0.6; }
+.locator .county--northwoods { fill: var(--band-ge90); }
+.locator .state { fill: none; stroke: var(--text-primary); stroke-width: 1.2; }
+/* The dek names the Northwoods counties on wide screens; the caption does on phones. */
+.first-screen__locator .locator-caption {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 .scroll-cue {
-  grid-column: 1 / -1;
-  justify-self: center;
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
+  grid-area: cue; justify-self: center;
+  margin: 0; font-size: 0.95rem; color: var(--text-secondary);
 }
-.scroll-cue::after { content: " ↓"; }
+.scroll-cue::after { content: " ↓"; color: var(--accent); font-weight: 800; }
 
-/* Clock */
-.clock { display: grid; justify-items: center; gap: 0.25rem; }
-.clock svg { width: 11rem; height: 11rem; overflow: visible; }
-.clock__face { fill: var(--surface-2); stroke: var(--rule); stroke-width: 2; }
-.clock__track { fill: none; stroke: var(--rule); stroke-width: 10; }
-.clock__arc { fill: none; stroke: var(--route); stroke-width: 10; stroke-linecap: round; }
-.clock__hand { stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; }
-.clock__readout {
-  font-variant-numeric: tabular-nums;
-  font-size: 2rem; font-weight: 700; line-height: 1;
+/* Guide signs (handoff section 4). */
+.sign { background: var(--text-primary); border-radius: 22px; padding: 12px; color: var(--surface-1); }
+.sign__inner {
+  border: 5px solid var(--surface-1); border-radius: 14px;
+  padding: 30px 40px 34px;
+  display: flex; flex-direction: column; gap: 6px;
 }
-.clock__label { font-size: 0.9rem; color: var(--text-secondary); text-align: center; max-width: 14rem; }
+.sign p { margin: 0; }
+.sign__eyebrow { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
+.sign__place {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem); font-weight: 800; line-height: 1.05;
+}
+.sign__arrow { flex: none; width: 0.62em; height: 0.62em; color: var(--surface-1); }
+.sign__rule { height: 3px; background: var(--surface-1); opacity: 0.6; margin: 18px 0 14px; }
+.sign__time {
+  font-size: clamp(2.6rem, 5.6vw, 5rem); font-weight: 800; line-height: 1;
+  color: var(--sign-number); font-variant-numeric: tabular-nums;
+}
+.sign__from { font-size: 1.25rem; line-height: 1.4; margin-top: 8px !important; }
+
+.sign--small { border-radius: 16px; padding: 8px; }
+.sign--small .sign__inner { border-width: 4px; border-radius: 10px; padding: 18px 24px 20px; }
+.sign--small .sign__eyebrow { font-size: 0.9375rem; }
+.sign--small .sign__place { font-size: 2.6rem; }
+.sign--small .sign__rule { margin: 10px 0 8px; }
+.sign--small .sign__time { font-size: 2.75rem; }
+.sign--small .sign__from { font-size: 1.0625rem; }
+
+.sign__rows {
+  margin: 0.5rem 0 0; display: grid; grid-template-columns: 1fr auto;
+  align-items: baseline; gap: 0.5rem 1rem;
+}
+.sign__rows dt { font-weight: 700; font-size: 1.1875rem; }
+.sign__rows dd {
+  margin: 0; text-align: right; font-weight: 800; font-size: 1.6rem;
+  color: var(--sign-number); font-variant-numeric: tabular-nums;
+}
+.sign__inner--stat { flex-direction: row; align-items: center; gap: 1.5rem; }
+.sign__stat {
+  font-size: 3.375rem; font-weight: 800; line-height: 1;
+  color: var(--sign-number); font-variant-numeric: tabular-nums;
+}
+.sign__stat-text { font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.sign-slot { margin: 1.25rem 0; }
+
+/* "On the road" counter (handoff 5.2). */
+.counter {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--accent); border-radius: 12px; padding: 6px;
+  color: var(--surface-1); text-align: center;
+}
+.counter[hidden] { display: none; }
+.counter__inner { border: 3px solid var(--surface-1); border-radius: 8px; padding: 8px 18px 6px; }
+.counter p { margin: 0; }
+.counter__eyebrow { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.counter__value { font-size: 2.5rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.counter__unit { font-size: 0.8rem; font-weight: 700; }
 
 /* Scroll story */
 .scrolly {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
-  gap: 2rem;
-  max-width: 76rem;
+  grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr);
+  gap: 3rem;
+  max-width: 85rem;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 5vw, 4rem);
+  padding: 0 clamp(1rem, 5vw, 6rem);
 }
 .scrolly__graphic {
   grid-column: 2;
@@ -137,62 +190,70 @@ h1 {
   place-items: center;
 }
 .map { width: 100%; height: 92svh; }
-.clock--map { position: absolute; top: 1.5rem; right: 1rem; }
-.clock--map svg { width: 7.5rem; height: 7.5rem; }
-.clock--map .clock__readout { font-size: 1.5rem; }
 .scrolly__steps { grid-column: 1; grid-row: 1; padding: 30svh 0 40svh; }
 .step {
   min-height: 70svh;
   display: flex; flex-direction: column; justify-content: center;
   max-width: var(--measure);
+  padding-block: 3rem;
 }
 .step--long { min-height: 160svh; justify-content: flex-start; padding-top: 20svh; }
-.step h2 { margin: 0 0 0.5rem; font-size: 1.6rem; line-height: 1.2; }
-.step p { margin: 0 0 0.75rem; }
-.step > :first-child, .step > h2 + p { background: var(--surface-1); }
-.composite-label {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  border-left: 3px solid var(--route);
-  padding-left: 0.75rem;
+/* The drive's text stays beside the map while the counter runs (handoff 5.2). Wide screens only;
+   on phones the card would cover the route. */
+@media (min-width: 761px) {
+  .step--long > p { position: sticky; top: 42svh; }
 }
+.step h2 { margin: 0 0 0.75rem; font-size: 2.125rem; font-weight: 800; line-height: 1.15; }
+.step p { margin: 0 0 0.75rem; }
+.composite-label { font-size: 0.9375rem; color: var(--text-secondary); }
+.composite-label strong { color: var(--text-primary); }
 
 /* Map marks */
-.map .county { fill: var(--surface-2); stroke: var(--county-line); stroke-width: 0.6; }
-.map .county--northwoods { fill: var(--band-ge90); }
-.map .state { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; }
-.map .road { fill: none; stroke: var(--road); stroke-width: 0.8; }
-.map .tract { stroke: var(--surface-1); stroke-width: 0.3; }
+.map .map-ground { fill: var(--map-ground); }
+.map .county { fill: var(--surface-2); stroke: var(--county-line); stroke-width: 0.8; }
+.map .county--northwoods { fill: var(--band-lt30); }
+.map .state { fill: none; stroke: var(--text-primary); stroke-width: 1.4; }
+.map .road { fill: none; stroke: var(--road); stroke-width: 1; }
+.map .tract { stroke: var(--surface-1); stroke-width: 0.4; }
 .map .tract--lt30 { fill: var(--band-lt30); }
 .map .tract--30to60 { fill: var(--band-30to60); }
 .map .tract--60to90 { fill: var(--band-60to90); }
 .map .tract--ge90 { fill: var(--band-ge90); }
-.map .tract--none { fill: var(--surface-2); }
-.map .route { fill: none; stroke: var(--route); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.map .tract--none { fill: url(#hatch-none); }
+.map .hatch__ground { fill: var(--surface-1); }
+.map .hatch__line { stroke: var(--text-primary); stroke-width: 0.8; opacity: 0.45; }
+.map .county-line { fill: none; stroke: var(--surface-1); stroke-width: 1; }
+.map .layer--dim { opacity: 0.55; }
+.map .route { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .map .route--done { stroke-width: 3; }
-.map .clinic { fill: var(--clinic); stroke: var(--surface-1); stroke-width: 2; }
-.map .endpoint { fill: var(--route); stroke: var(--surface-1); stroke-width: 2; }
-.map .label { font-size: 13px; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
-.map .label--strong { font-weight: 700; font-size: 15px; }
-.map .place-marker { fill: var(--route); stroke: var(--surface-1); stroke-width: 3; }
-.map .clinic--picked { fill: var(--clinic); stroke: var(--route); stroke-width: 3; }
-.map .band-label { font-size: 13px; font-weight: 700; paint-order: stroke; stroke-width: 3px; stroke-linejoin: round; }
-.map .band-label--light { fill: var(--text-primary); stroke: var(--band-lt30); }
-.map .band-label--dark { fill: #ffffff; stroke: var(--band-ge90); }
+.map .clinic { fill: var(--clinic-fill); stroke: var(--clinic-stroke); stroke-width: 1.5; }
+.map .clinic--picked { stroke-width: 3; }
+.map .endpoint--origin, .map .place-marker { fill: var(--accent); stroke: var(--surface-1); stroke-width: 3; }
+.map .endpoint--clinic { fill: var(--clinic-fill); stroke: var(--clinic-stroke); stroke-width: 3; }
+.map .endpoint--madison { fill: var(--band-60to90); stroke: var(--surface-1); stroke-width: 2; }
+.map .chip__text { font-family: var(--font); font-size: 16px; font-weight: 800; fill: var(--surface-1); }
+.map .chip__outer { fill: var(--text-primary); }
+.map .chip__inner { fill: none; stroke: var(--surface-1); stroke-width: 2; }
+.map .chip--accent .chip__outer { fill: var(--accent); }
+.map .chip--cream .chip__outer { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 2; }
+.map .chip--cream .chip__inner { stroke: none; }
+.map .chip--cream .chip__text { fill: var(--text-primary); }
 
-.legend {
-  position: absolute; left: 0.5rem; right: 0.5rem; bottom: 1rem; max-width: 36rem;
-  background: var(--surface-1);
-  padding: 0.5rem 0.75rem; border: 1px solid var(--rule); border-radius: 4px;
-  font-size: 0.9rem;
+.legend { margin-top: 0.5rem; font-size: 1rem; }
+.legend__title {
+  margin: 0 0 0.5rem; font-size: 0.9375rem; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
 }
-.legend ul {
-  list-style: none; margin: 0.25rem 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem;
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.legend li { display: flex; align-items: center; gap: 0.75rem; }
+.legend .swatch {
+  width: 3.5rem; height: 1.125rem; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(36 66 56 / 0.25);
 }
-.legend li { display: flex; align-items: center; gap: 0.5rem; }
-.legend .swatch { width: 1.1rem; height: 0.8rem; border-radius: 2px; }
-.legend .swatch--clinic { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--clinic); }
+.legend .swatch--clinic {
+  width: 0.9rem; height: 0.9rem; margin: 0 1.3rem; border-radius: 50%;
+  background: var(--clinic-fill); box-shadow: inset 0 0 0 1.5px var(--clinic-stroke);
+}
 
 .tooltip {
   position: absolute; pointer-events: none;
@@ -200,68 +261,109 @@ h1 {
   padding: 0.35rem 0.55rem; border-radius: 4px; font-size: 0.9rem; max-width: 16rem;
 }
 
-/* Find your town (T058) */
-.finder { display: flex; flex-direction: column; gap: 0.4rem; background: var(--surface-1); }
-.finder label { font-weight: 600; }
+/* Find your town (T058, T069) */
+.finder { display: flex; flex-direction: column; gap: 0.5rem; }
+.finder label { font-weight: 700; font-size: 1rem; }
 .finder input {
-  font: inherit; color: var(--text-primary); background: var(--surface-1);
-  padding: 0.55rem 0.7rem; border: 1px solid var(--text-secondary); border-radius: 4px;
+  font: inherit; font-size: 1.1875rem; color: var(--text-primary); background: var(--white);
+  padding: 0.6rem 0.8rem; border: 2px solid var(--text-primary); border-radius: 6px;
 }
-.finder input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.finder input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .finder__list {
   list-style: none; margin: 0; padding: 0.25rem 0; max-height: 15rem; overflow-y: auto;
-  border: 1px solid var(--rule); border-radius: 4px; background: var(--surface-1);
+  border: 2px solid var(--text-primary); border-radius: 6px; background: var(--white);
 }
-.finder__list li { padding: 0.4rem 0.7rem; cursor: pointer; }
+.finder__list li { padding: 0.4rem 0.8rem; cursor: pointer; }
 .finder__list li:hover { background: var(--surface-2); }
 .finder__list li[aria-selected="true"] {
   background: var(--surface-2); outline: 2px solid var(--focus); outline-offset: -2px;
 }
-.finder__result { font-weight: 600; min-height: 1.5em; }
+.finder__result { font-weight: 600; }
 .finder__result:empty { display: none; }
+.finder .sign-slot { margin: 0.75rem 0 0.25rem; }
+.finder__note { font-size: 0.9375rem; color: var(--text-secondary); }
+.finder__note span[hidden] { display: none; }
 
-/* Method and sources */
+/* Method and sources (handoff 5.5) */
 .method {
-  max-width: var(--measure);
+  max-width: 85rem;
   margin: 0 auto;
-  padding: 4rem clamp(1rem, 5vw, 2rem) 6rem;
-  border-top: 1px solid var(--rule);
+  padding: 5rem clamp(1rem, 5vw, 6rem) 6rem;
 }
-.method h2 { font-size: 1.6rem; }
-.method h3 { font-size: 1.15rem; margin-top: 2rem; }
-.sources { padding-left: 1.2rem; font-size: 1rem; }
-.sources li { margin-bottom: 0.5rem; }
-.attribution { font-size: 1rem; }
+.method__head {
+  display: inline-block; margin: 0 0 2.5rem;
+  font-size: 1.875rem; font-weight: 800; line-height: 1.2;
+  background: var(--text-primary); color: var(--surface-1);
+  padding: 0.35em 0.8em 0.25em; border: 3px solid var(--surface-1); border-radius: 10px;
+  outline: 5px solid var(--text-primary);
+  outline-offset: 0;
+}
+.method__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); gap: 4.5rem; }
+.method__main { max-width: 42rem; }
+.method h3 {
+  font-size: 1.0625rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  margin: 2.5rem 0 0.75rem;
+}
+.method__notes { padding-bottom: 2rem; border-bottom: 2px solid var(--rule); }
+.method__sources h3 { margin-top: 0.5rem; }
+.sources { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--text-primary); font-size: 0.9375rem; }
+.sources li { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+.sources a { display: block; font-weight: 700; }
+.sources__meta { display: block; color: var(--text-secondary); }
+.attribution { font-size: 0.9375rem; }
 .noscript { max-width: var(--measure); margin: 2rem auto; padding: 0 1rem; }
 
-/* Phones: map behind the steps, first screen stacked. */
+/* Phones: map behind the steps, first screen stacked (handoff 5.1). */
 @media (max-width: 760px) {
-  body { font-size: 1.05rem; }
+  body { font-size: 1rem; }
+  .only-wide { display: none; }
+  .only-narrow { display: inline; }
   .first-screen {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    align-content: center;
-    gap: 1rem;
-    padding-top: 1.5rem;
+    grid-template-areas: "text" "sign" "locator" "cue";
+    grid-template-rows: auto auto auto 1fr;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 2.25rem 1.5rem 1.25rem;
   }
-  h1 { font-size: clamp(1.75rem, 8vw, 2.3rem); }
-  .dek { display: none; }
-  .first-screen__visual { gap: 1rem; }
-  .clock svg { width: 8.5rem; height: 8.5rem; }
-  .clock__readout { font-size: 1.6rem; }
-  .locator { max-width: 9rem; }
+  .scroll-cue { align-self: end; }
+  .kicker { font-size: 0.8rem; margin-bottom: 0.6rem; }
+  h1 { font-size: 2rem; }
+  .first-screen__locator { gap: 1.25rem; }
+  .locator { width: 5.75rem; }
+  .first-screen__locator .dek { display: none; }
+  .first-screen__locator .locator-caption {
+    position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+    font-size: 0.95rem; color: var(--text-secondary);
+  }
+  .sign { border-radius: 16px; padding: 8px; }
+  .sign__inner { border-width: 4px; border-radius: 10px; padding: 16px 22px 18px; }
+  .sign__eyebrow { font-size: 0.9rem; }
+  .sign__place, .sign--small .sign__place { font-size: 2.625rem; }
+  .sign__time, .sign--small .sign__time { font-size: 2.625rem; }
+  .sign__rule { margin: 12px 0 10px; }
+  .sign__from { font-size: 0.95rem; }
+  .sign__inner--stat { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .sign__stat { font-size: 2.5rem; }
   .scrolly { grid-template-columns: 1fr; padding: 0; }
   .scrolly__graphic { grid-column: 1; }
   .scrolly__steps { grid-column: 1; position: relative; z-index: 2; padding: 50svh 1rem 50svh; }
   .step { min-height: 90svh; }
+  .step h2 { font-size: 1.6rem; }
   .step > * {
     background: var(--surface-1);
     padding: 0.75rem 1rem;
-    border-radius: 4px;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgb(36 66 56 / 0.25);
   }
-  .clock--map { top: 0.75rem; right: 0.5rem; }
-  .clock--map svg { width: 5.5rem; height: 5.5rem; }
+  .step > .sign-slot { background: none; padding: 0; box-shadow: none; }
+  /* Beat three has text, a sign, and the legend. Spread them out so the statewide map shows
+     between the cards as the reader scrolls (phone layout not covered by the handoff). */
+  .step[data-step="3"] { min-height: 200svh; justify-content: space-between; }
+  .counter { top: 0.75rem; right: 0.5rem; }
+  .counter__value { font-size: 1.75rem; }
+  .method__cols { grid-template-columns: 1fr; gap: 2.5rem; }
+  .method__head { font-size: 1.5rem; }
 }
 
 @media (forced-colors: active) {

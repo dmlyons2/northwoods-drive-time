@@ -10,37 +10,27 @@ export function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function setupBeats({ map, clock, legendEl, story }) {
-  const [beat1, beat2] = story.beats;
+export function setupBeats({ map, counter, story }) {
+  const [beat1] = story.beats;
   const still = reducedMotion();
   const altEl = document.getElementById("map-alt");
   let pick = null; // the finder's chosen place and clinic (T059)
 
   function show(step, progress) {
     const p = still ? 1 : progress;
-    legendEl.hidden = step < 3; // first, so the map can measure the legend it makes room for
     map.render(step, step === 1 ? p : 1, step === 4 ? pick : null);
     // The map's text alternative follows the beat on screen (FR-016).
     altEl.textContent = step === 4 && pick
       ? `${story.alt_text.beat3} Marked: ${pick.place.name}, ${pick.place.county} County, and ` +
         `${pick.clinic.name} in ${pick.clinic.city}.`
       : story.alt_text[step === 0 ? "beat1" : `beat${Math.min(step, 3)}`];
-    if (step === 0) {
-      clock.set(0);
-      clock.label(`Leaving ${beat1.origin_label}`);
-    } else if (step === 1) {
-      clock.set(beat1.minutes * p);
-      clock.label(`To ${beat1.clinic_name}, ${beat1.clinic_city}`);
-    } else if (step === 2) {
-      clock.set(beat2.minutes);
-      clock.label(`From ${beat2.origin_label}`);
-    } else if (step === 4 && pick) {
-      clock.set(pick.place.minutes);
-      clock.label(`From ${pick.place.name}, ${pick.place.county} County, to ${pick.clinic.city}`);
-    } else {
-      clock.set(beat1.minutes);
-      clock.label(`From ${beat1.origin_label}`);
-    }
+    // The "On the road" counter belongs to the drive (FR-003): it starts at 0:00, counts with
+    // the route, and holds the full trip through the Madison comparison. The statewide map and
+    // the finder carry their times on signs instead.
+    counter.show(step <= 2);
+    if (step === 0) counter.set(0);
+    else if (step === 1) counter.set(beat1.minutes * p);
+    else counter.set(beat1.minutes);
   }
 
   let active = 0;
@@ -83,7 +73,7 @@ export function setupBeats({ map, clock, legendEl, story }) {
       }
       if (index !== 1) played = false;
       if (index === 1 && played) return;
-      // Entering the drive from above starts the clock at zero; from below, it ends full.
+      // Entering the drive from above starts the counter at zero; from below, it ends full.
       if (index === 1) drive(direction === "down" ? 0 : 1);
       else show(index, 1);
     })

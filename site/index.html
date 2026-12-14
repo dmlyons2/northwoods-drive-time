@@ -19,16 +19,16 @@
         <h1 id="headline" data-bind="headline">
           In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away.
         </h1>
-        <p class="dek" data-bind="dek"></p>
       </div>
-      <figure class="first-screen__visual">
-        <div class="clock" id="clock-hero" role="img" aria-labelledby="clock-hero-label">
-          <span class="visually-hidden" id="clock-hero-label" data-bind="alt_first_screen"></span>
-        </div>
+      <div class="first-screen__sign" id="sign-hero"></div>
+      <figure class="first-screen__locator">
         <svg class="locator" id="locator" role="img" aria-labelledby="locator-title">
           <title id="locator-title">Locator map of Wisconsin with the Northwoods counties shaded</title>
         </svg>
-        <figcaption class="locator-caption" data-bind="locator_caption"></figcaption>
+        <figcaption>
+          <span class="dek" data-bind="dek"></span>
+          <span class="locator-caption" data-bind="locator_caption"></span>
+        </figcaption>
       </figure>
       <p class="scroll-cue" aria-hidden="true">Scroll to take the drive</p>
     </header>
@@ -37,8 +37,7 @@
       <section class="scrolly" aria-label="The drive, in three steps, then your town">
         <div class="scrolly__graphic" aria-hidden="true">
           <svg id="map" class="map" role="img" aria-labelledby="map-alt"><title id="map-alt"></title></svg>
-          <div class="clock clock--map" id="clock-map"></div>
-          <div class="legend" id="legend" hidden></div>
+          <div class="counter" id="counter"></div>
           <div class="tooltip" id="tooltip" role="status" hidden></div>
         </div>
 
@@ -55,15 +54,18 @@
           <article class="step" data-step="2">
             <h2>From Madison</h2>
             <p data-bind="beat2_text"></p>
+            <div class="sign-slot" id="sign-compare"></div>
             <p class="visually-hidden" data-bind="alt_beat2"></p>
           </article>
           <article class="step" data-step="3">
             <h2>The whole state</h2>
             <p data-bind="beat3_text"></p>
+            <div class="sign-slot" id="sign-stat"></div>
+            <div class="legend" id="legend"></div>
             <p class="visually-hidden" data-bind="alt_beat3"></p>
           </article>
           <article class="step step--finder" data-step="4" aria-labelledby="finder-title">
-            <h2 id="finder-title">Your town</h2>
+            <h2 id="finder-title" data-bind="finder_title">Make your own sign</h2>
             <p data-bind="finder_intro"></p>
             <div class="finder">
               <label for="finder-input">Wisconsin city, village, or town</label>
@@ -73,27 +75,37 @@
               <ul id="finder-list" class="finder__list" role="listbox" aria-label="Matching places" hidden></ul>
               <p id="finder-status" class="visually-hidden" role="status"></p>
               <p id="finder-result" class="finder__result" aria-live="polite"></p>
+              <div class="sign-slot" id="sign-finder" aria-hidden="true" hidden></div>
+              <p class="finder__note">
+                <span id="finder-compare" data-bind="finder_compare" hidden></span>
+                <span data-bind="finder_privacy"></span>
+              </p>
             </div>
           </article>
         </div>
       </section>
 
       <section class="method" id="method" aria-labelledby="method-title">
-        <h2 id="method-title">How this was made</h2>
-        <div data-bind-html="method"></div>
+        <h2 id="method-title" class="method__head">How this was made</h2>
+        <div class="method__cols">
+          <div class="method__main">
+            <div class="method__notes" data-bind-html="method"></div>
 
-        <h3 id="sources-title">Sources</h3>
-        <ul class="sources" id="sources" aria-labelledby="sources-title"></ul>
-        <p class="attribution">
-          Routes and drive times use road data
-          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
-        </p>
+            <h3>Use of AI</h3>
+            <p data-bind="ai_use"></p>
 
-        <h3>Use of AI</h3>
-        <p data-bind="ai_use"></p>
-
-        <h3>Credits</h3>
-        <p data-bind="credits"></p>
+            <h3>Credits</h3>
+            <p data-bind="credits"></p>
+            <p class="attribution">
+              Routes and drive times use road data
+              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
+            </p>
+          </div>
+          <div class="method__sources">
+            <h3 id="sources-title">Sources</h3>
+            <ul class="sources" id="sources" aria-labelledby="sources-title"></ul>
+          </div>
+        </div>
       </section>
     </main>
 

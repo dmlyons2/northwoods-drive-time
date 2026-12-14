@@ -1,6 +1,6 @@
 // Find your town (T058, FR-023 to FR-026). An ARIA 1.2 combobox over places.json. The search
 // runs here in the browser: nothing typed is sent anywhere, stored, or put in the address.
-import { spokenMinutes } from "./clock.js";
+import { spokenMinutes } from "./format.js";
 import { BAND_LABELS } from "./map.js";
 
 const MAX_OTHERS = 8; // shown after every exact-name match, so a shared name lists all counties
@@ -46,7 +46,9 @@ export function search(places, query) {
   return [...exact, ...[...starts, ...words].slice(0, MAX_OTHERS)];
 }
 
-export function createFinder({ input, list, status, result, data, onPick }) {
+// The pick shows as a sign (handoff 5.4). The sentence stays in the live region for screen
+// readers, and shows on screen only when nothing matched.
+export function createFinder({ input, list, status, result, data, onPick, onClear = () => {} }) {
   const places = data.places.map((p) => ({ ...p, _norm: normalize(p.name) }));
   let matches = [];
   let active = -1;
@@ -73,6 +75,7 @@ export function createFinder({ input, list, status, result, data, onPick }) {
   function pick(p) {
     input.value = placeLabel(p);
     close();
+    result.classList.add("visually-hidden");
     result.textContent = resultText(p, data.clinics[p.clinic]);
     onPick(p, data.clinics[p.clinic]);
   }
@@ -103,6 +106,8 @@ export function createFinder({ input, list, status, result, data, onPick }) {
     if (!matches.length) {
       close();
       status.textContent = "";
+      onClear();
+      result.classList.remove("visually-hidden");
       result.textContent =
         `No Wisconsin city, village, or town matches "${q}". If you live outside a city or ` +
         "village, try the name of your town.";

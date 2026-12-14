@@ -1,9 +1,15 @@
-// Page wiring (T019, T033, T034, T039). Loads only the pipeline's story data files.
+// Page wiring (T019, T033, T034, T039, T064 to T070). Loads only the pipeline's story data files.
+// Overpass is bundled with the page, so no font request leaves the site (contract page.md).
+import "@fontsource/overpass/400.css";
+import "@fontsource/overpass/600.css";
+import "@fontsource/overpass/700.css";
+import "@fontsource/overpass/800.css";
 import { setupBeats } from "./beats.js";
-import { createFinder } from "./finder.js";
-import { createClock } from "./clock.js";
 import { buildCopy } from "./copy.js";
+import { createCounter } from "./counter.js";
+import { createFinder } from "./finder.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
+import { compareSign, guideSign, mount, statSign } from "./sign.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 
@@ -16,7 +22,7 @@ async function load(name) {
 function bindText(copy) {
   for (const el of document.querySelectorAll("[data-bind]")) {
     const key = el.dataset.bind;
-    if (copy[key] != null) el.textContent = copy[key];
+    if (typeof copy[key] === "string") el.textContent = copy[key];
   }
   for (const el of document.querySelectorAll("[data-bind-html]")) {
     const key = el.dataset.bindHtml;
@@ -24,6 +30,7 @@ function bindText(copy) {
   }
 }
 
+// Each source: its linked name, then publisher, vintage, and retrieval date (handoff 5.5).
 function renderSources(sources) {
   const list = document.getElementById("sources");
   list.replaceChildren(
@@ -32,19 +39,31 @@ function renderSources(sources) {
       const a = document.createElement("a");
       a.href = s.url;
       a.textContent = s.name;
-      li.append(a, `. ${s.publisher}. ${s.vintage}. Retrieved ${s.retrieved}.`);
+      const meta = document.createElement("span");
+      meta.className = "sources__meta";
+      meta.textContent = `${s.publisher}. ${s.vintage}. Retrieved ${s.retrieved}.`;
+      li.append(a, " ", meta);
       return li;
     }),
   );
 }
 
+// "A composite story." in bold, then the rest of the approved label (handoff 5.2).
+function boldFirstSentence(el) {
+  const [first, ...rest] = el.textContent.split(/(?<=\.)\s+/);
+  if (!rest.length) return;
+  const strong = document.createElement("strong");
+  strong.textContent = first;
+  el.replaceChildren(strong, ` ${rest.join(" ")}`);
+}
+
 function renderLegend(el) {
   el.innerHTML =
-    '<strong>Drive to the nearest memory clinic</strong><ul>' +
+    '<p class="legend__title">Drive to the nearest memory clinic</p><ul>' +
     Object.entries(BAND_LABELS)
       .map(([band, text]) => `<li><span class="swatch" style="background:var(--band-${band})"></span>${text}</li>`)
       .join("") +
-    '<li><span class="swatch swatch--clinic"></span>Memory clinic</li></ul>';
+    '<li><span class="swatch swatch--clinic"></span>Memory clinic open to the public</li></ul>';
 }
 
 function showError(err) {
@@ -65,12 +84,10 @@ async function main() {
   ]);
   const copy = buildCopy(story);
   bindText(copy);
+  boldFirstSentence(document.querySelector(".composite-label"));
   renderSources(sources);
 
-  const hero = createClock(document.getElementById("clock-hero"), {
-    label: `${story.beats[0].origin_label} to ${story.beats[0].clinic_city}`,
-  });
-  hero.set(story.beats[0].minutes);
+  mount(document.getElementById("sign-hero"), guideSign(copy.hero_sign));
   drawLocator(document.getElementById("locator"), context, story.northwoods_counties);
 
   // Steps are focusable so a keyboard user can move through the story with Tab (FR-018).
@@ -78,29 +95,48 @@ async function main() {
 
   document.documentElement.dataset.firstScreen = "true";
 
+  mount(document.getElementById("sign-compare"), compareSign(copy.compare_sign));
+  if (copy.stat_sign) mount(document.getElementById("sign-stat"), statSign(copy.stat_sign));
+  renderLegend(document.getElementById("legend"));
+
   const [tracts, r1, r2] = await Promise.all([
     load("tracts.topojson"),
     load("route-beat1.geojson"),
     load("route-beat2.geojson"),
   ]);
-  const legendEl = document.getElementById("legend");
-  renderLegend(legendEl);
   const map = createStoryMap(document.getElementById("map"), {
-    context, tracts, routes: [r1, r2], story, tooltipEl: document.getElementById("tooltip"), legendEl,
+    context, tracts, routes: [r1, r2], story, tooltipEl: document.getElementById("tooltip"),
   });
-  const clock = createClock(document.getElementById("clock-map"));
-  const beats = setupBeats({ map, clock, legendEl, story });
+  const counter = createCounter(document.getElementById("counter"), copy.counter);
+  const beats = setupBeats({ map, counter, story });
   document.documentElement.dataset.ready = "true";
 
   // Find your town loads last, so it never slows the story (FR-027).
   const places = await load("places.json");
+  const signSlot = document.getElementById("sign-finder");
+  const compareLine = document.getElementById("finder-compare");
   createFinder({
     input: document.getElementById("finder-input"),
     list: document.getElementById("finder-list"),
     status: document.getElementById("finder-status"),
     result: document.getElementById("finder-result"),
     data: places,
-    onPick: (place, clinic) => beats.setPick(place, clinic),
+    onPick: (place, clinic) => {
+      mount(signSlot, guideSign({
+        eyebrow: copy.hero_sign.eyebrow,
+        place: clinic.city,
+        minutes: place.minutes,
+        from: `by car from ${place.name}, ${place.county} County`,
+        size: "small",
+      }));
+      signSlot.hidden = false;
+      compareLine.hidden = false;
+      beats.setPick(place, clinic);
+    },
+    onClear: () => {
+      signSlot.hidden = true;
+      compareLine.hidden = true;
+    },
   });
   document.documentElement.dataset.finder = "true";
 }

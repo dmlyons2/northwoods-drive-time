@@ -1,6 +1,7 @@
 // T035: no WCAG 2.2 AA violations, and reduced motion shows end states (FR-015, FR-018).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { clockMinutes } from "../src/format.js";
 
 test("no axe-core violations at WCAG 2.2 AA", async ({ page }) => {
   await page.goto("/");
@@ -19,8 +20,7 @@ test("reduced motion: the drive step shows the full trip at once", async ({ brow
   const story = await (await page.request.get("/data/story.json")).json();
   await page.locator('.step[data-step="1"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(400);
-  const mm = String(story.beats[0].minutes % 60).padStart(2, "0");
-  await expect(page.locator("#clock-map .clock__readout")).toContainText(`${mm} min`);
+  await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(story.beats[0].minutes));
   await context.close();
 });
 
@@ -41,10 +41,9 @@ test("keyboard focus on the drive step plays the trip to the end", async ({ page
   await page.goto("/");
   await page.waitForSelector("html[data-ready=true]");
   const story = await (await page.request.get("/data/story.json")).json();
-  const mm = String(story.beats[0].minutes % 60).padStart(2, "0");
   for (let i = 0; i < 10; i++) {
     await page.keyboard.press("Tab");
     if ((await page.evaluate(() => document.activeElement?.dataset?.step)) === "1") break;
   }
-  await expect(page.locator("#clock-map .clock__readout")).toContainText(`${mm} min`, { timeout: 8000 });
+  await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(story.beats[0].minutes), { timeout: 8000 });
 });

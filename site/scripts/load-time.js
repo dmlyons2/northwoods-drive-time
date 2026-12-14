@@ -1,6 +1,6 @@
 // T044 (SC-004): time until the first screen is readable on a throttled connection.
 // Run after `npm run build`: node scripts/load-time.js [--identity]
-// "Readable" means the headline is bound from story.json, the hero clock shows its minutes,
+// "Readable" means the headline is bound from story.json, the hero sign shows its drive time,
 // and the locator map has drawn: the page sets html[data-first-screen=true] at that point.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -49,8 +49,8 @@ try {
       await page.waitForSelector("html[data-first-screen=true]", { timeout: 30000 });
       const ms = Date.now() - start;
       const headline = await page.locator("#headline").innerText();
-      const clock = await page.locator("#clock-hero").innerText();
-      const ok = ms <= BUDGET_MS && headline.length > 20 && /\d/.test(clock);
+      const sign = await page.locator("#sign-hero .sign__time").innerText();
+      const ok = ms <= BUDGET_MS && headline.length > 20 && /\d/.test(sign);
       if (!ok) failed = true;
       console.log(
         `${ok ? "PASS" : "FAIL"}  ${profile.name}, ${vp.name}: ${(ms / 1000).toFixed(2)} s, ` +

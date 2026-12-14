@@ -1,7 +1,7 @@
 // T060: find your town (FR-023 to FR-027). Every expected value comes from places.json.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { formatMinutes, spokenMinutes } from "../src/clock.js";
+import { formatMinutes, spokenMinutes } from "../src/format.js";
 
 async function ready(page) {
   await page.goto("/");
@@ -42,7 +42,11 @@ test("the whole flow works by keyboard and matches places.json", async ({ page }
   await expect(result).toContainText(`city of Rhinelander, ${place.county} County`);
   await expect(result).toContainText(`${clinic.name} in ${clinic.city}`);
   await expect(result).toContainText(spokenMinutes(place.minutes));
-  await expect(page.locator("#clock-map .clock__readout")).toHaveText(formatMinutes(place.minutes));
+  const sign = page.locator("#sign-finder");
+  await expect(sign).toBeVisible();
+  await expect(sign.locator(".sign__place")).toHaveText(clinic.city);
+  await expect(sign.locator(".sign__time")).toContainText(formatMinutes(place.minutes));
+  await expect(page.locator("#finder-compare")).toBeVisible();
   await expect(page.locator("#map .place-marker")).toHaveCount(1);
   await expect(page.locator("#map .clinic--picked")).toHaveCount(1);
 });
