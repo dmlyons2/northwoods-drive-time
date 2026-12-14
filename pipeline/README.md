@@ -23,7 +23,7 @@ requests. Delete a cache folder to fetch fresh data.
 
 | Input | Status |
 |---|---|
-| `CENSUS_API_KEY` for 65+ tract counts (task T006) | Not set as of 2026-12-14. Without it, beat three shows no 65+ count and a non-strict build warns. |
+| 65+ tract counts (task T006) | Read from the Census bulk DHC file `data/raw/census_dhc_bulk/wi2020.dhc.zip` (264 MB, no key), downloaded 2026-12-14. Download it from the URL in `origins.py` (`BULK_URL`). If it is absent and `CENSUS_API_KEY` is set, the DHC API is used instead. |
 | `data/interim/border_clinics.csv` (task T007) | Recorded 2026-12-14 from a hand search of clinic web pages. |
 | `data/interim/check_trips.csv` reference times (task T008) | 22 trips checked by hand in Google Maps on 2026-12-08 and 2026-12-14. |
 | WAI reuse terms in `data/interim/sources.csv` (task T042) | Pending a reply from WAI. |

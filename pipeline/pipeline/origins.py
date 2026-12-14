@@ -3,7 +3,9 @@
 Inputs:
   data/raw/census_cenpop/CenPop2020_Mean_TR55.txt   Census 2020 tract centers of population
   Census 2020 county gazetteer                       county names
-  Census 2020 DHC table P12                          people 65 and older by tract
+  Census 2020 DHC table P12                          people 65 and older by tract, from
+                                                     data/raw/census_dhc_bulk/wi2020.dhc.zip
+                                                     (bulk file, no key) or the DHC API
 Output:
   data/interim/origins.csv
 """
@@ -41,8 +43,51 @@ def county_names() -> dict[str, str]:
     return names
 
 
+# Bulk DHC layout, from the Census Bureau's 2020_dhc_sas_example (read_sumfile_2020.sas and
+# table_segments_dhc.csv). Files are pipe-delimited. Segment 6 holds P10 (71 cells), P11 (73),
+# then P12 (49), after five ID fields: FILEID, STUSAB, CHARITER, CIFSN, LOGRECNO.
+BULK_ZIP = config.RAW / "census_dhc_bulk" / "wi2020.dhc.zip"
+BULK_URL = (
+    "https://www2.census.gov/programs-surveys/decennial/2020/data/"
+    "demographic-and-housing-characteristics-file/Wisconsin/wi2020.dhc.zip"
+)
+GEO_SUMLEV, GEO_GEOCOMP, GEO_LOGRECNO, GEO_GEOCODE = 2, 4, 7, 9
+SEG6_P12_START = 5 + 71 + 73  # index of P12_001N
+TRACT_SUMLEV = "140"
+
+
+def p12_index(cell: int) -> int:
+    return SEG6_P12_START + cell - 1
+
+
+def pop_65plus_from_bulk() -> tuple[dict[str, int], dict[str, int]]:
+    """Tract 65+ counts and P12_001N totals (used to check the layout) from the bulk file."""
+    with zipfile.ZipFile(BULK_ZIP) as z:
+        tracts = {}
+        with z.open("wigeo2020.dhc") as f:
+            for line in io.TextIOWrapper(f, encoding="latin-1"):
+                g = line.split("|")
+                if g[GEO_SUMLEV] == TRACT_SUMLEV and g[GEO_GEOCOMP] == "00":
+                    tracts[g[GEO_LOGRECNO]] = g[GEO_GEOCODE]
+        counts, totals = {}, {}
+        with z.open("wi000062020.dhc") as f:
+            for line in io.TextIOWrapper(f, encoding="latin-1"):
+                d = line.rstrip("\n").split("|")
+                geoid = tracts.get(d[4])
+                if geoid is None or d[2] != "000":
+                    continue
+                cells = [*range(20, 26), *range(44, 50)]
+                counts[geoid] = sum(int(d[p12_index(c)]) for c in cells)
+                totals[geoid] = int(d[p12_index(1)])
+    return counts, totals
+
+
 def pop_65plus_by_tract() -> dict[str, int] | None:
-    """Tract counts from the DHC API. Returns None when no CENSUS_API_KEY is set (T006)."""
+    """Tract 65+ counts from the bulk DHC file if downloaded, else the DHC API if
+    CENSUS_API_KEY is set, else None (T006)."""
+    if BULK_ZIP.exists():
+        counts, _ = pop_65plus_from_bulk()
+        return counts
     key = os.environ.get("CENSUS_API_KEY")
     if not key:
         return None
@@ -76,6 +121,12 @@ def build() -> list[dict]:
                 "pop_total": int(r["POPULATION"]),
                 "pop_65plus": "" if pop65 is None else pop65.get(geoid, ""),
             })
+    if pop65 is not None and BULK_ZIP.exists():
+        # Layout check: the bulk P12 total must equal the population-center file's total.
+        _, totals = pop_65plus_from_bulk()
+        off = [r["geoid"] for r in rows if totals.get(r["geoid"]) != r["pop_total"]]
+        if off:
+            raise ValueError(f"Bulk P12 totals disagree with CenPop for {len(off)} tracts, e.g. {off[:3]}")
     if pop65 is not None:
         missing = [r["geoid"] for r in rows if r["pop_65plus"] == ""]
         if missing:

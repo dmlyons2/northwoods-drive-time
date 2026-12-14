@@ -30,8 +30,8 @@
     "name": "2020 Census Demographic and Housing Characteristics, table P12 (age 65 and older)",
     "publisher": "U.S. Census Bureau",
     "vintage": "2020 Census",
-    "url": "https://www.census.gov/data/tables/2023/dec/2020-census-dhc.html",
-    "retrieved": "pending (T006)",
+    "url": "https://www2.census.gov/programs-surveys/decennial/2020/data/demographic-and-housing-characteristics-file/Wisconsin/wi2020.dhc.zip",
+    "retrieved": "2026-12-14",
     "terms": "U.S. government work, public domain",
     "page_obligation": "Cite with vintage and retrieval date"
   },

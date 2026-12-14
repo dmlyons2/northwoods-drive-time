@@ -33,7 +33,7 @@ export function buildCopy(story) {
       "clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
       `Northwoods: ${countyList} counties.` +
       (pop != null
-        ? ` About ${pop.toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
+        ? ` About ${(Math.round(pop / 100) * 100).toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
         : ""),
     alt_beat3: story.alt_text.beat3,
     method: methodHtml(story, countyList, cal),
