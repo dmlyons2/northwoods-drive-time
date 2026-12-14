@@ -1,4 +1,4 @@
-// Story copy. DRAFT until Dave approves it (task T025). Every number comes from story.json.
+// Story copy, approved by Dave on 2026-12-14 (task T025). Every number comes from story.json.
 import { spokenMinutes } from "./clock.js";
 
 export function buildCopy(story) {

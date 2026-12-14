@@ -92,7 +92,7 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 
 **Independent Test**: Scroll top to bottom and back, and confirm each beat's end state matches `story.json` (spec Story 2).
 
-- [ ] T025 [US2] Dave: write or approve the beat copy and the composite caregiver's name in `site/index.html` step elements, including the visible composite label from `story.json` `caregiver_label` (FR-008). No recommendations or need rankings (FR-009)
+- [X] T025 [US2] Dave: write or approve the beat copy and the composite caregiver's name in `site/index.html` step elements, including the visible composite label from `story.json` `caregiver_label` (FR-008). No recommendations or need rankings (FR-009)
 - [X] T026 [US2] Set up Scrollama in `site/src/beats.js` with step enter, exit, and progress handlers and a resize handler. Render each beat from its own state, not from the previous beat, so scrolling back restores it (spec Story 2, scenario 4)
 - [X] T027 [US2] Add beat one to `site/src/map.js` and `site/src/beats.js`: draw `route-beat1.geojson` progressively with scroll progress and advance the clock from `site/src/clock.js` in step, ending at the published minutes (FR-003) (depends on T026)
 - [X] T028 [US2] Add beat two to `site/src/map.js` and `site/src/beats.js`: draw `route-beat2.geojson` and show the Madison and Crandon-area times so both read at once (FR-004) (depends on T027)
