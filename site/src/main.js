@@ -57,12 +57,17 @@ function boldFirstSentence(el) {
   el.replaceChildren(strong, ` ${rest.join(" ")}`);
 }
 
-function renderLegend(el) {
+// The hatch entry shows only when the map draws a tract with no residents (T076).
+function renderLegend(el, story) {
+  const hatch = story.no_population_drawn
+    ? '<li><span class="swatch swatch--hatch"></span>Water, no residents</li>'
+    : "";
   el.innerHTML =
     '<p class="legend__title">Drive to the nearest memory clinic</p><ul>' +
     Object.entries(BAND_LABELS)
       .map(([band, text]) => `<li><span class="swatch" style="background:var(--band-${band})"></span>${text}</li>`)
       .join("") +
+    hatch +
     '<li><span class="swatch swatch--clinic"></span>Memory clinic open to the public</li></ul>';
 }
 
@@ -97,7 +102,7 @@ async function main() {
 
   mount(document.getElementById("sign-compare"), compareSign(copy.compare_sign));
   if (copy.stat_sign) mount(document.getElementById("sign-stat"), statSign(copy.stat_sign));
-  renderLegend(document.getElementById("legend"));
+  renderLegend(document.getElementById("legend"), story);
 
   const [tracts, r1, r2] = await Promise.all([
     load("tracts.topojson"),

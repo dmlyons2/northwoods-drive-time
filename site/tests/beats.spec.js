@@ -38,6 +38,7 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
   await scrollToStep(page, 3);
   await expect(page.locator("#map .tract").first()).toBeVisible();
   await expect(page.locator("#legend")).toBeVisible();
+  await expect(page.locator("#legend .swatch--hatch")).toHaveCount(story.no_population_drawn ? 1 : 0);
   await expect(page.locator("#counter")).toBeHidden();
   await expect(page.locator("#map-alt")).toHaveText(story.alt_text.beat3);
 
