@@ -8,6 +8,7 @@ Every number the page shows comes from here (FR-010).
 import csv
 import datetime as dt
 import json
+import re
 
 from . import calibrate, config, routing
 
@@ -115,8 +116,16 @@ def hours_minutes(m: int) -> str:
     return f"{h} hour{'s' if h > 1 else ''} {mm} minutes" if mm else f"{h} hours"
 
 
+def check_source_rows(rows: list[dict]) -> None:
+    """Fail on a source row that a stray comma split across columns (found 2026-12-14)."""
+    for r in rows:
+        if None in r or not r["url"].startswith("https://") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["retrieved"]):
+            raise ValueError(f"sources.csv row is malformed; quote any field with a comma: {r['name']!r}")
+
+
 def sources(clinics: list[dict]) -> list[dict]:
     rows = read_csv("sources.csv")
+    check_source_rows(rows)
     for c in clinics:
         if c["network"] == "border":
             rows.append({

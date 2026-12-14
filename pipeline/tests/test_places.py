@@ -69,3 +69,18 @@ def test_places_json_points_to_included_clinics_and_has_no_population():
         assert 0 <= p["clinic"] < len(data["clinics"])
         assert p["band"] == config.band_for(p["minutes"])
         assert not any("pop" in k for k in p)
+
+
+def test_source_rows_reject_a_split_name():
+    import pytest
+
+    from pipeline.story import check_source_rows
+
+    good = {"name": "A", "publisher": "B", "vintage": "2020", "url": "https://x.test/",
+            "retrieved": "2026-12-14", "terms": "t", "page_obligation": "p"}
+    check_source_rows([good])
+    split = {"name": "A (cities", "publisher": " villages", "vintage": " and towns)",
+             "url": "U.S. Census Bureau", "retrieved": "2020", "terms": "https://x.test/",
+             "page_obligation": "2026-12-14", None: ["t", "p"]}
+    with pytest.raises(ValueError):
+        check_source_rows([split])

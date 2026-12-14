@@ -8,6 +8,8 @@ test("method and sources are complete", async ({ page }) => {
   const sources = await (await page.request.get("/data/sources.json")).json();
   await expect(page.locator("#sources li")).toHaveCount(sources.length);
   for (const s of sources) {
+    expect(s.url, `${s.name} has a web address`).toMatch(/^https:\/\//);
+    expect(s.retrieved, `${s.name} has a retrieval date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(page.locator(`#sources a[href="${s.url}"]`).first()).toBeVisible();
   }
   const method = page.locator("#method");
