@@ -55,13 +55,12 @@ function showError(err) {
 }
 
 async function main() {
-  const [story, sources, context, tracts, r1, r2] = await Promise.all([
+  // Draw the first screen from its own files, then fetch the map files. The tract map is the
+  // largest file and is not needed until beat 3, so it must not slow the first screen (SC-004).
+  const [story, sources, context] = await Promise.all([
     load("story.json"),
     load("sources.json"),
     load("context.topojson"),
-    load("tracts.topojson"),
-    load("route-beat1.geojson"),
-    load("route-beat2.geojson"),
   ]);
   const copy = buildCopy(story);
   bindText(copy);
@@ -76,6 +75,13 @@ async function main() {
   // Steps are focusable so a keyboard user can move through the story with Tab (FR-018).
   for (const step of document.querySelectorAll(".step")) step.tabIndex = 0;
 
+  document.documentElement.dataset.firstScreen = "true";
+
+  const [tracts, r1, r2] = await Promise.all([
+    load("tracts.topojson"),
+    load("route-beat1.geojson"),
+    load("route-beat2.geojson"),
+  ]);
   const legendEl = document.getElementById("legend");
   renderLegend(legendEl);
   const map = createStoryMap(document.getElementById("map"), {
