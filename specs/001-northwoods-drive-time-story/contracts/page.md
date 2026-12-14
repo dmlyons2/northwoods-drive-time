@@ -33,6 +33,10 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 - Bands carry direct labels on the map and in the legend, so color is not the only channel.
 - Every control and step is reachable and operable by keyboard. Focus is visible.
 
+## Find your town (FR-023 to FR-027)
+
+A fourth story step after the statewide map holds a labeled search box. Typing offers matching places, each with its county. Picking one marks the place and its clinic on the statewide map, sets the map clock to its minutes, and states in a sentence the place, county, clinic, city, and drive time, in a live region. Everything runs in the browser: nothing typed is sent anywhere or put in the address. With no match, the page says so and suggests the town the place belongs to.
+
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 
 After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. No recommendations or need rankings appear anywhere.
@@ -41,4 +45,4 @@ After beat three, in this order: a plain-language method note, the sources list 
 
 - No data download link or button.
 - No login, cookie banner, or third-party tracker.
-- No "find your town" control in this version.
+- No ranking or comparison of places by need.

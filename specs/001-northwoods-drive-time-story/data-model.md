@@ -76,6 +76,26 @@ The named trips in beats one and two. Each MUST also be a Check trip that passes
 | `minutes` | number | Calibrated, rounded to the minute for display. |
 | `route` | GeoJSON LineString | Valhalla route shape, simplified for drawing. |
 
+## Place
+
+One row per 2020 Wisconsin county subdivision with land area: a city, village, or town (spec Story 5, research R13). File: `data/interim/places.csv`.
+
+| Field | Type | Rule |
+|---|---|---|
+| `geoid` | string | 10-digit county subdivision GEOID. The first 5 digits are the county. |
+| `name` | string | Gazetteer name without the kind, such as "Lincoln". |
+| `kind` | enum | `city`, `village`, or `town`, from the gazetteer name. |
+| `county_name` | string | From the GEOID and Census county names. |
+| `lat`, `lon` | number | Gazetteer internal point. |
+
+Validation:
+- Rows with no land area are dropped.
+- A city or village that spans counties has one row per county part, each with its own GEOID.
+
+## Place trip
+
+One row per place with its nearest included clinic. File: `data/interim/place_trips.csv`. Same fields and rules as Trip, keyed by the place `geoid`. A place whose point cannot be routed has `unroutable` set, is left out of `places.json`, and is counted in the method note.
+
 ## Northwoods
 
 A stated county list, held in the story data so the page and the method note use the same list. Starts as Florence, Forest, Vilas, and Oneida. A county leaves the list if its trips set `border_closer` (FR-007) or its calibrated time falls under 90 minutes.

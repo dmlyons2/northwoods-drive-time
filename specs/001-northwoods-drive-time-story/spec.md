@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+**Amended**: 2026-12-14. Added User Story 5, "Find your town" (FR-023 to FR-027, SC-008), after a provisional rubric self-score found Creativity and Audience Insight the weakest areas.
+
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,6 +78,24 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 
 ---
 
+### User Story 5 - Find your own town (Priority: P5)
+
+After the statewide map, a viewer wants to know how their own place compares. They type the name of a Wisconsin city, village, or town and see the drive time from it to the nearest included memory clinic, which clinic that is, and where both sit on the statewide map.
+
+**Why this priority**: The rubric's top scores for Creativity and Audience Insight ask a piece to spark reflection and let the viewer draw their own conclusions. Seeing their own place next to the Northwoods trip does that. It comes last because the headline and the story must work without it.
+
+**Independent Test**: Search for five places, including a Northwoods town, a small city, a large city such as Madison, and a name shared by several towns, and confirm each result names the place and county, the clinic, and a drive time that matches the published data.
+
+**Acceptance Scenarios**:
+
+1. **Given** the viewer has reached the end of the story, **When** they type the start of a Wisconsin city, village, or town name, **Then** matching places are offered, each with its county.
+2. **Given** the viewer picks a place, **When** the result shows, **Then** it states in words the place, its county, the nearest included clinic and its city, and the drive time, and the statewide map marks the place and that clinic.
+3. **Given** a name shared by several places, such as a town name used in many counties, **When** the viewer types it, **Then** every match is offered with its county so the viewer can pick the right one.
+4. **Given** a keyboard or screen reader user, **When** they use the finder, **Then** they can search, move through matches, pick one, and hear the result without a mouse.
+5. **Given** a name that matches no Wisconsin place, **When** the viewer types it, **Then** the page says that no place matched, and suggests trying the city, village, or town the place belongs to.
+
+---
+
 ### Edge Cases
 
 - The viewer has reduced motion turned on, or the page's interactive features fail to load. The story still reads top to bottom as static beats with all numbers shown.
@@ -86,6 +106,9 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 - The clinic network list changes between analysis and publishing, for example if a clinic joins or leaves (the Rhinelander clinic is not on the current list).
 - A census tract population center falls where routing cannot reach it, such as on water or far from a road.
 - Two clinics are nearly tied for nearest. The story names one destination and the drive time is the shorter of the two.
+- A viewer looks for an unincorporated community that is not a city, village, or town. The finder offers no match and suggests the town it belongs to.
+- A city or village spans two counties. Each part is offered with its county.
+- A place's center cannot be reached by road. The place is left out of the finder and counted in the method note.
 
 ## Requirements *(mandatory)*
 
@@ -125,6 +148,14 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 - **FR-021**: The submission MUST include a thumbnail image that is legible at thumbnail size, a title, and a description of 250 words or fewer, and MUST be submitted before 11:59 pm Wednesday, January 6, 2027.
 - **FR-022**: Before submitting, the entry MUST be self-scored against the four BTAA rubric categories, with the scores and weakest area recorded in this feature folder.
 
+**Find your town**
+
+- **FR-023**: After the statewide beat, the page MUST let a viewer find any Wisconsin city, village, or town by name and see the drive time from that place to its nearest included clinic, the clinic's name and city, and the drive-time band. The clinic rule (FR-006, FR-007) and the drive-time method MUST be the same as the story's.
+- **FR-024**: When more than one place matches, each match MUST show its county.
+- **FR-025**: The search MUST run in the viewer's browser. What the viewer types MUST NOT be sent to any server or stored, and MUST NOT appear in the page address.
+- **FR-026**: The finder MUST be usable by keyboard and screen reader, and MUST state its result in text as well as on the map.
+- **FR-027**: The finder MUST NOT rank or compare places by need (FR-009), and MUST NOT change or slow the first screen (FR-001, SC-004).
+
 ### Key Entities
 
 - **Memory clinic**: A place that offers memory diagnostic care, with a name, address, map location, the network it belongs to, and who it serves (for example, open to the public or veterans only).
@@ -134,6 +165,7 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 - **Northwoods**: The named region in the headline, defined as a stated set of counties.
 - **Composite caregiver**: A labeled, fictional adult child and parent used to tell the beat-one trip. Has no real-world counterpart.
 - **Source record**: A dataset used in the story, with publisher, vintage, retrieval date, link, and reuse terms.
+- **Place**: A Wisconsin city, village, or town that a viewer can find by name, with its county, a map point at its center, and a trip to its nearest included clinic.
 
 ## Success Criteria *(mandatory)*
 
@@ -146,6 +178,7 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 - **SC-005**: A keyboard-only user, a screen reader user, and a reduced-motion user can each reach every beat's finding and drive time.
 - **SC-006**: Every factual claim and number on the page is re-checked against its source before publishing, with zero unverified claims remaining.
 - **SC-007**: The entry is submitted before the deadline with the thumbnail, title, description of 250 words or fewer, and a no-login public URL.
+- **SC-008**: For at least 5 places checked by hand across rural, small-city, and urban Wisconsin, the finder's drive time is within the SC-002 tolerance of an independent mapping service's typical drive time.
 
 ## Assumptions
 
@@ -157,6 +190,6 @@ A judge or a skeptical reader wants to know where the numbers come from. At the 
 - Trip origins are 2020 census tract population centers. Population weighting for the statewide map uses people 65 and older where counts are available, and otherwise total population, as stated in the method note.
 - County Alzheimer's prevalence (Alzheimer's Association, 2020 estimates) appears only as context, if at all. The story's claim is about distance, not rates.
 - The Neighborhood Atlas ADI is not used.
-- "Find your town" is out of scope for this version and may be added later only by amending this spec.
+- "Find your town" was added by the 2026-12-14 amendment (User Story 5). Places are Wisconsin's cities, villages, and towns as the 2020 Census defines them (county subdivisions), which together cover the whole state. A place's trip starts at the Census internal point, a geographic center rather than a population center, and the method note says so. Unincorporated communities are found through the town they belong to.
 - The UW-Madison challenge allows a new visualization for the faculty/staff competition, and DAPIR confirmed that Dave may enter.
 - Depends on: the WAI memory clinic network list, Census 2020 tract population centers, and an independent mapping service for checks. The reuse terms for the WAI list and the Alzheimer's Association estimates are not yet confirmed (FR-012).

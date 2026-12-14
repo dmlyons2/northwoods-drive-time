@@ -137,6 +137,27 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 
 ---
 
+## Phase 8: User Story 5 - Find your own town (Priority: P5)
+
+Added by the 2026-12-14 spec amendment. Built before Phase 7's remaining tasks so the deployed page, fact check, and rubric score include it.
+
+**Goal**: A viewer types a Wisconsin city, village, or town and sees its drive time, clinic, and place on the statewide map.
+
+**Independent Test**: Search five places, including a Northwoods town, a small city, Madison, and a shared town name, and confirm each result matches `places.json` (spec Story 5).
+
+- [ ] T053 [US5] Implement `pipeline/pipeline/places.py`: download the Census 2020 county subdivision gazetteer through `net.cached_get`, keep Wisconsin rows with land area, and write `data/interim/places.csv` with `data-model.md` Place.geoid, Place.name, Place.kind, Place.county_name, Place.lat, and Place.lon. Add the gazetteer to `data/interim/sources.csv` (research R13)
+- [ ] T054 [US5] Route every place in `pipeline/pipeline/build.py` with the existing `routing.raw_nearest` and `routing.nearest_trips`, the same included clinics, and the same calibration factor, and write `data/interim/place_trips.csv` per `data-model.md` Place trip
+- [ ] T055 [P] [US5] Add pytest tests in `pipeline/tests/test_places.py`: kind parsed from the name, rows with no land area dropped, county parts kept as separate rows, and every routed place has a band matching its minutes
+- [ ] T056 [US5] Write `site/public/data/places.json` in `pipeline/pipeline/story.py` per contract `story-data.md`, add its build check to `pipeline/pipeline/build.py`, and add the unroutable place count and the internal-point note to the method note in `site/src/copy.js`
+- [ ] T057 [US5] Check 5 places in Google Maps (a Northwoods town, a small city, Madison, a shared town name, and a far-west place) and record them in `data/interim/place_checks.csv`, kept apart from `check_trips.csv` so they test the calibration instead of changing it. Add a build check that each is within the SC-002 tolerance (SC-008)
+- [ ] T058 [US5] Add the finder step to `site/index.html` and write `site/src/finder.js`: a labeled search box, matches with county as a keyboard-operable list, a result sentence in a live region, and no network request or address change from typing (FR-023 to FR-026, contract `page.md`)
+- [ ] T059 [US5] Extend `site/src/map.js` and `site/src/beats.js` so the finder step shows the statewide map with the chosen place and its clinic marked and the map clock set to the place's minutes, and load `places.json` after the map files in `site/src/main.js` (FR-027)
+- [ ] T060 [P] [US5] Write `site/tests/finder.spec.js` with Playwright: a shared name lists every county, a pick shows the sentence with minutes from `places.json`, the whole flow works by keyboard, no request or URL carries the typed text, a non-match shows the suggestion, and axe-core passes with results open. Re-run `npm run load-time` to confirm the first screen is unchanged
+
+**Checkpoint**: A viewer can find their own place and compare it with the Northwoods trip, without a mouse, and the first screen is no slower.
+
+---
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission
@@ -175,6 +196,7 @@ The hand-checked trips (T008) sit on the critical path because calibration (T012
 - **US2 (P2)**: After Foundational. Reuses `clock.js` (T021) and `map.js` (T022) from US1.
 - **US3 (P3)**: After Foundational. Its tasks touch beats from US2, so its tests (T035) run after T029.
 - **US4 (P4)**: After Foundational. Independent of US2 and US3.
+- **US5 (P5)**: After US2, because the finder reuses the statewide beat's map and clock. Its data tasks (T053 to T057) can start alongside the page tasks (T058, T059).
 
 ### Within Each User Story
 

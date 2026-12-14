@@ -48,6 +48,26 @@ State outline, county lines, and major highways for orientation, plus clinic poi
 
 One LineString each, simplified for drawing, ordered from origin to clinic so the route can draw progressively.
 
+## `places.json`
+
+The find-your-town lookup (spec Story 5, research R13). Loaded after the map files.
+
+```json
+{
+  "clinics": [{ "name": "Prevea Health Clinic", "city": "Green Bay", "lat": 44.5, "lon": -88.0 }],
+  "places": [
+    { "name": "Lincoln", "kind": "town", "county": "Vilas", "lat": 45.9, "lon": -89.3, "minutes": 104, "band": "ge90", "clinic": 0 }
+  ],
+  "unroutable": 0
+}
+```
+
+The values shown are placeholders for shape only. Rules:
+
+- `clinic` is an index into `clinics`. Only included clinics appear (FR-006).
+- `minutes` are calibrated and rounded to whole minutes, with `band` from the same cut points as the tracts.
+- No population values ship. Place minutes are published, by design, so the finder can answer; tract minutes still do not ship.
+
 ## `sources.json`
 
 Built from `data/interim/sources.csv`: `name`, `publisher`, `vintage`, `url`, `retrieved`, and `page_obligation` per source. The page renders the sources section and the OpenStreetMap attribution from this file.
@@ -60,3 +80,4 @@ The pipeline fails the build if any of these is false:
 - No restricted clinic appears in `context.topojson` or as a story destination.
 - No Northwoods county has `border_closer` set.
 - Every source in `sources.json` has a non-empty `terms`.
+- Every place in `places.json` points to an included clinic, and its `band` matches its `minutes`.
