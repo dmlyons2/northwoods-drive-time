@@ -1,0 +1,210 @@
+"""Story data for the page, per contracts/story-data.md.
+
+Writes site/public/data/story.json, route-beat1.geojson, route-beat2.geojson, and sources.json.
+Every number the page shows comes from here (FR-010).
+"""
+
+import csv
+import datetime as dt
+import json
+
+from . import calibrate, config, routing
+
+HEADLINE = "In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away."
+CAREGIVER_LABEL = (
+    "A composite story. The trip starts at a census population center, not a real home."
+)
+BEAT1_COUNTY = "Forest"
+BEAT1_LABEL = "near Crandon, Forest County"
+BEAT2_LABEL = "downtown Madison"
+# Beat two starts at the Dane County tract population center closest to the State Capitol.
+CAPITOL = (43.0747, -89.3842)
+
+
+def read_csv(name: str) -> list[dict]:
+    with open(config.INTERIM / name, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def simplify(points: list[list[float]], tolerance: float = 0.0004) -> list[list[float]]:
+    """Ramer-Douglas-Peucker line simplification in degrees, keeping both ends."""
+    if len(points) < 3:
+        return points
+
+    def dist(p, a, b):
+        (x, y), (x1, y1), (x2, y2) = p, a, b
+        dx, dy = x2 - x1, y2 - y1
+        if dx == dy == 0:
+            return ((x - x1) ** 2 + (y - y1) ** 2) ** 0.5
+        t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+        return ((x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2) ** 0.5
+
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        i, j = stack.pop()
+        best, idx = 0.0, None
+        for k in range(i + 1, j):
+            d = dist(points[k], points[i], points[j])
+            if d > best:
+                best, idx = d, k
+        if idx is not None and best > tolerance:
+            keep[idx] = True
+            stack += [(i, idx), (idx, j)]
+    return [[round(x, 5), round(y, 5)] for p, k in zip(points, keep) if k for x, y in [p]]
+
+
+def representative_tracts(origins: list[dict]) -> dict[str, dict]:
+    """Most populous tract per county: 'the most populous parts' in the brief and method note."""
+    best: dict[str, dict] = {}
+    for o in origins:
+        c = o["county_name"]
+        if c not in best or int(o["pop_total"]) > int(best[c]["pop_total"]):
+            best[c] = o
+    return best
+
+
+def northwoods(origins, trips_by_geoid) -> tuple[list[str], list[dict]]:
+    """Apply the data-model.md Northwoods rule. Returns kept counties and every decision."""
+    reps = representative_tracts(origins)
+    kept, decisions = [], []
+    for county in config.NORTHWOODS_CANDIDATES:
+        t = trips_by_geoid[reps[county]["geoid"]]
+        minutes = float(t["minutes"]) if t["minutes"] else None
+        reason = None
+        if t["border_closer"] == "true":
+            reason = "a clinic across the state line is closer"
+        elif minutes is None or minutes < config.NORTHWOODS_MIN_MINUTES:
+            reason = f"calibrated time under {config.NORTHWOODS_MIN_MINUTES} minutes"
+        decisions.append({"county": county, "geoid": t["geoid"], "minutes": minutes,
+                          "clinic_id": t["clinic_id"], "kept": reason is None, "reason": reason})
+        if reason is None:
+            kept.append(county)
+    return kept, decisions
+
+
+def story_trip(beat, label, origin, clinic, factor):
+    raw, shape = routing.route(origin, clinic)
+    minutes = round(raw * factor)
+    feature = {
+        "type": "Feature",
+        "properties": {"beat": beat},
+        "geometry": {"type": "LineString", "coordinates": simplify(shape)},
+    }
+    (config.SITE_DATA / f"route-beat{beat}.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": [feature]}) + "\n"
+    )
+    return {
+        "beat": beat,
+        "origin_label": label,
+        "geoid": origin["geoid"],
+        "clinic_id": clinic["clinic_id"],
+        "clinic_name": clinic["name"],
+        "clinic_city": clinic["city"],
+        "minutes": minutes,
+        "route_file": f"route-beat{beat}.geojson",
+    }
+
+
+def hours_minutes(m: int) -> str:
+    h, mm = divmod(int(m), 60)
+    if h == 0:
+        return f"{mm} minutes"
+    return f"{h} hour{'s' if h > 1 else ''} {mm} minutes" if mm else f"{h} hours"
+
+
+def sources(clinics: list[dict]) -> list[dict]:
+    rows = read_csv("sources.csv")
+    for c in clinics:
+        if c["network"] == "border":
+            rows.append({
+                "name": f"{c['name']}, {c['city']}, {c['state']} (checked for the border rule)",
+                "publisher": c["name"],
+                "vintage": "Web page",
+                "url": c["source_url"],
+                "retrieved": c["retrieved"],
+                "terms": "Public web page; name and address cited as facts",
+                "page_obligation": "Cite the page",
+            })
+    return rows
+
+
+def build() -> dict:
+    origins = read_csv("origins.csv")
+    clinics = read_csv("clinics.csv")
+    trips = read_csv("trips.csv")
+    factor = calibrate.factor()
+    by_geoid = {t["geoid"]: t for t in trips}
+    by_clinic = {c["clinic_id"]: c for c in clinics}
+    origin_by = {o["geoid"]: o for o in origins}
+
+    kept, decisions = northwoods(origins, by_geoid)
+
+    o1 = representative_tracts(origins)[BEAT1_COUNTY]
+    c1 = by_clinic[by_geoid[o1["geoid"]]["clinic_id"]]
+    dane = [o for o in origins if o["county_name"] == "Dane"]
+    o2 = min(dane, key=lambda o: routing.haversine_km(float(o["lat"]), float(o["lon"]), *CAPITOL))
+    c2 = by_clinic[by_geoid[o2["geoid"]]["clinic_id"]]
+    beat1 = story_trip(1, BEAT1_LABEL, o1, c1, factor)
+    beat1["caregiver_label"] = CAREGIVER_LABEL
+    beat2 = story_trip(2, BEAT2_LABEL, o2, c2, factor)
+
+    have65 = all(o["pop_65plus"] != "" for o in origins)
+    pop65_ge90 = (
+        sum(int(origin_by[t["geoid"]]["pop_65plus"]) for t in trips if t["band"] == "ge90")
+        if have65 else None
+    )
+    band_tracts = {b: sum(1 for t in trips if t["band"] == b) for b, _ in config.BANDS}
+    # Share of all residents (2020 tract population) within an hour of an included clinic.
+    pop_all = sum(int(o["pop_total"]) for o in origins)
+    no_people = sum(1 for o in origins if int(o["pop_total"]) == 0)
+    pop_within = sum(int(origin_by[t["geoid"]]["pop_total"]) for t in trips
+                     if t["band"] in ("lt30", "30to60"))
+    share_within_60 = round(100 * pop_within / pop_all)
+    calib = json.loads((config.INTERIM / "calibration.json").read_text())
+
+    story = {
+        "built": dt.date.today().isoformat(),
+        "headline": HEADLINE,
+        "northwoods_counties": kept,
+        "northwoods_decisions": decisions,
+        "calibration": {
+            "factor": calib["factor"],
+            "check_trips": calib["check_trips"],
+            "reference_service": calib["reference_service"],
+            "max_error_minutes": round(max(abs(p["calibrated"] - p["reference"])
+                                           for p in calib["per_trip"]), 1),
+        },
+        "beats": [
+            beat1,
+            beat2,
+            {"beat": 3, "bands": [b for b, _ in config.BANDS], "band_tracts": band_tracts,
+             "pop65_ge90": pop65_ge90, "share_within_60": share_within_60},
+        ],
+        "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
+        "no_population_tracts": no_people,
+        "alt_text": {
+            "first_screen": (
+                f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest memory clinic, "
+                f"in {c1['city']}, takes about {hours_minutes(beat1['minutes'])}."
+            ),
+            "beat1": (
+                f"Map of a route from {BEAT1_LABEL} to {c1['name']} in {c1['city']}. "
+                f"The drive takes about {hours_minutes(beat1['minutes'])}."
+            ),
+            "beat2": (
+                f"Map comparing two trips. From {BEAT2_LABEL}, the nearest memory clinic is "
+                f"about {hours_minutes(beat2['minutes'])} away. From {BEAT1_LABEL}, it is about "
+                f"{hours_minutes(beat1['minutes'])}."
+            ),
+            "beat3": (
+                "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
+                "open to the public. The longest drives, 90 minutes or more, are in the "
+                f"Northwoods: {', '.join(kept)} counties. {HEADLINE}"
+            ),
+        },
+    }
+    (config.SITE_DATA / "story.json").write_text(json.dumps(story, indent=2) + "\n")
+    (config.SITE_DATA / "sources.json").write_text(json.dumps(sources(clinics), indent=2) + "\n")
+    return story

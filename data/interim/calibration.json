@@ -1,0 +1,167 @@
+{
+  "factor": 0.9336,
+  "check_trips": 22,
+  "reference_service": [
+    "Google Maps"
+  ],
+  "checked": [
+    "2026-12-08",
+    "2026-12-14"
+  ],
+  "per_trip": [
+    {
+      "label": "Florence County to Green Bay (VA)",
+      "setting": "rural",
+      "calibrated": 119.8,
+      "reference": 107.0,
+      "passes_sc002": false
+    },
+    {
+      "label": "Vilas County to Ashland",
+      "setting": "rural",
+      "calibrated": 103.3,
+      "reference": 110.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Oneida County to Marshfield",
+      "setting": "rural",
+      "calibrated": 106.5,
+      "reference": 104.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Langlade County to Marshfield",
+      "setting": "rural",
+      "calibrated": 94.9,
+      "reference": 87.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Price County to Ashland",
+      "setting": "rural",
+      "calibrated": 66.7,
+      "reference": 63.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Forest County to Green Bay (VA)",
+      "setting": "rural",
+      "calibrated": 118.2,
+      "reference": 116.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Brown County to Green Bay (VA)",
+      "setting": "urban",
+      "calibrated": 7.6,
+      "reference": 10.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Douglas County to Ashland",
+      "setting": "small_city",
+      "calibrated": 65.6,
+      "reference": 70.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Forest County to Green Bay (Prevea)",
+      "setting": "rural",
+      "calibrated": 122.0,
+      "reference": 115.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Downtown Madison to UW Health 20 S. Park",
+      "setting": "urban",
+      "calibrated": 3.4,
+      "reference": 6.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Milwaukee County to Latino Geriatric Center",
+      "setting": "urban",
+      "calibrated": 14.6,
+      "reference": 16.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Marathon County to Marshfield",
+      "setting": "small_city",
+      "calibrated": 53.6,
+      "reference": 48.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Portage County to Marshfield",
+      "setting": "small_city",
+      "calibrated": 50.0,
+      "reference": 46.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Sawyer County to Rice Lake",
+      "setting": "rural",
+      "calibrated": 48.7,
+      "reference": 51.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Iron County to Ashland",
+      "setting": "rural",
+      "calibrated": 44.1,
+      "reference": 51.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Marinette County to Green Bay (Prevea)",
+      "setting": "rural",
+      "calibrated": 50.4,
+      "reference": 49.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Shawano County to Green Bay (Prevea)",
+      "setting": "rural",
+      "calibrated": 41.5,
+      "reference": 41.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Vernon County to La Crosse (MiND)",
+      "setting": "rural",
+      "calibrated": 33.7,
+      "reference": 44.0,
+      "passes_sc002": false
+    },
+    {
+      "label": "Grant County to Platteville",
+      "setting": "small_city",
+      "calibrated": 6.9,
+      "reference": 7.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Adams County to Mauston",
+      "setting": "rural",
+      "calibrated": 33.5,
+      "reference": 34.0,
+      "passes_sc002": true
+    },
+    {
+      "label": "Burnett County to St. Croix Falls",
+      "setting": "rural",
+      "calibrated": 80.9,
+      "reference": 66.0,
+      "passes_sc002": false
+    },
+    {
+      "label": "Outagamie County to Appleton (Mosaic)",
+      "setting": "urban",
+      "calibrated": 13.2,
+      "reference": 15.0,
+      "passes_sc002": true
+    }
+  ]
+}

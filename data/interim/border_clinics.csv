@@ -1,0 +1,5 @@
+name,street,city,state,zip,access,evidence,source_url,retrieved
+"Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology)",400 E 3rd St,Duluth,MN,55805,public,"Neuropsychology page: assess your cognitive function and abilities",https://www.essentiahealth.org/services/neurology/neuropsychology,2026-12-14
+"Essentia Health-Miller Hill Clinic (Neurology)",1600 Miller Trunk Highway,Duluth,MN,55811,public,"Neurology page lists Alzheimer's disease and dementia as conditions treated",https://www.essentiahealth.org/services/neurology,2026-12-14
+"UP Health System Marquette (Neuropsychology and Neurology)",850 W. Baraga Ave,Marquette,MI,49855,public,"Neuropsychology page: cognitive testing for conditions such as dementia",https://www.uphealthsystem.com/neuropsychology,2026-12-14
+"Oscar G. Johnson VA Medical Center",325 East H Street,Iron Mountain,MI,49801,restricted,"Neurology common conditions include cognitive disorders",https://www.va.gov/iron-mountain-health-care/locations/oscar-g-johnson-department-of-veterans-affairs-medical-facility/,2026-12-14
