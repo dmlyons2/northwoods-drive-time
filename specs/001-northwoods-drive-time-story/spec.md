@@ -8,13 +8,15 @@
 
 **Amended**: 2026-12-14. Added User Story 5, "Find your town" (FR-023 to FR-027, SC-008), after a provisional rubric self-score found Creativity and Audience Insight the weakest areas.
 
+**Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
+
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get the headline from the first screen (Priority: P1)
 
-A person opens the entry's public link, for example a judge, a voter during BTAA Love Data Week, or someone who sees it shared. Before scrolling, they see one headline about the Northwoods, a clock showing the drive time from near Crandon to the nearest memory clinic, and enough of the map to place it in Wisconsin. Within about 10 seconds they can say the finding in one sentence.
+A person opens the entry's public link, for example a judge, a voter during BTAA Love Data Week, or someone who sees it shared. Before scrolling, they see one headline about the Northwoods, a highway-style sign showing the drive time from near Crandon to the nearest memory clinic, and enough of the map to place it in Wisconsin. Within about 10 seconds they can say the finding in one sentence.
 
 **Why this priority**: This is the success test from the brief and Principle III of the constitution. A viewer who never scrolls still leaves with the message.
 
@@ -22,7 +24,7 @@ A person opens the entry's public link, for example a judge, a voter during BTAA
 
 **Acceptance Scenarios**:
 
-1. **Given** a first-time viewer on a laptop, **When** the page finishes loading and they have not scrolled, **Then** the headline, the Crandon drive-time clock, and a Wisconsin locator are all visible without scrolling.
+1. **Given** a first-time viewer on a laptop, **When** the page finishes loading and they have not scrolled, **Then** the headline, the Crandon drive-time sign, and a Wisconsin locator are all visible without scrolling.
 2. **Given** a first-time viewer on a phone in portrait orientation, **When** the page loads, **Then** the same three elements are visible without scrolling and the headline text is legible.
 3. **Given** a viewer who looked at the first screen for 10 seconds, **When** asked what the piece says, **Then** they state that the nearest memory clinic is close to two hours away for people in Wisconsin's Northwoods, or an equivalent.
 
@@ -30,15 +32,15 @@ A person opens the entry's public link, for example a judge, a voter during BTAA
 
 ### User Story 2 - Feel the trip through the guided story (Priority: P2)
 
-A viewer scrolls and the story unfolds in three beats. First, a composite caregiver drives a parent from near Crandon (Forest County) to the nearest memory clinic. The route draws on the map while a clock runs to close to two hours. Second, a comparison shows the same kind of trip from Madison taking minutes. Third, the view pulls back to a statewide map shaded by drive time to the nearest clinic, with clinics marked and the Northwoods headline restated.
+A viewer scrolls and the story unfolds in three beats. First, a composite caregiver drives a parent from near Crandon (Forest County) to the nearest memory clinic. The route draws on the map while a drive-time counter runs to close to two hours. Second, a comparison shows the same kind of trip from Madison taking minutes. Third, the view pulls back to a statewide map shaded by drive time to the nearest clinic, with clinics marked and the Northwoods headline restated.
 
 **Why this priority**: The guided story is what lifts the piece above a standard shaded map on the creativity criterion, and it turns a number into an experience. It depends on Story 1's headline being right, so it comes second.
 
-**Independent Test**: Scroll from top to bottom and confirm each beat appears in order, the trip clock ends at the published drive time, and the statewide map matches the published data.
+**Independent Test**: Scroll from top to bottom and confirm each beat appears in order, the drive-time counter ends at the published drive time, and the statewide map matches the published data.
 
 **Acceptance Scenarios**:
 
-1. **Given** the viewer is past the first screen, **When** they scroll into beat one, **Then** the route from the Crandon-area origin to the destination clinic draws progressively and the clock advances in step until it shows the published drive time.
+1. **Given** the viewer is past the first screen, **When** they scroll into beat one, **Then** the route from the Crandon-area origin to the destination clinic draws progressively and the drive-time counter advances in step until it shows the published drive time.
 2. **Given** beat one is complete, **When** the viewer scrolls into beat two, **Then** a Madison trip to its nearest clinic is shown beside or after the Crandon trip, with both drive times readable at once.
 3. **Given** beat two is complete, **When** the viewer scrolls into beat three, **Then** the statewide map appears shaded by drive-time band, with every included clinic marked, a legend, and the headline.
 4. **Given** the viewer scrolls back up, **When** they return to an earlier beat, **Then** that beat displays correctly again with no leftover state from later beats.
@@ -56,7 +58,7 @@ A viewer who uses a screen reader, navigates by keyboard, or has reduced motion 
 
 **Acceptance Scenarios**:
 
-1. **Given** the device has reduced motion turned on, **When** the viewer moves through the story, **Then** each beat shows its final state without the route or clock animating, and all numbers are still shown.
+1. **Given** the device has reduced motion turned on, **When** the viewer moves through the story, **Then** each beat shows its final state without the route or counter animating, and all numbers are still shown.
 2. **Given** a screen reader user, **When** they move through the page, **Then** each beat has a text equivalent that states its finding and drive time, and every map has alt text that states the headline finding.
 3. **Given** a viewer who cannot tell the map's colors apart, **When** they read the statewide map, **Then** the drive-time bands are still distinguishable through labels, patterns, or direct annotation, not color alone.
 
@@ -99,7 +101,7 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 ### Edge Cases
 
 - The viewer has reduced motion turned on, or the page's interactive features fail to load. The story still reads top to bottom as static beats with all numbers shown.
-- The viewer is on a small phone screen or rotates the device mid-story. The first screen still shows the headline and clock, and beats re-lay out without losing place.
+- The viewer is on a small phone screen or rotates the device mid-story. The first screen still shows the headline and drive-time sign, and beats re-lay out without losing place.
 - The viewer scrolls very fast, jumps to the end, or scrolls backward. Each beat shows a correct, complete state for its position.
 - The nearest clinic to a trip origin serves only a restricted population, such as the Green Bay VA Memory Assessment Clinic, which serves veterans. FR-006 excludes it, and the trip goes to the nearest public clinic.
 - A memory clinic just across the state line, such as in Iron Mountain, Michigan, is closer to a Northwoods origin than any included clinic. FR-007 drops that county from the headline.
@@ -116,9 +118,9 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 
 **Story and message**
 
-- **FR-001**: The page MUST show, on the first screen before scrolling, one headline sentence about drive time to a memory clinic in Wisconsin's Northwoods, a drive-time clock for the Crandon-area trip, and a locator that places the Northwoods in Wisconsin.
+- **FR-001**: The page MUST show, on the first screen before scrolling, one headline sentence about drive time to a memory clinic in Wisconsin's Northwoods, a drive-time sign for the Crandon-area trip (a highway-style guide sign naming the nearest clinic's city and the drive time), and a locator that places the Northwoods in Wisconsin.
 - **FR-002**: The page MUST present the guided story as three beats in this order: the Crandon-area trip, the Madison comparison, and the statewide drive-time map.
-- **FR-003**: In beat one, the route from the Crandon-area origin to the destination clinic MUST draw progressively, with a clock advancing in step and ending at the published drive time for that trip.
+- **FR-003**: In beat one, the route from the Crandon-area origin to the destination clinic MUST draw progressively, with a drive-time counter advancing in step and ending at the published drive time for that trip.
 - **FR-004**: In beat two, the Madison trip's drive time MUST be shown so that it and the Crandon-area drive time can be read and compared at the same time.
 - **FR-005**: In beat three, the statewide map MUST shade Wisconsin by drive-time band to the nearest included memory clinic, mark every included clinic, include a legend, and restate the headline.
 - **FR-006**: Only clinics open to the general public count as included clinics, for both the beat-one trip and the statewide map. Clinics that serve a restricted population, such as the four VA memory clinics on the WAI list, MUST be excluded, and the method note MUST say so.

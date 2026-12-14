@@ -7,14 +7,14 @@ This is the viewer-facing interface. Each item maps to a spec requirement and is
 At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible with no scrolling:
 
 1. The headline from `story.json`, as the page's main heading.
-2. The beat-one clock, showing the beat-one `minutes` as hours and minutes.
+2. The beat-one sign, a highway-style guide sign naming the beat-one clinic's city and showing the beat-one `minutes` as hours and minutes.
 3. A Wisconsin locator with the Northwoods marked.
 
 ## Story beats (FR-002 to FR-005)
 
 | Beat | Enters when | Shows | Ends with |
 |---|---|---|---|
-| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the clock advances in step with scroll progress | Full route and the final `minutes` |
+| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress | Full route and the final `minutes` |
 | 2 | Its step reaches the trigger line | The Madison trip, with both trip times readable together | Both times on screen |
 | 3 | Its step reaches the trigger line | Statewide tract map by band, included clinics, legend, headline, count of people 65 and older in the 90-minute-or-more band | Full map |
 
@@ -35,7 +35,7 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 
 ## Find your town (FR-023 to FR-027)
 
-A fourth story step after the statewide map holds a labeled search box. Typing offers matching places, each with its county. Picking one marks the place and its clinic on the statewide map, sets the map clock to its minutes, and states in a sentence the place, county, clinic, city, and drive time, in a live region. Everything runs in the browser: nothing typed is sent anywhere or put in the address. With no match, the page says so and suggests the town the place belongs to.
+A fourth story step after the statewide map holds a labeled search box. Typing offers matching places, each with its county. Picking one marks the place and its clinic on the statewide map, shows a sign with the clinic's city and the place's minutes, and states in a sentence the place, county, clinic, city, and drive time, in a live region. Everything runs in the browser: nothing typed is sent anywhere or put in the address. With no match, the page says so and suggests the town the place belongs to.
 
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 
