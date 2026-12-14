@@ -1,0 +1,92 @@
+// Story copy. DRAFT until Dave approves it (task T025). Every number comes from story.json.
+import { spokenMinutes } from "./clock.js";
+
+export function buildCopy(story) {
+  const [b1, b2, b3] = story.beats;
+  const nw = story.northwoods_counties;
+  const countyList =
+    nw.length > 1 ? `${nw.slice(0, -1).join(", ")}, and ${nw[nw.length - 1]}` : nw[0];
+  const cal = story.calibration;
+  const pop = b3.pop65_ge90;
+
+  return {
+    headline: story.headline,
+    dek:
+      "Finding out whether memory loss is dementia usually starts with an evaluation at a memory " +
+      "clinic. For families in the Northwoods, getting there is a long drive.",
+    locator_caption: `The Northwoods counties in this story: ${countyList}.`,
+    alt_first_screen: story.alt_text.first_screen,
+    caregiver_label: b1.caregiver_label,
+    beat1_intro:
+      `A woman drives her father from ${b1.origin_label} to his first memory evaluation. ` +
+      `The nearest memory clinic open to the public is ${b1.clinic_name} in ${b1.clinic_city}.`,
+    beat1_drive:
+      `Keep scrolling to make the drive. It takes about ${spokenMinutes(b1.minutes)} each way, ` +
+      "before the appointment even starts.",
+    alt_beat1: story.alt_text.beat1,
+    beat2_text:
+      `From ${b2.origin_label}, the nearest memory clinic is about ${spokenMinutes(b2.minutes)} ` +
+      `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.`,
+    alt_beat2: story.alt_text.beat2,
+    beat3_text:
+      `About ${b3.share_within_60}% of Wisconsin residents live within an hour of a memory ` +
+      "clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
+      `Northwoods: ${countyList} counties.` +
+      (pop != null
+        ? ` About ${pop.toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
+        : ""),
+    alt_beat3: story.alt_text.beat3,
+    method: methodHtml(story, countyList, cal),
+    ai_use:
+      "Claude Code (Anthropic) helped research the contest and prior work, write the data " +
+      "pipeline and this page, and look up reference drive times. Dave Lyons made every design " +
+      "and data decision and checked the results. A full log is kept with the project.",
+    credits: "Made by Dave Lyons, UW-Madison.",
+  };
+}
+
+function droppedText(story) {
+  const dropped = story.northwoods_decisions.filter((d) => !d.kept);
+  if (!dropped.length) return "";
+  return " " + dropped.map((d) => `${d.county} County is left out because ${d.reason}.`).join(" ");
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function methodHtml(story, countyList, cal) {
+  const unroutable = story.unroutable_tracts;
+  return [
+    `<p><strong>Memory clinics.</strong> The clinics are the Wisconsin Alzheimer's Institute ` +
+      `memory clinic network, limited to clinics open to the general public. Four VA clinics on ` +
+      `the list serve veterans only and are left out. Neurology and neuropsychology clinics just ` +
+      `across the state line, in Duluth and Marquette, were also checked. They do not appear on ` +
+      `the map, but any county where one of them is closer is left out of the Northwoods named ` +
+      `here.${droppedText(story)}</p>`,
+    `<p><strong>Where trips start.</strong> Each trip starts at a 2020 census tract's center of ` +
+      `population, a point the Census Bureau publishes to show where people in that tract live. ` +
+      `No trip starts at anyone's home. The caregiver in the story is a composite, not a real ` +
+      `person.</p>`,
+    `<p><strong>Drive time.</strong> Drive times come from the Valhalla routing engine on ` +
+      `OpenStreetMap roads, for typical conditions with no traffic or weather. Valhalla's times ` +
+      `were checked against ${esc(cal.reference_service.join(", "))} for ${cal.check_trips} ` +
+      `trips across rural, small-city, and urban Wisconsin, and scaled by a single factor ` +
+      `(${cal.factor}). After scaling, the largest difference on any checked trip was ` +
+      `${cal.max_error_minutes} minutes.</p>`,
+    `<p><strong>The Northwoods.</strong> In this story, the Northwoods means ${esc(countyList)} ` +
+      `counties: those where the drive from the county's most populous census tract to the nearest ` +
+      `clinic is 90 minutes or more.</p>`,
+    `<p><strong>Limits.</strong> Drive time is one barrier among several; this map does not show ` +
+      `wait times, transportation options, or telehealth. ` +
+      (story.no_population_tracts
+        ? `${story.no_population_tracts} census tracts that are open water with no residents are ` +
+          `shown without a band. `
+        : "") +
+      (unroutable
+        ? `${unroutable} tract${unroutable > 1 ? "s" : ""} with no road link ` +
+          `to the mainland ${unroutable > 1 ? "are" : "is"} also shown without a band. `
+        : "") +
+      `The map shows the gap only; it does not recommend where clinics should go.</p>`,
+  ].join("\n");
+}

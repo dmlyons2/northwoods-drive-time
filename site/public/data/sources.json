@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Memory Clinic Network list",
+    "publisher": "Wisconsin Alzheimer's Institute (UW School of Medicine and Public Health)",
+    "vintage": "List as posted 2026-12-08",
+    "url": "https://wai.wisc.edu/memory-clinic-network-list/",
+    "retrieved": "2026-12-08",
+    "terms": "pending confirmation (T042); the page states no reuse terms",
+    "page_obligation": "Cite the list and link to it"
+  },
+  {
+    "name": "2020 Census tract centers of population",
+    "publisher": "U.S. Census Bureau",
+    "vintage": "2020 Census",
+    "url": "https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html",
+    "retrieved": "2026-12-08",
+    "terms": "U.S. government work, public domain",
+    "page_obligation": "Cite with vintage and retrieval date"
+  },
+  {
+    "name": "2020 Census county gazetteer",
+    "publisher": "U.S. Census Bureau",
+    "vintage": "2020",
+    "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
+    "retrieved": "2026-12-14",
+    "terms": "U.S. government work, public domain",
+    "page_obligation": "Cite with vintage and retrieval date"
+  },
+  {
+    "name": "2020 Census Demographic and Housing Characteristics, table P12 (age 65 and older)",
+    "publisher": "U.S. Census Bureau",
+    "vintage": "2020 Census",
+    "url": "https://www.census.gov/data/tables/2023/dec/2020-census-dhc.html",
+    "retrieved": "pending (T006)",
+    "terms": "U.S. government work, public domain",
+    "page_obligation": "Cite with vintage and retrieval date"
+  },
+  {
+    "name": "2020 cartographic boundary files (tracts; counties; states)",
+    "publisher": "U.S. Census Bureau",
+    "vintage": "2020",
+    "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html",
+    "retrieved": "2026-12-14",
+    "terms": "U.S. government work, public domain",
+    "page_obligation": "Cite with vintage and retrieval date"
+  },
+  {
+    "name": "2020 TIGER/Line primary and secondary roads",
+    "publisher": "U.S. Census Bureau",
+    "vintage": "2020",
+    "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+    "retrieved": "2026-12-14",
+    "terms": "U.S. government work, public domain",
+    "page_obligation": "Cite with vintage and retrieval date"
+  },
+  {
+    "name": "OpenStreetMap road network (routed with Valhalla on the FOSSGIS public server)",
+    "publisher": "OpenStreetMap contributors",
+    "vintage": "Road data as served on the retrieval dates",
+    "url": "https://www.openstreetmap.org/copyright",
+    "retrieved": "2026-12-14",
+    "terms": "Open Database License (ODbL)",
+    "page_obligation": "Show \"\u00a9 OpenStreetMap contributors\" with a link to the copyright page"
+  },
+  {
+    "name": "Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology), Duluth, MN (checked for the border rule)",
+    "publisher": "Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology)",
+    "vintage": "Web page",
+    "url": "https://www.essentiahealth.org/services/neurology/neuropsychology",
+    "retrieved": "2026-12-14",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Essentia Health-Miller Hill Clinic (Neurology), Duluth, MN (checked for the border rule)",
+    "publisher": "Essentia Health-Miller Hill Clinic (Neurology)",
+    "vintage": "Web page",
+    "url": "https://www.essentiahealth.org/services/neurology",
+    "retrieved": "2026-12-14",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "UP Health System Marquette (Neuropsychology and Neurology), Marquette, MI (checked for the border rule)",
+    "publisher": "UP Health System Marquette (Neuropsychology and Neurology)",
+    "vintage": "Web page",
+    "url": "https://www.uphealthsystem.com/neuropsychology",
+    "retrieved": "2026-12-14",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Oscar G. Johnson VA Medical Center, Iron Mountain, MI (checked for the border rule)",
+    "publisher": "Oscar G. Johnson VA Medical Center",
+    "vintage": "Web page",
+    "url": "https://www.va.gov/iron-mountain-health-care/locations/oscar-g-johnson-department-of-veterans-affairs-medical-facility/",
+    "retrieved": "2026-12-14",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  }
+]

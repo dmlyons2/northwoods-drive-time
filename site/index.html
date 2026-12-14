@@ -3,10 +3,99 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Northwoods memory clinic drive time</title>
+    <title>Close to two hours: memory clinics and Wisconsin's Northwoods</title>
+    <meta
+      name="description"
+      content="In Wisconsin's Northwoods, the nearest memory clinic open to the public is close to two hours away by car."
+    />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <a class="skip-link" href="#method">Skip to method and sources</a>
+
+    <header class="first-screen" aria-labelledby="headline">
+      <div class="first-screen__text">
+        <p class="kicker">Memory care in rural Wisconsin</p>
+        <h1 id="headline" data-bind="headline">
+          In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away.
+        </h1>
+        <p class="dek" data-bind="dek"></p>
+      </div>
+      <figure class="first-screen__visual">
+        <div class="clock" id="clock-hero" role="img" aria-labelledby="clock-hero-label">
+          <span class="visually-hidden" id="clock-hero-label" data-bind="alt_first_screen"></span>
+        </div>
+        <svg class="locator" id="locator" role="img" aria-labelledby="locator-title">
+          <title id="locator-title">Locator map of Wisconsin with the Northwoods counties shaded</title>
+        </svg>
+        <figcaption class="locator-caption" data-bind="locator_caption"></figcaption>
+      </figure>
+      <p class="scroll-cue" aria-hidden="true">Scroll to take the drive</p>
+    </header>
+
+    <main>
+      <section class="scrolly" aria-label="The drive, in three steps">
+        <div class="scrolly__graphic" aria-hidden="true">
+          <svg id="map" class="map" role="img" aria-labelledby="map-alt"><title id="map-alt"></title></svg>
+          <div class="clock clock--map" id="clock-map"></div>
+          <div class="legend" id="legend" hidden></div>
+          <div class="tooltip" id="tooltip" role="status" hidden></div>
+        </div>
+
+        <div class="scrolly__steps">
+          <article class="step" data-step="0">
+            <h2>The trip</h2>
+            <p data-bind="beat1_intro"></p>
+            <p class="composite-label" data-bind="caregiver_label"></p>
+            <p class="visually-hidden" data-bind="alt_beat1"></p>
+          </article>
+          <article class="step step--long" data-step="1">
+            <p data-bind="beat1_drive"></p>
+          </article>
+          <article class="step" data-step="2">
+            <h2>From Madison</h2>
+            <p data-bind="beat2_text"></p>
+            <p class="visually-hidden" data-bind="alt_beat2"></p>
+          </article>
+          <article class="step" data-step="3">
+            <h2>The whole state</h2>
+            <p data-bind="beat3_text"></p>
+            <p class="visually-hidden" data-bind="alt_beat3"></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <h2 id="method-title">How this was made</h2>
+        <div data-bind-html="method"></div>
+
+        <h3 id="sources-title">Sources</h3>
+        <ul class="sources" id="sources" aria-labelledby="sources-title"></ul>
+        <p class="attribution">
+          Routes and drive times use road data
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
+        </p>
+
+        <h3>Use of AI</h3>
+        <p data-bind="ai_use"></p>
+
+        <h3>Credits</h3>
+        <p data-bind="credits"></p>
+      </section>
+    </main>
+
+    <noscript>
+      <div class="noscript">
+        <p>
+          This story works best with JavaScript. Without it, here are its three steps as
+          pictures.
+        </p>
+        <img src="/img/beat-1.png" width="760" alt="Map of the drive from near Crandon, Forest County, to the nearest memory clinic open to the public, in Green Bay. The drive takes close to two hours." />
+        <img src="/img/beat-2.png" width="760" alt="Map comparing the Crandon-area drive of close to two hours with a drive of a few minutes from downtown Madison." />
+        <img src="/img/beat-3.png" width="760" alt="Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic. The longest drives, 90 minutes or more, are in the Northwoods." />
+      </div>
+    </noscript>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
