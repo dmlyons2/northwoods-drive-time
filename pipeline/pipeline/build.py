@@ -125,6 +125,22 @@ def run_checks(strict: bool = True) -> list[str]:
     check("drawn count matches", data["no_population_drawn"] == sum(1 for g in empty if g in land),
           str(data["no_population_drawn"]))
 
+    # 10. Every finder place where a clinic across the state line is closer says so (T078), and
+    #     that clinic really is closer.
+    places_json = json.loads((config.SITE_DATA / "places.json").read_text())
+    with open(config.INTERIM / "place_trips.csv", newline="") as f:
+        flagged = sum(1 for r in csv.DictReader(f) if r["border_closer"] == "true" and r["unroutable"] != "true")
+    noted = [p for p in places_json["places"] if "border" in p]
+    check("every border-closer place has its note", len(noted) == flagged, f"{len(noted)} of {flagged}")
+    for p in noted:
+        check("border clinic is closer", p["border"][1] <= p["minutes"], p["name"])
+
+    # 11. The legend's 90-minute count is the stat sign's count (T082).
+    b3 = data["beats"][2]
+    if b3["pop65_ge90"] is not None:
+        check("legend and stat sign agree", b3["band_pop65"]["ge90"] == b3["pop65_ge90"],
+              f"{b3['band_pop65']['ge90']} vs {b3['pop65_ge90']}")
+
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
     if strict and warnings:

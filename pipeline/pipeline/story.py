@@ -12,7 +12,7 @@ import re
 
 from . import calibrate, config, routing
 
-HEADLINE = "In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away."
+HEADLINE = "In Wisconsin's Northwoods, the nearest memory clinic open to the public is close to two hours away."
 CAREGIVER_LABEL = (
     "A composite story. The trip starts at a census population center, not a real home."
 )
@@ -55,6 +55,20 @@ def simplify(points: list[list[float]], tolerance: float = 0.0004) -> list[list[
             keep[idx] = True
             stack += [(i, idx), (idx, j)]
     return [[round(x, 5), round(y, 5)] for p, k in zip(points, keep) if k for x, y in [p]]
+
+
+def weighted_median(pairs: list[tuple[float, int]]) -> float | None:
+    """Median of values weighted by counts: half the people are at or below it."""
+    pairs = sorted((v, w) for v, w in pairs if w > 0)
+    total = sum(w for _, w in pairs)
+    if not total:
+        return None
+    run = 0
+    for v, w in pairs:
+        run += w
+        if run * 2 >= total:
+            return v
+    return pairs[-1][0]
 
 
 def representative_tracts(origins: list[dict]) -> dict[str, dict]:
@@ -140,12 +154,24 @@ def sources(clinics: list[dict]) -> list[dict]:
     return rows
 
 
+STATE_NAMES = {"MN": "Minnesota", "MI": "Michigan", "IA": "Iowa", "IL": "Illinois"}
+
+
+def short_name(name: str) -> str:
+    """'Essentia Health-Duluth Clinic 3rd Street (Neurology)' -> 'Essentia Health-Duluth Clinic 3rd Street'."""
+    return re.sub(r"\s*\(.*\)\s*$", "", name)
+
+
 def places_data(clinics: list[dict]) -> dict:
     """The find-your-town lookup, per contract places.json (research R13)."""
     places = {p["geoid"]: p for p in read_csv("places.csv")}
     trips = read_csv("place_trips.csv")
     included = sorted((c for c in clinics if c["included"] == "true"), key=lambda c: c["clinic_id"])
     index = {c["clinic_id"]: i for i, c in enumerate(included)}
+    # Border clinics that are closer for some place, so the finder can say so (T078).
+    by_id = {c["clinic_id"]: c for c in clinics}
+    border_ids = sorted({t["border_clinic_id"] for t in trips if t.get("border_clinic_id")})
+    border_index = {cid: i for i, cid in enumerate(border_ids)}
     rows = []
     for t in trips:
         if t["unroutable"] == "true":
@@ -159,10 +185,16 @@ def places_data(clinics: list[dict]) -> dict:
             # as "under 30 minutes".
             "minutes": minutes, "band": config.band_for(minutes), "clinic": index[t["clinic_id"]],
         })
+        if t.get("border_clinic_id"):
+            rows[-1]["border"] = [border_index[t["border_clinic_id"]],
+                                  round(float(t["border_minutes"]))]
     rows.sort(key=lambda r: (r["name"], r["county"], r["kind"]))
     return {
         "clinics": [{"name": c["name"], "city": c["city"], "lat": round(float(c["lat"]), 4),
                      "lon": round(float(c["lon"]), 4)} for c in included],
+        "border_clinics": [{"name": short_name(by_id[cid]["name"]), "city": by_id[cid]["city"],
+                            "state": STATE_NAMES.get(by_id[cid]["state"], by_id[cid]["state"])}
+                           for cid in border_ids],
         "places": rows,
         "unroutable": sum(1 for t in trips if t["unroutable"] == "true"),
     }
@@ -186,6 +218,8 @@ def build() -> dict:
     c2 = by_clinic[by_geoid[o2["geoid"]]["clinic_id"]]
     beat1 = story_trip(1, BEAT1_LABEL, o1, c1, factor)
     beat1["caregiver_label"] = CAREGIVER_LABEL
+    # There and back on the same roads (T082): the page says "about", since the return can differ.
+    beat1["round_trip_minutes"] = 2 * beat1["minutes"]
     beat2 = story_trip(2, BEAT2_LABEL, o2, c2, factor)
 
     have65 = all(o["pop_65plus"] != "" for o in origins)
@@ -216,6 +250,28 @@ def build() -> dict:
     share_within_60 = round(100 * pop_within / pop_all)
     calib = json.loads((config.INTERIM / "calibration.json").read_text())
 
+    # Insight figures for beat three and the legend (T082). Aggregates only; no tract values ship
+    # (research R8). People 65 and older are the story's subject, so shares use them.
+    routed = [t for t in trips if t["unroutable"] != "true" and t["band"]]
+    p65 = lambda g: int(origin_by[g]["pop_65plus"]) if have65 else 0  # noqa: E731
+    pall = lambda g: int(origin_by[g]["pop_total"])  # noqa: E731
+    band_pop65 = {b: sum(p65(t["geoid"]) for t in routed if t["band"] == b) for b, _ in config.BANDS}
+    total65 = sum(band_pop65.values())
+    share65_within_60 = round(100 * (band_pop65["lt30"] + band_pop65["30to60"]) / total65) if total65 else None
+    ge90_geoids = [t["geoid"] for t in routed if t["band"] == "ge90"]
+    older_share_ge90 = round(100 * sum(p65(g) for g in ge90_geoids) / sum(pall(g) for g in ge90_geoids))
+    older_share_state = round(100 * sum(p65(o["geoid"]) for o in origins) / pop_all)
+    median65_state = weighted_median([(float(t["minutes"]), p65(t["geoid"])) for t in routed])
+    median65_nw = weighted_median([(float(t["minutes"]), p65(t["geoid"])) for t in routed
+                                   if origin_by[t["geoid"]]["county_name"] in kept])
+    ge90_total65 = sum(r["pop65"] for r in ge90_by_county)
+    leaders_share = round(100 * sum(r["pop65"] for r in ge90_by_county[:2]) / ge90_total65) if ge90_total65 else None
+    # Tracts where a clinic across the state line is closer than the shading shows (T079).
+    border_tracts = [t for t in routed if t["border_closer"] == "true"]
+    border_counties = sorted({origin_by[t["geoid"]]["county_name"] for t in border_tracts},
+                             key=lambda c: -sum(1 for t in border_tracts
+                                                if origin_by[t["geoid"]]["county_name"] == c))
+
     story = {
         "built": dt.date.today().isoformat(),
         "headline": HEADLINE,
@@ -233,11 +289,17 @@ def build() -> dict:
             beat2,
             {"beat": 3, "bands": [b for b, _ in config.BANDS], "band_tracts": band_tracts,
              "pop65_ge90": pop65_ge90, "share_within_60": share_within_60,
-             "ge90_by_county": ge90_by_county, "ge90_leaders": leaders},
+             "ge90_by_county": ge90_by_county, "ge90_leaders": leaders,
+             "leaders_share_ge90": leaders_share,
+             "band_pop65": band_pop65, "share65_within_60": share65_within_60,
+             "older_share_ge90": older_share_ge90, "older_share_state": older_share_state,
+             "median65_minutes_state": None if median65_state is None else round(median65_state),
+             "median65_minutes_northwoods": None if median65_nw is None else round(median65_nw)},
         ],
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
         "no_population_drawn": no_people_drawn,
+        "border_closer": {"tracts": len(border_tracts), "counties": border_counties},
         "alt_text": {
             "first_screen": (
                 f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest memory clinic, "
@@ -255,7 +317,8 @@ def build() -> dict:
             "beat3": (
                 "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
                 "open to the public. The longest drives, 90 minutes or more, cluster in the "
-                f"Northwoods, led by {' and '.join(leaders)} counties. {HEADLINE}"
+                f"Northwoods; {leaders_share}% of the people 65 and older in that band live in "
+                f"{' and '.join(leaders)} counties. {HEADLINE}"
             ),
         },
     }

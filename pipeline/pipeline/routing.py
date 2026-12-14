@@ -19,6 +19,7 @@ CANDIDATE_SLACK_KM = 15.0
 TRIP_FIELDS = [
     "geoid", "clinic_id", "raw_minutes", "minutes", "band",
     "runner_up_clinic_id", "runner_up_minutes", "border_closer", "unroutable",
+    "border_clinic_id", "border_minutes",
 ]
 
 
@@ -198,6 +199,7 @@ def nearest_trips(raw: dict[str, list[tuple[float, dict]]], factor: float) -> li
         best_m, best = included[0]
         runner = included[1] if len(included) > 1 else (None, {"clinic_id": ""})
         minutes = round(best_m * factor, 1)
+        closer = bool(border) and border[0][0] < best_m
         trips.append({
             "geoid": geoid,
             "clinic_id": best["clinic_id"],
@@ -206,8 +208,11 @@ def nearest_trips(raw: dict[str, list[tuple[float, dict]]], factor: float) -> li
             "band": config.band_for(minutes),
             "runner_up_clinic_id": runner[1]["clinic_id"],
             "runner_up_minutes": "" if runner[0] is None else round(runner[0] * factor, 1),
-            "border_closer": str(bool(border) and border[0][0] < best_m).lower(),
+            "border_closer": str(closer).lower(),
             "unroutable": "false",
+            # The closer border clinic, kept so the finder can name it (T078).
+            "border_clinic_id": border[0][1]["clinic_id"] if closer else "",
+            "border_minutes": round(border[0][0] * factor, 1) if closer else "",
         })
     return sorted(trips, key=lambda t: t["geoid"])
 
