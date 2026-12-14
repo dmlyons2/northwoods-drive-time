@@ -77,6 +77,16 @@ def run_checks(strict: bool = True) -> list[str]:
         for g in obj["geometries"]:
             check("tracts carry only band", set(g.get("properties", {})) <= {"band"}, str(g.get("properties")))
 
+    # 6. The counties beat three says "lead" the 90-minute band lead it by people 65 and older
+    #    and by tract count alike, so the wording holds under either reading.
+    b3 = data["beats"][2]
+    rows, leaders = b3["ge90_by_county"], set(b3["ge90_leaders"])
+    rest = [r for r in rows if r["county"] not in leaders]
+    lead = [r for r in rows if r["county"] in leaders]
+    check("beat three leaders lead", not rest or (
+        min(r["pop65"] for r in lead) > max(r["pop65"] for r in rest)
+        and min(r["tracts"] for r in lead) > max(r["tracts"] for r in rest)), str(rows[:4]))
+
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
     if strict and warnings:

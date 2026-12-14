@@ -31,7 +31,7 @@ export function buildCopy(story) {
     beat3_text:
       `About ${b3.share_within_60}% of Wisconsin residents live within an hour of a memory ` +
       "clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
-      `Northwoods: ${countyList} counties.` +
+      `Northwoods, led by ${b3.ge90_leaders.join(" and ")} counties.` +
       (pop != null
         ? ` About ${(Math.round(pop / 100) * 100).toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
         : ""),

@@ -156,6 +156,18 @@ def build() -> dict:
         if have65 else None
     )
     band_tracts = {b: sum(1 for t in trips if t["band"] == b) for b, _ in config.BANDS}
+    # Counties in the 90-minute-or-more band, most people 65 and older first. Beat three names
+    # the top two as "leading"; build.py checks they lead by tract count too.
+    ge90 = {}
+    for t in trips:
+        if t["band"] == "ge90":
+            o = origin_by[t["geoid"]]
+            row = ge90.setdefault(o["county_name"], {"county": o["county_name"], "tracts": 0,
+                                                    "pop65": 0})
+            row["tracts"] += 1
+            row["pop65"] += int(o["pop_65plus"]) if have65 else 0
+    ge90_by_county = sorted(ge90.values(), key=lambda r: (-r["pop65"], -r["tracts"]))
+    leaders = [r["county"] for r in ge90_by_county[:2]]
     # Share of all residents (2020 tract population) within an hour of an included clinic.
     pop_all = sum(int(o["pop_total"]) for o in origins)
     no_people = sum(1 for o in origins if int(o["pop_total"]) == 0)
@@ -180,7 +192,8 @@ def build() -> dict:
             beat1,
             beat2,
             {"beat": 3, "bands": [b for b, _ in config.BANDS], "band_tracts": band_tracts,
-             "pop65_ge90": pop65_ge90, "share_within_60": share_within_60},
+             "pop65_ge90": pop65_ge90, "share_within_60": share_within_60,
+             "ge90_by_county": ge90_by_county, "ge90_leaders": leaders},
         ],
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
@@ -200,8 +213,8 @@ def build() -> dict:
             ),
             "beat3": (
                 "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
-                "open to the public. The longest drives, 90 minutes or more, are in the "
-                f"Northwoods: {', '.join(kept)} counties. {HEADLINE}"
+                "open to the public. The longest drives, 90 minutes or more, cluster in the "
+                f"Northwoods, led by {' and '.join(leaders)} counties. {HEADLINE}"
             ),
         },
     }
