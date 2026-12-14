@@ -36,3 +36,15 @@ test("every step is reachable by keyboard", async ({ page }) => {
   }
   expect(seen.size).toBe(steps);
 });
+
+test("keyboard focus on the drive step plays the trip to the end", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-ready=true]");
+  const story = await (await page.request.get("/data/story.json")).json();
+  const mm = String(story.beats[0].minutes % 60).padStart(2, "0");
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press("Tab");
+    if ((await page.evaluate(() => document.activeElement?.dataset?.step)) === "1") break;
+  }
+  await expect(page.locator("#clock-map .clock__readout")).toContainText(`${mm} min`, { timeout: 8000 });
+});
