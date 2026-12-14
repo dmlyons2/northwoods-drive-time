@@ -141,8 +141,8 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 
 **Purpose**: Checks and steps that span stories and lead to submission
 
-- [ ] T043 [P] Write `site/scripts/thumbnail.js` to render the first screen to `site/dist/thumbnail.png`, then check that the headline is legible at gallery thumbnail size (FR-021, research R12)
-- [ ] T044 [P] Check that the first screen is readable within 3 seconds on a throttled connection for both viewports, and record the result in `specs/001-northwoods-drive-time-story/a11y-check.md` (SC-004)
+- [X] T043 [P] Write `site/scripts/thumbnail.js` to render the first screen to `site/dist/thumbnail.png`, then check that the headline is legible at gallery thumbnail size (FR-021, research R12). Done by `site/scripts/render-static.js`, which writes `site/public/thumbnail.png`; result in `a11y-check.md`
+- [X] T044 [P] Check that the first screen is readable within 3 seconds on a throttled connection for both viewports, and record the result in `specs/001-northwoods-drive-time-story/a11y-check.md` (SC-004)
 - [ ] T045 Dave: run the 10-second test with 5 people who have not seen the piece and record answers in `specs/001-northwoods-drive-time-story/ten-second-test.md` (SC-001)
 - [ ] T046 Confirm T042 has an answer. If WAI declines or does not reply, decide with Dave whether to proceed on the public-facts basis and record the decision in `data/interim/sources.csv`
 - [ ] T047 Dave: confirm the GitHub account and public repository, then add `.github/workflows/pages.yml` to build `site/` and deploy to GitHub Pages (research R9). The first deploy waits for Dave's go-ahead
