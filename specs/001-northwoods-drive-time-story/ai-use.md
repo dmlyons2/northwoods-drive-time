@@ -2,7 +2,7 @@
 
 BTAA asks entrants whether and how they used AI, and the constitution requires recording it as it happens. Each entry names the tool, what it did, and what a person checked or decided.
 
-Tool for every entry so far: Claude Code (Anthropic), working in this repository. Dave made every decision recorded in the brief, spec, and plan, and sent every email himself.
+Tools so far: Claude Code (Anthropic), working in this repository, and the Claude (Anthropic) design canvas, which explored the visual directions in `design/`. Dave made every decision recorded in the brief, spec, and plan, and sent every email himself.
 
 | Date | What AI did | What Dave did or checked |
 |---|---|---|
@@ -15,3 +15,5 @@ Tool for every entry so far: Claude Code (Anthropic), working in this repository
 | 2026-12-11 | Researched past contest winners and entries. | Chose an interactive screen piece over a physical object. |
 | 2026-12-14 | Ran a second idea-shaping pass on the creativity treatment, then drafted the spec, plan, and tasks under `specs/001-northwoods-drive-time-story/`. | Chose the guided scroll story, the composite caregiver, the VA clinic rule, and the border clinic check. |
 | 2026-12-14 | Wrote the pipeline, page, and tests; searched border clinics by hand; looked up 14 more trips in Google Maps through a browser extension; drafted the page copy. | Reviews each commit; approves the page copy (T025). |
+| 2026-12-14 | Claude (Anthropic) design canvas explored three visual directions for every section of the page, using Dave's palette and maps drawn from the project's tract data, and wrote the design handoff (`design/design-handoff.md`). | Set the palette, chose direction C, and approves the spec amendment and new copy. |
+| 2026-12-14 | Claude Code amended the spec and contracts for direction C, added tasks T061 to T075, and built the restyle on branch `001-road-sign-restyle`. | Approved the amendment; chose to keep the light band color, the hatch for tracts with no band, the section 7 copy, and the Overpass font. |

@@ -70,3 +70,30 @@ T048.
 ### VoiceOver (FR-016)
 
 Not yet run. Needs a person listening: Dave.
+
+## Recheck after the road sign restyle (T073)
+
+- **Date:** 2026-12-14, on branch `001-road-sign-restyle`.
+- **Thumbnail:** Pass. `site/scripts/render-static.js` now waits for the Overpass font before
+  it captures. Scaled to 300 and 400 pixels wide with `sips -Z` and checked by eye: the headline,
+  "Green Bay", and "2 hr 02 min" are readable at both widths. The dek and the sign's last line
+  are too small at 300 pixels, as before.
+- **Load time:** Pass. Same script and budget as T044. The font files and larger stylesheet
+  add about 0.4 s to the uncompressed slow 4G case (1.94 s to 2.32 s on the laptop).
+
+| Connection | Compression | Laptop 1366 by 768 | Phone 390 by 844 | Result |
+| --- | --- | --- | --- | --- |
+| Home broadband (10 Mbps, 40 ms) | gzip | 0.30 s | 0.28 s | Pass |
+| Home broadband (10 Mbps, 40 ms) | none | 0.41 s | 0.40 s | Pass |
+| Slow 4G (1.6 Mbps, 150 ms) | gzip | 1.17 s | 1.17 s | Pass |
+| Slow 4G (1.6 Mbps, 150 ms) | none | 2.32 s | 2.33 s | Pass |
+
+- **Keyboard and reduced motion:** Pass in the automated tests only. `npm run check` passed
+  all 22 tests at both viewports, including "every step is reachable by keyboard", "keyboard
+  focus on the drive step plays the trip to the end" (the counter reaches 2:02), "reduced
+  motion: the drive step shows the full trip at once", and axe-core with no WCAG 2.2 AA
+  violations. The scripted Tab walk with screenshots from T037 was not repeated.
+- **Signs and screen readers:** drive times on the signs carry a hidden spoken form ("2 hours 2
+  minutes") and hide the "2 hr 02 min" form from screen readers; the arrow and divider are
+  hidden. The counter sits in the map graphic, which screen readers skip; the step text carries
+  the same numbers. Not yet heard with VoiceOver.
