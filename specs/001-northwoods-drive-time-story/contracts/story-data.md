@@ -81,3 +81,5 @@ The pipeline fails the build if any of these is false:
 - No Northwoods county has `border_closer` set.
 - Every source in `sources.json` has a non-empty `terms`.
 - Every place in `places.json` points to an included clinic, and its `band` matches its `minutes`.
+- Every tract with no residents that the map draws has no land area in the boundary file, and
+  `story.json` `no_population_drawn` counts them (T076).

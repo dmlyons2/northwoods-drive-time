@@ -209,6 +209,8 @@ def build() -> dict:
     # Share of all residents (2020 tract population) within an hour of an included clinic.
     pop_all = sum(int(o["pop_total"]) for o in origins)
     no_people = sum(1 for o in origins if int(o["pop_total"]) == 0)
+    drawn = {r["GEOID"] for r in read_csv("drawn_tracts.csv")}
+    no_people_drawn = sum(1 for o in origins if int(o["pop_total"]) == 0 and o["geoid"] in drawn)
     pop_within = sum(int(origin_by[t["geoid"]]["pop_total"]) for t in trips
                      if t["band"] in ("lt30", "30to60"))
     share_within_60 = round(100 * pop_within / pop_all)
@@ -235,6 +237,7 @@ def build() -> dict:
         ],
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
+        "no_population_drawn": no_people_drawn,
         "alt_text": {
             "first_screen": (
                 f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest memory clinic, "

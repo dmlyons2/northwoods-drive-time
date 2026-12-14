@@ -50,6 +50,13 @@ def build() -> None:
         w.writerow(["GEOID", "band"])
         for r in csv.DictReader(f):
             w.writerow([r["geoid"], r["band"] or "none"])
+    # The cartographic boundary file stops at the shoreline, so water tracts in the Great Lakes are
+    # not in it. Record which tracts the map draws, with land area, for the method note (T076).
+    mapshaper(
+        "-i", fetch("tracts"),
+        "-filter-fields", "GEOID,ALAND",
+        "-o", str(config.INTERIM / "drawn_tracts.csv"), "format=csv",
+    )
     mapshaper(
         "-i", fetch("tracts"),
         "-join", str(bands), "keys=GEOID,GEOID", "fields=band", "string-fields=GEOID",

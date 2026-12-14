@@ -114,6 +114,17 @@ def run_checks(strict: bool = True) -> list[str]:
               calibrate.passes_sc002(float(c["valhalla_minutes"]) * factor, float(c["reference_minutes"])),
               f"{c['label']}: {float(c['valhalla_minutes']) * factor:.0f} min vs {c['reference_minutes']}")
 
+    # 9. Tracts with no residents that the map draws (with the hatch) are water, as the method
+    #    note says: no land area in the boundary file (T076).
+    with open(config.INTERIM / "drawn_tracts.csv", newline="") as f:
+        land = {r["GEOID"]: int(r["ALAND"]) for r in csv.DictReader(f)}
+    with open(config.INTERIM / "origins.csv", newline="") as f:
+        empty = [r["geoid"] for r in csv.DictReader(f) if int(r["pop_total"]) == 0]
+    for g in empty:
+        check("drawn tract with no residents is water", land.get(g, 0) == 0, g)
+    check("drawn count matches", data["no_population_drawn"] == sum(1 for g in empty if g in land),
+          str(data["no_population_drawn"]))
+
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
     if strict and warnings:

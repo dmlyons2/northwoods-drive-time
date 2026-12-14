@@ -16,5 +16,11 @@ test("method and sources are complete", async ({ page }) => {
   await expect(method).toContainText(String(story.calibration.factor));
   for (const county of story.northwoods_counties) await expect(method).toContainText(county);
   await expect(method).toContainText("OpenStreetMap contributors");
+  // T076: the note counts tracts with no residents that are drawn and not drawn.
+  const drawn = story.no_population_drawn;
+  const left = story.no_population_tracts - drawn;
+  await expect(method).toContainText(`${story.no_population_tracts} census tracts are water with no residents`);
+  await expect(method).toContainText(`${drawn} of them are drawn with a fine hatch`);
+  await expect(method).toContainText(`the other ${left} lie past the shoreline`);
   await expect(page.locator("a[download], button:has-text('Download'), a:has-text('Download')")).toHaveCount(0);
 });

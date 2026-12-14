@@ -74,6 +74,27 @@ export function buildCopy(story) {
   };
 }
 
+// Tracts with no residents (T076). The map draws only those inside the shoreline, with a hatch.
+function waterText(story) {
+  const n = story.no_population_tracts;
+  if (!n) return "";
+  const drawn = story.no_population_drawn ?? 0;
+  const left = n - drawn;
+  const are = (k) => (k === 1 ? "is" : "are");
+  let text = `${n} census tract${n === 1 ? "" : "s"} ${are(n)} water with no residents, so ` +
+    `${n === 1 ? "it has" : "they have"} no drive time. `;
+  if (drawn && left) {
+    text += `${drawn} of them ${are(drawn)} drawn with a fine hatch instead of a band; the other ` +
+      `${left} ${left === 1 ? "lies" : "lie"} past the shoreline where the map stops and ${are(left)} not drawn. `;
+  } else if (drawn) {
+    text += `${n === 1 ? "It is" : "They are"} drawn with a fine hatch instead of a band. `;
+  } else {
+    text += `${n === 1 ? "It lies" : "They lie"} past the shoreline where the map stops and ` +
+      `${are(n)} not drawn. `;
+  }
+  return text;
+}
+
 function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -134,10 +155,7 @@ function methodHtml(story, countyList, cal) {
       `clinic is 90 minutes or more.</p>`,
     `<p><strong>Limits.</strong> Drive time is one barrier among several; this map does not show ` +
       `wait times, transportation options, or telehealth. ` +
-      (story.no_population_tracts
-        ? `${story.no_population_tracts} census tracts that are open water with no residents are ` +
-          `shown without a band. `
-        : "") +
+      waterText(story) +
       (unroutable
         ? `${unroutable} tract${unroutable > 1 ? "s" : ""} with no road link ` +
           `to the mainland ${unroutable > 1 ? "are" : "is"} also shown without a band. `

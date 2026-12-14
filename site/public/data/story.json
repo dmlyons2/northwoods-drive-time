@@ -141,6 +141,7 @@
   ],
   "unroutable_tracts": 0,
   "no_population_tracts": 16,
+  "no_population_drawn": 2,
   "alt_text": {
     "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away. The drive from near Crandon, Forest County to the nearest memory clinic, in Green Bay, takes about 2 hours 2 minutes.",
     "beat1": "Map of a route from near Crandon, Forest County to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 2 minutes.",
