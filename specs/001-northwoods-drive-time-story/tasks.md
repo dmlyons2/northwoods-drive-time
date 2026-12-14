@@ -158,6 +158,34 @@ Added by the 2026-12-14 spec amendment. Built before Phase 7's remaining tasks s
 
 ---
 
+## Phase 9: Restyle, direction C "Road sign"
+
+Added by the 2026-12-14 spec amendment for direction C. The design spec is `design/design-handoff.md`, with pictures in `design/renders/`. Work is on branch `001-road-sign-restyle`. The restyle changes how the page looks, not its data, pipeline, story order, or approved copy (handoff section 6).
+
+**Goal**: The page carries direction C's palette, type, guide signs, and maps, with every existing check still passing.
+
+**Independent Test**: Compare each section at 1366 by 768 and 390 by 844 with its render in `design/renders/`, then run `npm run check` and the keyboard, reduced-motion, and load-time checks.
+
+- [ ] T061 [P] Self-host the Overpass font (weights 400, 600, 700, 800) through `site/package.json` and `site/src/main.js`, so the page makes no third-party request (contract `page.md`, handoff section 3)
+- [ ] T062 Replace the color roles in `site/styles.css` with the handoff section 2 palette, and update `site/scripts/check-palette.js` to test the new band ramp and text pairs. Dave: decide the light-band contrast option in handoff section 2 first
+- [ ] T063 Set the type scale and `font-variant-numeric: tabular-nums` on every drive time in `site/styles.css` (handoff section 3)
+- [ ] T064 Write `site/src/sign.js`, a guide sign built as real text in reading order with only the arrow and divider `aria-hidden`, and move the time formatting helpers out of `site/src/clock.js` so `copy.js`, `finder.js`, and `map.js` keep working (handoff section 4)
+- [ ] T065 Replace the first-screen clock with the guide sign in `site/index.html` and `site/src/main.js`, and lay out the first screen for desktop and phone with the restyled locator (FR-001, FR-019, handoff section 5.1)
+- [ ] T066 Replace the map clock with the "On the road" counter in `site/src/beats.js` and `site/index.html`: it counts in step with the route, shows the final value with reduced motion, and keeps the keyboard autoplay from T037 (FR-003, FR-015, handoff section 5.2)
+- [ ] T067 Restyle the route map in `site/src/map.js` (counties, Northwoods fill, roads, endpoints, sign-chip labels), and add the beat-two comparison sign to the text column (handoff section 5.2)
+- [ ] T068 Restyle the statewide map in `site/src/map.js` (band ramp, strokes, clinic dots, sign-chip labels), add the stat sign built from `story.json` `pop65_ge90`, and restyle the legend (FR-005, FR-009, handoff section 5.3)
+- [ ] T069 Restyle the finder in `site/src/finder.js` and `site/styles.css`: the field, a result sign, the comparison line, and the dimmed map with the place chip. Keep the combobox markup and the live-region sentence (FR-023 to FR-026, handoff section 5.4)
+- [ ] T070 [P] Restyle the method section in `site/index.html` and `site/styles.css`: the sign head, two columns, and the sources list (handoff section 5.5)
+- [ ] T071 Add the new strings in handoff section 7 to `site/src/copy.js`, building every city, time, and county from `story.json` or `places.json` (constitution Principle V). Dave: approve the section 7 copy first
+- [ ] T072 Update `site/tests/first-screen.spec.js`, `beats.spec.js`, `a11y.spec.js`, `finder.spec.js`, and `site/scripts/load-time.js` from the clock to the sign and counter, then run `npm run check`
+- [ ] T073 Regenerate `site/public/thumbnail.png` and `site/public/img/beat-*.png` with `site/scripts/render-static.js`, check the thumbnail sign at gallery size, and re-run the keyboard, reduced-motion, and load-time checks into `specs/001-northwoods-drive-time-story/a11y-check.md` (FR-021, SC-004, handoff section 6)
+- [ ] T074 [P] Add the handoff section 8 row to `specs/001-northwoods-drive-time-story/ai-use.md` and change its header to name both tools
+- [ ] T075 Re-score the page in `specs/001-northwoods-drive-time-story/rubric-self-score.md` after the restyle (FR-022)
+
+**Checkpoint**: Every section matches its render, and every existing check passes.
+
+---
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission
@@ -196,6 +224,7 @@ The hand-checked trips (T008) sit on the critical path because calibration (T012
 - **US2 (P2)**: After Foundational. Reuses `clock.js` (T021) and `map.js` (T022) from US1.
 - **US3 (P3)**: After Foundational. Its tasks touch beats from US2, so its tests (T035) run after T029.
 - **US4 (P4)**: After Foundational. Independent of US2 and US3.
+- **Restyle (Phase 9)**: After US5. T062 waits on Dave's palette decision and T071 on his copy approval. T064 comes before T065, T066, and T069, which use the sign. T072 and T073 come last.
 - **US5 (P5)**: After US2, because the finder reuses the statewide beat's map and clock. Its data tasks (T053 to T057) can start alongside the page tasks (T058, T059).
 
 ### Within Each User Story
