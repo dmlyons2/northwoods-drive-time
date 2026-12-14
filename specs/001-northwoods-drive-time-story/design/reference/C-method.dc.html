@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Road sign: method and sources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B83A2D}a:hover{color:#244238}
+</style>
+</helmet>
+<div style="width: 1366px; height: 1700px; box-sizing: border-box; padding: 72px 96px; background: #F5EFE6; color: #244238; font-family: 'Overpass', system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px">
+  <div style="display: flex; align-items: center; gap: 24px">
+    <div style="background: #244238; border-radius: 12px; padding: 6px">
+      <div style="border: 3px solid #F5EFE6; border-radius: 7px; padding: 10px 20px 6px">
+        <h2 style="margin: 0; color: #F5EFE6; font-size: 30px; font-weight: 800; line-height: 1.1">How this was made</h2>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 17px; color: #4D5E56">Method, sources, use of AI, and credits</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 440px; column-gap: 72px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 22px; font-size: 18px; line-height: 1.6">
+      <p style="margin: 0"><strong style="font-weight: 800">Memory clinics.</strong> The clinics are the Wisconsin Alzheimer's Institute memory clinic network, limited to clinics open to the general public. Four VA clinics on the list serve veterans only and are left out. Neurology and neuropsychology clinics just across the state line, in Duluth and Marquette, were also checked. They do not appear on the map, but any county where one of them is closer is left out of the Northwoods named here. Florence County is left out because a clinic across the state line is closer.</p>
+      <p style="margin: 0"><strong style="font-weight: 800">Where trips start.</strong> Each trip starts at a 2020 census tract's center of population, a point the Census Bureau publishes to show where people in that tract live. No trip starts at anyone's home. The caregiver in the story is a composite, not a real person.</p>
+      <p style="margin: 0"><strong style="font-weight: 800">Drive time.</strong> Drive times come from the Valhalla routing engine on OpenStreetMap roads, for typical conditions with no traffic or weather. Valhalla's times were checked against Google Maps for 22 trips across rural, small-city, and urban Wisconsin, and scaled by a single factor (0.9336). After scaling, the largest difference on any checked trip was 14.9 minutes.</p>
+      <p style="margin: 0"><strong style="font-weight: 800">Your town.</strong> The finder covers <span style="color: #8A5410; background: #F4E3C8; padding: 0 4px; border-radius: 3px">[PLACE COUNT]</span> Wisconsin cities, villages, and towns as the 2020 Census defines them. Each trip starts at the Census Bureau's center point for the place, a center of its area rather than of where its people live, and uses the same clinics, routing, and scaling as the rest of the story. What you type stays in your browser.</p>
+      <p style="margin: 0"><strong style="font-weight: 800">The Northwoods.</strong> In this story, the Northwoods means Forest, Vilas, and Oneida counties: those where the drive from the county's most populous census tract to the nearest clinic is 90 minutes or more.</p>
+      <p style="margin: 0"><strong style="font-weight: 800">Limits.</strong> Drive time is one barrier among several; this map does not show wait times, transportation options, or telehealth. 16 census tracts that are open water with no residents are shown without a band. The map shows the gap only; it does not recommend where clinics should go.</p>
+
+      <div style="height: 2px; background: #DCD0BC; margin: 12px 0 4px"></div>
+      <h3 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Use of AI</h3>
+      <p style="margin: 0">Claude Code (Anthropic) helped research the contest and prior work, write the data pipeline and this page, and look up reference drive times. Dave Lyons made every design and data decision and checked the results. A full log is kept with the project.</p>
+      <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Credits</h3>
+      <p style="margin: 0">Made by Dave Lyons, UW-Madison.</p>
+      <p style="margin: 0; font-size: 16px">Routes and drive times use road data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.</p>
+    </div>
+
+    <aside style="display: flex; flex-direction: column; gap: 14px" aria-labelledby="c-sources">
+      <h3 id="c-sources" style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Sources</h3>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 15px; line-height: 1.45">
+        <li style="padding: 12px 0; border-top: 2px solid #244238"><a href="https://wai.wisc.edu/memory-clinic-network-list/" style="font-weight: 800">Memory Clinic Network list</a><br>Wisconsin Alzheimer's Institute (UW School of Medicine and Public Health). List as posted 2026-12-08. Retrieved 2026-12-08.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html" style="font-weight: 800">2020 Census tract centers of population</a><br>U.S. Census Bureau. 2020 Census. Retrieved 2026-12-08.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" style="font-weight: 800">2020 Census county gazetteer</a><br>U.S. Census Bureau. 2020. Retrieved 2026-12-14.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www2.census.gov/programs-surveys/decennial/2020/data/demographic-and-housing-characteristics-file/Wisconsin/wi2020.dhc.zip" style="font-weight: 800">2020 Census DHC, table P12 (age 65 and older)</a><br>U.S. Census Bureau. 2020 Census. Retrieved 2026-12-14.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" style="font-weight: 800">2020 cartographic boundary files</a><br>Tracts, counties, states. U.S. Census Bureau. 2020. Retrieved 2026-12-14.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" style="font-weight: 800">2020 TIGER/Line primary and secondary roads</a><br>U.S. Census Bureau. 2020. Retrieved 2026-12-14.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><a href="https://www.openstreetmap.org/copyright" style="font-weight: 800">OpenStreetMap road network</a><br>Routed with Valhalla on the FOSSGIS public server. OpenStreetMap contributors, ODbL. Retrieved 2026-12-14.</li>
+        <li style="padding: 12px 0; border-top: 1px solid #DCD0BC"><span style="font-weight: 800">Clinics checked for the border rule</span><br><a href="https://www.essentiahealth.org/services/neurology/neuropsychology">Essentia Health-Duluth Clinic 3rd Street</a>, <a href="https://www.essentiahealth.org/services/neurology">Essentia Health-Miller Hill Clinic</a>, <a href="https://www.uphealthsystem.com/neuropsychology">UP Health System Marquette</a>, and <a href="https://www.va.gov/iron-mountain-health-care/locations/oscar-g-johnson-department-of-veterans-affairs-medical-facility/">Oscar G. Johnson VA Medical Center</a>. Web pages. Retrieved 2026-12-14.</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

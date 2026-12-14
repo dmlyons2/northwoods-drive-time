@@ -1,5 +1,5 @@
 data/raw/
-reference/
+/reference/
 site/node_modules/
 site/dist/
 pipeline/.venv/

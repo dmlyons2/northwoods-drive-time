@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Road sign: the drive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B83A2D}a:hover{color:#244238}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; box-sizing: border-box; padding: 32px 96px; background: #F5EFE6; color: #244238; font-family: 'Overpass', system-ui, sans-serif; display: grid; grid-template-columns: 480px minmax(0, 1fr); column-gap: 72px; align-items: center">
+  <div style="display: flex; flex-direction: column; gap: 36px">
+    <article style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-weight: 800; font-size: 34px; line-height: 1.1">The trip</h2>
+      <p style="margin: 0; font-size: 19px; line-height: 1.55">A woman drives her father from near Crandon, Forest County to his first memory evaluation. The nearest memory clinic open to the public is Prevea Health Clinic in Green Bay. It takes about 2 hours 2 minutes each way, before the appointment even starts.</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4D5E56"><strong style="font-weight: 800">A composite story.</strong> The trip starts at a census population center, not a real home.</p>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-weight: 800; font-size: 34px; line-height: 1.1">From Madison</h2>
+      <div role="img" aria-label="Sign comparing two trips. From near Crandon, the nearest memory clinic is 2 hours 2 minutes away. From downtown Madison, it is 3 minutes." style="background: #244238; border-radius: 16px; padding: 8px">
+        <div style="border: 4px solid #F5EFE6; border-radius: 10px; padding: 16px 22px; color: #F5EFE6; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; column-gap: 20px; align-items: baseline">
+          <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; grid-column: 1 / -1">Nearest memory clinic</span>
+          <span style="font-size: 19px; font-weight: 700; line-height: 1.2">from near Crandon</span>
+          <span style="font-size: 26px; font-weight: 800; color: #D98A2B; font-variant-numeric: tabular-nums">2 hr 02 min</span>
+          <span style="font-size: 19px; font-weight: 700; line-height: 1.2">from downtown Madison</span>
+          <span style="font-size: 26px; font-weight: 800; color: #D98A2B; font-variant-numeric: tabular-nums; justify-self: end">3 min</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <figure style="margin: 0; justify-self: center; position: relative; width: 667px; height: 704px">
+    <img src="/_blob/5e7064923df52508758490c3c5d710d1" alt="Map of northeast Wisconsin with the route from near Crandon, Forest County, to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 2 minutes." style="width: 667px; height: 704px; display: block; border-radius: 6px">
+    <span style="position: absolute; left: 200px; top: 180px; width: 20px; height: 20px; border-radius: 50%; background: #B83A2D; border: 3px solid #F5EFE6; box-sizing: border-box"></span>
+    <span style="position: absolute; left: 40px; top: 132px; background: #244238; color: #F5EFE6; border: 2px solid #F5EFE6; outline: 3px solid #244238; border-radius: 6px; padding: 4px 10px 2px; font-weight: 800; font-size: 17px">Crandon</span>
+    <span style="position: absolute; left: 429px; top: 601px; width: 20px; height: 20px; border-radius: 50%; background: #D98A2B; border: 3px solid #244238; box-sizing: border-box"></span>
+    <span style="position: absolute; left: 260px; top: 640px; background: #244238; color: #F5EFE6; border: 2px solid #F5EFE6; outline: 3px solid #244238; border-radius: 6px; padding: 4px 10px 2px; font-weight: 800; font-size: 17px">Green Bay · Prevea Health Clinic</span>
+    <div style="position: absolute; right: 20px; top: 20px; background: #B83A2D; color: #F5EFE6; border-radius: 10px; padding: 6px">
+      <div style="border: 3px solid #F5EFE6; border-radius: 6px; padding: 10px 16px 8px; display: flex; flex-direction: column; align-items: center">
+        <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">On the road</span>
+        <span style="font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums">2:02</span>
+        <span style="font-size: 13px; font-weight: 700">hr : min</span>
+      </div>
+    </div>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Road sign: first screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B83A2D}a:hover{color:#244238}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; box-sizing: border-box; padding: 56px 96px 32px; background: #F5EFE6; color: #244238; font-family: 'Overpass', system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 640px; grid-template-rows: 1fr auto; column-gap: 64px; align-items: center">
+  <div style="display: flex; flex-direction: column; gap: 22px">
+    <p style="margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #B83A2D">Memory care in rural Wisconsin</p>
+    <h1 style="margin: 0; font-weight: 800; font-size: 54px; line-height: 1.06; letter-spacing: -0.01em">In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away.</h1>
+    <div style="display: flex; align-items: center; gap: 20px">
+      <img src="/_blob/8be25f15c4854609468fc81c07ca166c" alt="Locator map of Wisconsin with Forest, Vilas, and Oneida counties shaded in the far north." style="width: 120px; height: 128px; flex: none">
+      <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #4D5E56">Finding out whether memory loss is dementia usually starts at a memory clinic. In Forest, Vilas, and Oneida counties, that means a long drive.</p>
+    </div>
+  </div>
+
+  <div role="img" aria-label="A green highway-style sign: nearest memory clinic, Green Bay, 2 hours 2 minutes from near Crandon, Forest County." style="background: #244238; border-radius: 22px; padding: 12px; box-shadow: 0 2px 0 #1A3029">
+    <div style="border: 5px solid #F5EFE6; border-radius: 14px; padding: 30px 40px 34px; color: #F5EFE6; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 24px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">Nearest memory clinic</span>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <span style="font-size: 76px; font-weight: 800; line-height: 1.05">Green Bay</span>
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 48 48 16M22 16h26v26" fill="none" stroke="#F5EFE6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <div style="height: 3px; background: #F5EFE6; opacity: 0.6; margin: 18px 0 14px"></div>
+      <span style="font-size: 80px; font-weight: 800; line-height: 1; color: #D98A2B; font-variant-numeric: tabular-nums">2 hr 02 min</span>
+      <span style="font-size: 20px; line-height: 1.4; margin-top: 10px">by car from near Crandon, Forest County, to Prevea Health Clinic</span>
+    </div>
+  </div>
+
+  <p style="grid-column: 1 / -1; justify-self: center; margin: 0; font-size: 16px; color: #4D5E56; display: flex; align-items: center; gap: 8px">Scroll to take the drive
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8l5 5 5-5" fill="none" stroke="#B83A2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  </p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
