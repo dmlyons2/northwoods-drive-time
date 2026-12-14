@@ -188,6 +188,19 @@ Added by the 2026-12-14 spec amendment for direction C. The design spec is `desi
 
 ---
 
+## Phase 10: Consistency and depth (FR-028 to FR-031)
+
+Dave chose tiers 1 to 3 of the score-lift plan on 2026-12-14, after an independent score of 31 of 40.
+
+- [X] T078 Finder border note (FR-029): `pipeline/pipeline/routing.py` keeps the closer border clinic and its calibrated minutes in `trips.csv` and `place_trips.csv`; `pipeline/pipeline/story.py` writes `border_clinics` and a per-place `border` pair to `places.json`; `site/src/finder.js` and `site/src/main.js` show the note; build check 10 confirms every flagged place carries it. 36 places get the note. Covered by "a border place names the closer clinic across the state line" in `site/tests/finder.spec.js`
+- [X] T079 Clinic rule wording (FR-028) in `pipeline/pipeline/story.py` (headline), `site/index.html`, and `site/src/copy.js` (dek, legend, finder intro), plus the beat three border caveat from `story.json` `border_closer`
+- [X] T080 Map polish: chip parts set apart by a middle dot with fixed gaps, and the finder map keeps its full colors, in `site/src/map.js` and `site/styles.css`
+- [X] T081 Compact band key inside the statewide map, and beat two's phone card spread so both routes show, in `site/src/map.js` and `site/styles.css`
+- [X] T082 Insight figures (FR-030, FR-031) from `pipeline/pipeline/story.py`: `band_pop65`, `share65_within_60`, `older_share_ge90`, `older_share_state`, the two medians, `leaders_share_ge90`, and `round_trip_minutes`; legend bars and counts, and the new sentences in `site/src/copy.js`; build check 11 ties the legend to the stat sign. WAI "When to seek help" page added to `data/interim/sources.csv`
+- [X] T083 Hand-check Michigan clinics near Florence and Iron counties (research R3). Iron Mountain, Kingsford, Iron River, and Menominee: none qualify. Escanaba and Ironwood: one candidate each on weaker evidence than the existing rows; not added, pending Dave (T084)
+- [ ] T084 **Dave:** decide whether Emplify Health Escanaba (a provider profile names Alzheimer's disease) and Aspirus Ironwood (a system-wide neurology page names memory disorders) count as border clinics. Adding either reroutes the border check and could change the finder notes and the Northwoods list. Details in research R3
+- [ ] T085 **Dave:** review the changed copy (T079, T082), which updates text approved under T025
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission

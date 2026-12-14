@@ -20,6 +20,10 @@ Phase 0 output for [plan.md](plan.md). Each entry records a decision, why, and w
 - **Decision**: Start from the parsed WAI list (`data/interim/wai_clinics_geocoded.csv`). Add an `access` field and exclude the 4 VA clinics (FR-006). Search by hand for memory clinics within about 2 hours of the Wisconsin border in Michigan's Upper Peninsula and northeastern Minnesota. Record each candidate with its source URL in a tracked border-clinic file. Any border clinic that beats the nearest WAI public clinic for a Northwoods origin drops that county from the headline (FR-007).
 - **Rationale**: This follows Dave's decisions on FR-006 and FR-007 (2026-12-14). The WAI list is the only statewide public list. The border check protects the headline without building a multi-state list.
 - **Alternatives considered**: Listed in the spec's clarification options.
+- **Michigan follow-up (2026-12-14, T083)**: A second hand search covered Iron Mountain, Kingsford, Iron River, Ironwood, Menominee, and Escanaba. Marshfield Medical Center-Dickinson lists no neurology, geriatric, or memory service on its location pages. Aspirus Iron River lists only neurological surgery and psychiatry. Menominee has primary care only. Two candidates rest on weaker evidence than the recorded rows and were not added, pending Dave (T084):
+  - Emplify Health Escanaba Specialty Clinic (Neurology), 126 South 25th Street, Escanaba: its neurology provider's profile lists Alzheimer's disease as a clinical interest (https://care.bellin.org/provider/clarice-j-la-porte/4824505). The location page has no dementia wording.
+  - Aspirus Ironwood Clinic (Neurology), N10565 Grand View Lane, Ironwood: the clinic page lists neurology, and the system neurology page lists memory disorders and cognitive changes (https://www.aspirus.org/neurology), but names no location. This is the same kind of evidence as the Essentia Miller Hill row.
+  - Near misses: Emplify Health Iron Mountain Neurology and OSF Medical Group Neurology, Escanaba, list neurology with no dementia wording on pages that could be read.
 
 ## R4. Statewide map unit and bands
 

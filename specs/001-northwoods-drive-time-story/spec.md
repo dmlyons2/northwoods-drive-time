@@ -8,6 +8,8 @@
 
 **Amended**: 2026-12-14. Added User Story 5, "Find your town" (FR-023 to FR-027, SC-008), after a provisional rubric self-score found Creativity and Audience Insight the weakest areas.
 
+**Amended**: 2026-12-14. Added FR-028 to FR-031 after an independent rubric score of the live page (31 of 40) found the finder contradicting the method note near the state line. Dave chose tiers 1 to 3 of the resulting plan (tasks T078 to T083).
+
 **Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
 
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
@@ -157,6 +159,13 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 - **FR-025**: The search MUST run in the viewer's browser. What the viewer types MUST NOT be sent to any server or stored, and MUST NOT appear in the page address.
 - **FR-026**: The finder MUST be usable by keyboard and screen reader, and MUST state its result in text as well as on the map.
 - **FR-027**: The finder MUST NOT rank or compare places by need (FR-009), and MUST NOT change or slow the first screen (FR-001, SC-004).
+
+**Consistency and depth**
+
+- **FR-028**: The page MUST name the clinic rule where it is first used: the headline says "open to the public", and the dek, legend, and finder intro name the Wisconsin Alzheimer's Institute network.
+- **FR-029**: Where a checked clinic across the state line is closer than the nearest included clinic, the finder MUST still show the included clinic, and MUST add a sentence naming the closer clinic, its city and state, and its drive time. Beat three MUST say in which counties the shading overstates the drive for this reason. Neither changes the bands, the headline counts, or the Northwoods rule (FR-007).
+- **FR-030**: The legend MUST show, for each band, the number of people 65 and older in it, rounded to hundreds, and its 90-minute-or-more count MUST equal the count on the stat sign. A compact band key MUST also appear inside the statewide map.
+- **FR-031**: Beats one to three MAY add, from the pipeline: the round trip, with the Wisconsin Alzheimer's Institute's advice to bring a companion and its note that results may come at a follow-up visit; the drive half of Wisconsinites 65 and older live within, statewide and in the Northwoods; and the share of residents 65 and older in the 90-minute-or-more band against the state. None of these may rank places by need (FR-009, FR-027).
 
 ### Key Entities
 
