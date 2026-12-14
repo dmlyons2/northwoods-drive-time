@@ -1,6 +1,7 @@
 """Story data for the page, per contracts/story-data.md.
 
-Writes site/public/data/story.json, route-beat1.geojson, route-beat2.geojson, and sources.json.
+Writes site/public/data/story.json, route-beat1.geojson, route-beat2.geojson, sources.json, and
+places.json.
 Every number the page shows comes from here (FR-010).
 """
 
@@ -130,6 +131,34 @@ def sources(clinics: list[dict]) -> list[dict]:
     return rows
 
 
+def places_data(clinics: list[dict]) -> dict:
+    """The find-your-town lookup, per contract places.json (research R13)."""
+    places = {p["geoid"]: p for p in read_csv("places.csv")}
+    trips = read_csv("place_trips.csv")
+    included = sorted((c for c in clinics if c["included"] == "true"), key=lambda c: c["clinic_id"])
+    index = {c["clinic_id"]: i for i, c in enumerate(included)}
+    rows = []
+    for t in trips:
+        if t["unroutable"] == "true":
+            continue
+        p = places[t["geoid"]]
+        minutes = round(float(t["minutes"]))
+        rows.append({
+            "name": p["name"], "kind": p["kind"], "county": p["county_name"],
+            "lat": round(float(p["lat"]), 4), "lon": round(float(p["lon"]), 4),
+            # The band follows the whole minutes the page shows, so "30 min" never reads
+            # as "under 30 minutes".
+            "minutes": minutes, "band": config.band_for(minutes), "clinic": index[t["clinic_id"]],
+        })
+    rows.sort(key=lambda r: (r["name"], r["county"], r["kind"]))
+    return {
+        "clinics": [{"name": c["name"], "city": c["city"], "lat": round(float(c["lat"]), 4),
+                     "lon": round(float(c["lon"]), 4)} for c in included],
+        "places": rows,
+        "unroutable": sum(1 for t in trips if t["unroutable"] == "true"),
+    }
+
+
 def build() -> dict:
     origins = read_csv("origins.csv")
     clinics = read_csv("clinics.csv")
@@ -218,6 +247,18 @@ def build() -> dict:
             ),
         },
     }
+    place_data = places_data(clinics)
+    # Hand checks of finder places, kept apart from the calibration trips (SC-008).
+    place_checks = read_csv("place_checks.csv")
+    story["places"] = {
+        "count": len(place_data["places"]),
+        "unroutable": place_data["unroutable"],
+        "checks": len(place_checks),
+        "checks_max_error_minutes": round(max(
+            abs(float(c["valhalla_minutes"]) * factor - float(c["reference_minutes"]))
+            for c in place_checks), 1),
+    }
+    (config.SITE_DATA / "places.json").write_text(json.dumps(place_data, separators=(",", ":")) + "\n")
     (config.SITE_DATA / "story.json").write_text(json.dumps(story, indent=2) + "\n")
     (config.SITE_DATA / "sources.json").write_text(json.dumps(sources(clinics), indent=2) + "\n")
     return story

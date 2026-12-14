@@ -212,8 +212,8 @@ def nearest_trips(raw: dict[str, list[tuple[float, dict]]], factor: float) -> li
     return sorted(trips, key=lambda t: t["geoid"])
 
 
-def write_trips(trips: list[dict]) -> None:
-    with open(config.INTERIM / "trips.csv", "w", newline="") as f:
+def write_trips(trips: list[dict], name: str = "trips.csv") -> None:
+    with open(config.INTERIM / name, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=TRIP_FIELDS)
         w.writeheader()
         w.writerows(trips)

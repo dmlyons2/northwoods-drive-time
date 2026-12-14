@@ -146,5 +146,11 @@
     "beat1": "Map of a route from near Crandon, Forest County to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 2 minutes.",
     "beat2": "Map comparing two trips. From downtown Madison, the nearest memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 2 minutes.",
     "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic open to the public. The longest drives, 90 minutes or more, cluster in the Northwoods, led by Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic is close to two hours away."
+  },
+  "places": {
+    "count": 1909,
+    "unroutable": 1,
+    "checks": 5,
+    "checks_max_error_minutes": 10.1
   }
 }

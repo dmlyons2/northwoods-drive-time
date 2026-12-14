@@ -10,7 +10,7 @@ import csv
 import json
 import sys
 
-from . import calibrate, clinics, config, origins, routing, shapes, story
+from . import calibrate, clinics, config, origins, places, routing, shapes, story
 
 
 class BuildCheckError(RuntimeError):
@@ -87,6 +87,33 @@ def run_checks(strict: bool = True) -> list[str]:
         min(r["pop65"] for r in lead) > max(r["pop65"] for r in rest)
         and min(r["tracts"] for r in lead) > max(r["tracts"] for r in rest)), str(rows[:4]))
 
+    # 7. Every finder place points to an included clinic, its band matches its minutes, and no
+    #    population ships (contract places.json).
+    pdata = json.loads((config.SITE_DATA / "places.json").read_text())
+    included_names = {(r["name"], r["city"]) for r in clinic_rows.values() if r["included"] == "true"}
+    check("finder clinics are included",
+          {(c["name"], c["city"]) for c in pdata["clinics"]} <= included_names)
+    check("finder has places", len(pdata["places"]) > 0)
+    for p in pdata["places"]:
+        check("finder place band matches minutes", p["band"] == config.band_for(p["minutes"]),
+              f"{p['name']}, {p['county']}")
+        check("finder place has no population", not any("pop" in k for k in p), p["name"])
+
+    # 8. SC-008: at least 5 hand-checked places, each within the SC-002 tolerance, each still the
+    #    published trip for that place.
+    with open(config.INTERIM / "place_checks.csv", newline="") as f:
+        place_checks = list(csv.DictReader(f))
+    with open(config.INTERIM / "place_trips.csv", newline="") as f:
+        place_trips = {t["geoid"]: t for t in csv.DictReader(f)}
+    check("at least 5 places hand-checked", len(place_checks) >= 5, str(len(place_checks)))
+    for c in place_checks:
+        t = place_trips.get(c["geoid"])
+        check("checked place is a published trip", t is not None and t["clinic_id"] == c["clinic_id"],
+              c["label"])
+        check("checked place passes SC-002",
+              calibrate.passes_sc002(float(c["valhalla_minutes"]) * factor, float(c["reference_minutes"])),
+              f"{c['label']}: {float(c['valhalla_minutes']) * factor:.0f} min vs {c['reference_minutes']}")
+
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
     if strict and warnings:
@@ -103,6 +130,9 @@ def main(argv: list[str]) -> int:
     raw = routing.raw_nearest(populated, clinics.candidate_sites(rows))
     calibrate.build()
     routing.write_trips(routing.nearest_trips(raw, calibrate.factor()))
+    # Find your town (research R13): same clinics, same routing, same calibration factor.
+    place_raw = routing.raw_nearest(places.build(), clinics.candidate_sites(rows))
+    routing.write_trips(routing.nearest_trips(place_raw, calibrate.factor()), "place_trips.csv")
     shapes.build()
     story.build()
     warnings = run_checks(strict=strict)
