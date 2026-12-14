@@ -37,6 +37,8 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 
 A fourth story step after the statewide map holds a labeled search box. Typing offers matching places, each with its county. Picking one marks the place and its clinic on the statewide map, shows a sign with the clinic's city and the place's minutes, and states in a sentence the place, county, clinic, city, and drive time, in a live region. Everything runs in the browser: nothing typed is sent anywhere or put in the address. With no match, the page says so and suggests the town the place belongs to.
 
+On a phone the finder card sits at the bottom of the screen and the statewide map is drawn in the space above it, so the marked place and clinic are not covered. After a pick, the heading and intro leave the screen (screen readers still reach them) and the page scrolls the card's bottom edge to the bottom of the screen. Focus stays in the search box (T077).
+
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 
 After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. No recommendations or need rankings appear anywhere.

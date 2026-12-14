@@ -74,3 +74,21 @@ test("no axe-core violations with matches open", async ({ page }) => {
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
+
+test("on a phone the picked place and its clinic stay above the finder card", async ({ page }) => {
+  test.skip(page.viewportSize().width > 760, "phone layout only (T077)");
+  await ready(page);
+  for (const name of ["Rhinelander", "Kenosha"]) {
+    await page.locator("#finder-input").fill(name);
+    await page.locator("#finder-input").press("ArrowDown");
+    await page.locator("#finder-input").press("Enter");
+    await page.waitForTimeout(1000); // the card scrolls into place
+    const card = await page.locator(".finder").boundingBox();
+    for (const sel of ["#map .place-marker", "#map .clinic--picked"]) {
+      const mark = await page.locator(sel).boundingBox();
+      expect(mark.y + mark.height, `${sel} for ${name} is above the card`).toBeLessThan(card.y);
+      expect(mark.y, `${sel} for ${name} is on screen`).toBeGreaterThan(0);
+    }
+    await expect(page.locator("#finder-input")).toBeFocused();
+  }
+});

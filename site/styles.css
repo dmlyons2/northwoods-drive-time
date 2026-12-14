@@ -364,6 +364,20 @@ h1 {
   /* Beat three has text, a sign, and the legend. Spread them out so the statewide map shows
      between the cards as the reader scrolls (phone layout not covered by the handoff). */
   .step[data-step="3"] { min-height: 200svh; justify-content: space-between; }
+  /* The finder card sits at the bottom of its step, and the map draws the state in the top half
+     (T077). After a pick the heading and intro leave the screen but stay for screen readers. */
+  .step--finder { min-height: 100svh; justify-content: flex-end; }
+  .step--finder.has-pick > h2,
+  .step--finder.has-pick > p {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; box-shadow: none;
+  }
+  .step--finder .sign-slot { margin: 0.5rem 0 0.25rem; }
+  .step--finder .sign__inner { padding: 12px 18px 14px; gap: 2px; }
+  .step--finder .sign__place, .step--finder .sign__time { font-size: 2.125rem; }
+  .step--finder .sign__rule { margin: 8px 0 6px; }
+  .step--finder .finder__note { font-size: 0.85rem; margin: 0.25rem 0 0; }
+  .step--finder .finder { gap: 0.35rem; }
   .counter { top: 0.75rem; right: 0.5rem; }
   .counter__value { font-size: 1.75rem; }
   .method__cols { grid-template-columns: 1fr; gap: 2.5rem; }

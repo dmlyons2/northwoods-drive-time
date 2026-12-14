@@ -4,7 +4,7 @@ import "@fontsource/overpass/400.css";
 import "@fontsource/overpass/600.css";
 import "@fontsource/overpass/700.css";
 import "@fontsource/overpass/800.css";
-import { setupBeats } from "./beats.js";
+import { reducedMotion, setupBeats } from "./beats.js";
 import { buildCopy } from "./copy.js";
 import { createCounter } from "./counter.js";
 import { createFinder } from "./finder.js";
@@ -109,8 +109,10 @@ async function main() {
     load("route-beat1.geojson"),
     load("route-beat2.geojson"),
   ]);
+  const finderCard = document.querySelector(".finder");
   const map = createStoryMap(document.getElementById("map"), {
     context, tracts, routes: [r1, r2], story, tooltipEl: document.getElementById("tooltip"),
+    finderInset: () => finderCard.offsetHeight,
   });
   const counter = createCounter(document.getElementById("counter"), copy.counter);
   const beats = setupBeats({ map, counter, story });
@@ -119,6 +121,8 @@ async function main() {
   // Find your town loads last, so it never slows the story (FR-027).
   const places = await load("places.json");
   const signSlot = document.getElementById("sign-finder");
+  const finderStep = document.querySelector(".step--finder");
+  const phone = window.matchMedia("(max-width: 760px)");
   const compareLine = document.getElementById("finder-compare");
   createFinder({
     input: document.getElementById("finder-input"),
@@ -136,11 +140,20 @@ async function main() {
       }));
       signSlot.hidden = false;
       compareLine.hidden = false;
+      finderStep.classList.add("has-pick");
       beats.setPick(place, clinic);
+      // On phones, bring the card's bottom edge to the bottom of the screen so the map shows
+      // above it (T077). Focus stays in the field.
+      if (phone.matches) {
+        requestAnimationFrame(() => finderCard.scrollIntoView({
+          block: "end", behavior: reducedMotion() ? "auto" : "smooth",
+        }));
+      }
     },
     onClear: () => {
       signSlot.hidden = true;
       compareLine.hidden = true;
+      finderStep.classList.remove("has-pick");
     },
   });
   document.documentElement.dataset.finder = "true";

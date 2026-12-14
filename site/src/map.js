@@ -56,7 +56,7 @@ function partialLine(points, fraction) {
   return out;
 }
 
-export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipEl }) {
+export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipEl, finderInset = () => 0 }) {
   const svg = select(svgEl);
   const state = feature(context, context.objects.state);
   const counties = feature(context, context.objects.counties);
@@ -70,6 +70,9 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   const route2 = routes[1].features[0].geometry.coordinates;
   const northwoods = new Set(story.northwoods_counties);
   const tooltip = select(tooltipEl);
+  // On phones the finder card covers the bottom of the screen, so the finder step draws the state
+  // in the space left above it. finderInset() is the card's height in pixels (T077).
+  const phone = window.matchMedia("(max-width: 760px)");
 
   // Tracts with no band (open water, no residents) get a fine pine hatch, so they never read
   // as the lightest band (Dave's decision, 2026-12-14; T062).
@@ -87,15 +90,17 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
 
   let width = 0;
   let height = 0;
+  let bottom = 0; // lowest y the state and its labels may use
   let projection;
   let path;
   let current = { beat: 0, progress: 0, pick: null };
 
   function project(coords) { return coords.map((c) => projection(c)); }
 
-  function fitTo(geojson) {
+  function fitTo(geojson, limit = height) {
+    bottom = limit;
     const pad = Math.min(width, height) * 0.08;
-    projection = wiProjection(state, width, height, pad);
+    projection = wiProjection(state, width, limit, pad);
     if (geojson) projection.fitExtent([[pad, pad], [width - pad, height - pad]], geojson);
     path = geoPath(projection);
   }
@@ -121,7 +126,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     if (anchor === "middle") x = xy[0] - boxW / 2;
     let y = xy[1] + dy - h / 2;
     x = Math.max(4, Math.min(width - boxW - 4, x));
-    y = Math.max(4, Math.min(height - h - 4, y));
+    y = Math.max(4, Math.min(bottom - h - 4, y));
     g.insert("rect", "text").attr("class", "chip__outer")
       .attr("x", x).attr("y", y).attr("width", boxW).attr("height", h).attr("rx", 6);
     g.insert("rect", "text").attr("class", "chip__inner")
@@ -209,8 +214,15 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     chip(b, `${shortPlace(beat2.origin_label)} ${formatMinutes(beat2.minutes)}`, { variant: "cream", dy: 26, dx: 4 });
   }
 
+  // Space above the phone finder card, in map coordinates; never less than 40% of the map.
+  function aboveFinder() {
+    const top = svgEl.getBoundingClientRect().top;
+    const free = window.innerHeight - finderInset() - 16 - top;
+    return Math.max(height * 0.4, Math.min(height, free));
+  }
+
   function renderBeat3({ dim = false } = {}) {
-    fitTo(null);
+    fitTo(null, dim && phone.matches ? aboveFinder() : height);
     drawBase({ showTracts: true });
     layers.tracts.classed("layer--dim", dim);
     drawClinics(true);
