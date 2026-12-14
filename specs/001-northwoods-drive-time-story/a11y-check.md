@@ -39,4 +39,33 @@ T048.
 
 ## Keyboard, VoiceOver, and reduced motion (T037)
 
-Not yet run.
+- **Date:** 2026-12-14
+- **How:** a Playwright script drove Chrome with the Tab key through the whole page, at 1366 by
+  768 and at 390 by 844, with reduced motion off and on. At each stop it logged the focused
+  element, its outline, whether it was on screen, the map clock, and the map's text alternative,
+  and saved a screenshot of each story step. The screenshots were checked by eye. These were
+  scripted runs, not a person at the keyboard.
+
+### Keyboard (FR-018)
+
+- **Result:** Pass, after a fix.
+- Tab order: skip link, the four story steps in order, the source links, then the OpenStreetMap
+  credit. 17 stops, with no traps. Every stop shows the 3 px orange focus outline and is on
+  screen when focused.
+- Each step updates the map and its text alternative when it takes focus.
+- **Fixed:** with motion on, tabbing to the drive step left the map clock partway (54 min on the
+  laptop, 1 hr 19 min on the phone). The drive is tied to scroll position, and focus jumps the
+  page instead of scrolling through it. `site/src/beats.js` now plays the drive to the end over
+  4 seconds when the step gets keyboard focus. A mouse click does not trigger it, and scrolling
+  afterward does not rewind it. The test "keyboard focus on the drive step plays the trip to
+  the end" in `site/tests/a11y.spec.js` covers it.
+
+### Reduced motion (FR-015)
+
+- **Result:** Pass. With reduced motion on, each step shows its end state as soon as it takes
+  focus: the full route and "2 hr 02 min" on the drive step, "3 min" on the Madison step, and
+  the statewide map with its legend on the last step.
+
+### VoiceOver (FR-016)
+
+Not yet run. Needs a person listening: Dave.
