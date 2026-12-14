@@ -81,7 +81,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   let height = 0;
   let projection;
   let path;
-  let current = { beat: 0, progress: 0 };
+  let current = { beat: 0, progress: 0, pick: null };
 
   function project(coords) { return coords.map((c) => projection(c)); }
 
@@ -190,8 +190,25 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
       .attr("x", mke[0] - 6).attr("y", mke[1] - 10).attr("text-anchor", "end").text("Under 30 min");
   }
 
-  function render(beat, progress = 1) {
-    current = { beat, progress };
+  // The finder's pick (T059): the place and its clinic, marked on the statewide map.
+  function renderPick({ place, clinic }) {
+    const c = projection([clinic.lon, clinic.lat]);
+    const p = projection([place.lon, place.lat]);
+    layers.labels.append("circle").attr("class", "clinic clinic--picked").attr("r", 8)
+      .attr("cx", c[0]).attr("cy", c[1]);
+    layers.labels.append("circle").attr("class", "place-marker").attr("r", 7)
+      .attr("cx", p[0]).attr("cy", p[1]);
+    const right = (xy) => xy[0] > width / 2;
+    label(layers.labels, p, `${place.name}: ${formatMinutes(place.minutes)}`, "label label--strong label--halo",
+      right(p) ? -12 : 12, 5, right(p) ? "end" : "start");
+    // Keep the clinic label off the place label when the two points are close.
+    const dy = Math.abs(c[1] - p[1]) < 18 ? (c[1] < p[1] ? -14 : 22) : 5;
+    label(layers.labels, c, `${clinic.name}, ${clinic.city}`, "label label--halo",
+      right(c) ? -12 : 12, dy, right(c) ? "end" : "start");
+  }
+
+  function render(beat, progress = 1, pick = null) {
+    current = { beat, progress, pick };
     if (!width) return;
     layers.routes.selectAll("*").remove();
     layers.labels.selectAll("*").remove();
@@ -199,6 +216,11 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     if (beat <= 1) renderBeat1(beat === 0 ? 0 : progress);
     else if (beat === 2) renderBeat2();
     else renderBeat3();
+    if (beat === 4 && pick) {
+      // The "90+ min" and "Under 30 min" band labels give way to the pick's labels.
+      layers.labels.selectAll(".band-label").remove();
+      renderPick(pick);
+    }
   }
 
   function resize() {
@@ -206,7 +228,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     width = box.width;
     height = box.height;
     svg.attr("viewBox", `0 0 ${width} ${height}`);
-    render(current.beat, current.progress);
+    render(current.beat, current.progress, current.pick);
   }
 
   resize();

@@ -34,7 +34,7 @@
     </header>
 
     <main>
-      <section class="scrolly" aria-label="The drive, in three steps">
+      <section class="scrolly" aria-label="The drive, in three steps, then your town">
         <div class="scrolly__graphic" aria-hidden="true">
           <svg id="map" class="map" role="img" aria-labelledby="map-alt"><title id="map-alt"></title></svg>
           <div class="clock clock--map" id="clock-map"></div>
@@ -61,6 +61,19 @@
             <h2>The whole state</h2>
             <p data-bind="beat3_text"></p>
             <p class="visually-hidden" data-bind="alt_beat3"></p>
+          </article>
+          <article class="step step--finder" data-step="4" aria-labelledby="finder-title">
+            <h2 id="finder-title">Your town</h2>
+            <p data-bind="finder_intro"></p>
+            <div class="finder">
+              <label for="finder-input">Wisconsin city, village, or town</label>
+              <input id="finder-input" type="text" role="combobox" aria-autocomplete="list"
+                aria-expanded="false" aria-controls="finder-list" autocomplete="off"
+                spellcheck="false" disabled />
+              <ul id="finder-list" class="finder__list" role="listbox" aria-label="Matching places" hidden></ul>
+              <p id="finder-status" class="visually-hidden" role="status"></p>
+              <p id="finder-result" class="finder__result" aria-live="polite"></p>
+            </div>
           </article>
         </div>
       </section>

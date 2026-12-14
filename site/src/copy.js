@@ -36,6 +36,9 @@ export function buildCopy(story) {
         ? ` About ${(Math.round(pop / 100) * 100).toLocaleString("en-US")} people 65 and older live in census tracts that far from a clinic.`
         : ""),
     alt_beat3: story.alt_text.beat3,
+    finder_intro:
+      "How far is the drive from where you live? Find any Wisconsin city, village, or town to " +
+      "see its nearest memory clinic open to the public.",
     method: methodHtml(story, countyList, cal),
     ai_use:
       "Claude Code (Anthropic) helped research the contest and prior work, write the data " +
@@ -49,6 +52,27 @@ function droppedText(story) {
   const dropped = story.northwoods_decisions.filter((d) => !d.kept);
   if (!dropped.length) return "";
   return " " + dropped.map((d) => `${d.county} County is left out because ${d.reason}.`).join(" ");
+}
+
+function findText(story) {
+  const pl = story.places;
+  if (!pl) return "";
+  return (
+    `<p><strong>Your town.</strong> The finder covers ${pl.count.toLocaleString("en-US")} ` +
+    `Wisconsin cities, villages, and towns as the 2020 Census defines them, with each part of a ` +
+    `place that crosses a county line listed on its own. Each trip starts at the Census ` +
+    `Bureau's center point for the place, which is a center of its area, not of where its ` +
+    `people live, and uses the same clinics, routing, and scaling as the rest of the story. ` +
+    (pl.unroutable
+      ? `${pl.unroutable} place${pl.unroutable > 1 ? "s" : ""} whose center has no road link ` +
+        `${pl.unroutable > 1 ? "are" : "is"} left out. `
+      : "") +
+    (pl.checks
+      ? `${pl.checks} places were also checked against Google Maps, apart from the trips used ` +
+        `to set the scaling; the largest difference was ${pl.checks_max_error_minutes} minutes. `
+      : "") +
+    `What you type stays in your browser.</p>`
+  );
 }
 
 function esc(s) {
@@ -74,6 +98,7 @@ function methodHtml(story, countyList, cal) {
       `trips across rural, small-city, and urban Wisconsin, and scaled by a single factor ` +
       `(${cal.factor}). After scaling, the largest difference on any checked trip was ` +
       `${cal.max_error_minutes} minutes.</p>`,
+    findText(story),
     `<p><strong>The Northwoods.</strong> In this story, the Northwoods means ${esc(countyList)} ` +
       `counties: those where the drive from the county's most populous census tract to the nearest ` +
       `clinic is 90 minutes or more.</p>`,

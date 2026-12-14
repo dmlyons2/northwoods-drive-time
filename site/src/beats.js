@@ -14,13 +14,17 @@ export function setupBeats({ map, clock, legendEl, story }) {
   const [beat1, beat2] = story.beats;
   const still = reducedMotion();
   const altEl = document.getElementById("map-alt");
+  let pick = null; // the finder's chosen place and clinic (T059)
 
   function show(step, progress) {
     const p = still ? 1 : progress;
-    legendEl.hidden = step !== 3; // first, so the map can measure the legend it makes room for
-    map.render(step, step === 1 ? p : 1);
+    legendEl.hidden = step < 3; // first, so the map can measure the legend it makes room for
+    map.render(step, step === 1 ? p : 1, step === 4 ? pick : null);
     // The map's text alternative follows the beat on screen (FR-016).
-    altEl.textContent = story.alt_text[step === 0 ? "beat1" : `beat${step}`];
+    altEl.textContent = step === 4 && pick
+      ? `${story.alt_text.beat3} Marked: ${pick.place.name}, ${pick.place.county} County, and ` +
+        `${pick.clinic.name} in ${pick.clinic.city}.`
+      : story.alt_text[step === 0 ? "beat1" : `beat${Math.min(step, 3)}`];
     if (step === 0) {
       clock.set(0);
       clock.label(`Leaving ${beat1.origin_label}`);
@@ -30,6 +34,9 @@ export function setupBeats({ map, clock, legendEl, story }) {
     } else if (step === 2) {
       clock.set(beat2.minutes);
       clock.label(`From ${beat2.origin_label}`);
+    } else if (step === 4 && pick) {
+      clock.set(pick.place.minutes);
+      clock.label(`From ${pick.place.name}, ${pick.place.county} County, to ${pick.clinic.city}`);
     } else {
       clock.set(beat1.minutes);
       clock.label(`From ${beat1.origin_label}`);
@@ -96,10 +103,18 @@ export function setupBeats({ map, clock, legendEl, story }) {
     driveStep.addEventListener("blur", stopAutoplay);
   }
 
+  // A pick shows on the map at once, even if the finder step is not yet the active one.
+  function setPick(place, clinic) {
+    pick = { place, clinic };
+    active = 4;
+    stopAutoplay();
+    show(4, 1);
+  }
+
   show(0, 0);
   window.addEventListener("resize", () => {
     scroller.resize();
     map.resize();
   });
-  return scroller;
+  return { scroller, setPick };
 }

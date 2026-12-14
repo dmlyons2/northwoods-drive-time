@@ -1,0 +1,72 @@
+// T060: find your town (FR-023 to FR-027). Every expected value comes from places.json.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { formatMinutes, spokenMinutes } from "../src/clock.js";
+
+async function ready(page) {
+  await page.goto("/");
+  await page.waitForSelector("html[data-finder=true]");
+  return (await page.request.get("/data/places.json")).json();
+}
+
+async function tabToFinder(page) {
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    if ((await page.evaluate(() => document.activeElement?.id)) === "finder-input") return;
+  }
+  throw new Error("Tab never reached the finder");
+}
+
+test("a shared name lists every county", async ({ page }) => {
+  const data = await ready(page);
+  const lincolns = data.places.filter((p) => p.name === "Lincoln");
+  expect(lincolns.length).toBeGreaterThan(1);
+  await page.locator("#finder-input").fill("Lincoln");
+  const options = page.locator("#finder-list [role=option]");
+  for (const p of lincolns) {
+    await expect(options.filter({ hasText: `Lincoln (${p.kind}), ${p.county} County` })).toHaveCount(1);
+  }
+});
+
+test("the whole flow works by keyboard and matches places.json", async ({ page }) => {
+  const data = await ready(page);
+  const place = data.places.find((p) => p.name === "Rhinelander" && p.kind === "city");
+  const clinic = data.clinics[place.clinic];
+  await tabToFinder(page);
+  await page.keyboard.type("Rhinelander");
+  await expect(page.locator("#finder-input")).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#finder-input")).toHaveAttribute("aria-activedescendant", "finder-option-0");
+  await page.keyboard.press("Enter");
+  const result = page.locator("#finder-result");
+  await expect(result).toContainText(`city of Rhinelander, ${place.county} County`);
+  await expect(result).toContainText(`${clinic.name} in ${clinic.city}`);
+  await expect(result).toContainText(spokenMinutes(place.minutes));
+  await expect(page.locator("#clock-map .clock__readout")).toHaveText(formatMinutes(place.minutes));
+  await expect(page.locator("#map .place-marker")).toHaveCount(1);
+  await expect(page.locator("#map .clinic--picked")).toHaveCount(1);
+});
+
+test("typing sends nothing and leaves the address alone", async ({ page }) => {
+  await ready(page);
+  const url = page.url();
+  const requests = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.locator("#finder-input").fill("Zzqxv");
+  await page.locator("#finder-input").press("Enter");
+  await page.waitForTimeout(300);
+  expect(requests.filter((u) => u.toLowerCase().includes("zzqxv"))).toEqual([]);
+  expect(page.url()).toBe(url);
+  await expect(page.locator("#finder-result")).toContainText("No Wisconsin city, village, or town matches");
+});
+
+test("no axe-core violations with matches open", async ({ page }) => {
+  await ready(page);
+  await page.locator(".step[data-step=\"4\"]").scrollIntoViewIfNeeded();
+  await page.locator("#finder-input").fill("Mad");
+  await expect(page.locator("#finder-list")).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});

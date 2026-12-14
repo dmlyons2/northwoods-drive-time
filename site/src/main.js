@@ -1,5 +1,6 @@
 // Page wiring (T019, T033, T034, T039). Loads only the pipeline's story data files.
 import { setupBeats } from "./beats.js";
+import { createFinder } from "./finder.js";
 import { createClock } from "./clock.js";
 import { buildCopy } from "./copy.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
@@ -88,8 +89,20 @@ async function main() {
     context, tracts, routes: [r1, r2], story, tooltipEl: document.getElementById("tooltip"), legendEl,
   });
   const clock = createClock(document.getElementById("clock-map"));
-  setupBeats({ map, clock, legendEl, story });
+  const beats = setupBeats({ map, clock, legendEl, story });
   document.documentElement.dataset.ready = "true";
+
+  // Find your town loads last, so it never slows the story (FR-027).
+  const places = await load("places.json");
+  createFinder({
+    input: document.getElementById("finder-input"),
+    list: document.getElementById("finder-list"),
+    status: document.getElementById("finder-status"),
+    result: document.getElementById("finder-result"),
+    data: places,
+    onPick: (place, clinic) => beats.setPick(place, clinic),
+  });
+  document.documentElement.dataset.finder = "true";
 }
 
 main().catch(showError);
