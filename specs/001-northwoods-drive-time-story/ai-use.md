@@ -14,4 +14,4 @@ Tool for every entry so far: Claude Code (Anthropic), working in this repository
 | 2026-12-08 | Drafted two emails (DAPIR eligibility, a courtesy note to Amy Kind) with a separate fact-check pass. | Edited and sent them himself. |
 | 2026-12-11 | Researched past contest winners and entries. | Chose an interactive screen piece over a physical object. |
 | 2026-12-14 | Ran a second idea-shaping pass on the creativity treatment, then drafted the spec, plan, and tasks under `specs/001-northwoods-drive-time-story/`. | Chose the guided scroll story, the composite caregiver, the VA clinic rule, and the border clinic check. |
-| 2026-12-14 | Started implementation: project setup and pipeline code. | Reviews each commit. |
+| 2026-12-14 | Wrote the pipeline, page, and tests; searched border clinics by hand; looked up 14 more trips in Google Maps through a browser extension; drafted the page copy. | Reviews each commit; approves the page copy (T025). |
