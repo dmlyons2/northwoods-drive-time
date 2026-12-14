@@ -1,0 +1,17 @@
+# AI use log
+
+BTAA asks entrants whether and how they used AI, and the constitution requires recording it as it happens. Each entry names the tool, what it did, and what a person checked or decided.
+
+Tool for every entry so far: Claude Code (Anthropic), working in this repository. Dave made every decision recorded in the brief, spec, and plan, and sent every email himself.
+
+| Date | What AI did | What Dave did or checked |
+|---|---|---|
+| 2026-12-08 | Read the challenge and BTAA pages and the 2026 scoring rubric, and summarized the rules. | Chose to enter and chose the topic. |
+| 2026-12-08 | Ran an idea-shaping interview and wrote the idea brief (`specs/ideas/rural-dementia-drive-time.md`). | Answered each question and set scope, non-goals, and the 10-second test. |
+| 2026-12-08 | Searched for prior art at UW and elsewhere. | Reviewed findings. |
+| 2026-12-08 | Wrote exploration scripts in `explore/`, parsed the WAI clinic list, geocoded clinics, and ran a rough drive-time check with OSRM. | Reviewed results. |
+| 2026-12-08 | Looked up 8 trips in Google Maps through a browser extension and compared routing engines (`data/interim/validation_results.csv`). | Chose to reframe the headline around the Northwoods. |
+| 2026-12-08 | Drafted two emails (DAPIR eligibility, a courtesy note to Amy Kind) with a separate fact-check pass. | Edited and sent them himself. |
+| 2026-12-11 | Researched past contest winners and entries. | Chose an interactive screen piece over a physical object. |
+| 2026-12-14 | Ran a second idea-shaping pass on the creativity treatment, then drafted the spec, plan, and tasks under `specs/001-northwoods-drive-time-story/`. | Chose the guided scroll story, the composite caregiver, the VA clinic rule, and the border clinic check. |
+| 2026-12-14 | Started implementation: project setup and pipeline code. | Reviews each commit. |

@@ -1,2 +1,9 @@
 data/raw/
 reference/
+site/node_modules/
+site/dist/
+pipeline/.venv/
+__pycache__/
+.DS_Store
+site/test-results/
+site/playwright-report/

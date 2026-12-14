@@ -29,11 +29,11 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 
 **Purpose**: Project skeletons and the AI-use record
 
-- [ ] T001 Create the `uv` project in `pipeline/pyproject.toml` (Python 3.12, pytest as a dev dependency) with the package folder `pipeline/pipeline/__init__.py`
-- [ ] T002 [P] Create the Vite project in `site/package.json` with D3, Scrollama, Vite, mapshaper, Playwright, and `@axe-core/playwright`, plus `dev`, `build`, and `check` scripts, and a stub `site/index.html`
-- [ ] T003 [P] Add `site/node_modules/`, `site/dist/`, and `pipeline/.venv/` to `.gitignore`
-- [ ] T004 [P] Create `pipeline/pipeline/config.py` with the data paths, the Valhalla base URL, the matrix batch size (about 20 origins per request, research R1), a generic User-Agent, and the band cut points for `data-model.md` Trip.band
-- [ ] T005 [P] Start the AI-use log in `specs/001-northwoods-drive-time-story/ai-use.md` (constitution Contest Constraints), with entries back to the idea-shaping session, and keep adding to it as work goes on
+- [X] T001 Create the `uv` project in `pipeline/pyproject.toml` (Python 3.12, pytest as a dev dependency) with the package folder `pipeline/pipeline/__init__.py`
+- [X] T002 [P] Create the Vite project in `site/package.json` with D3, Scrollama, Vite, mapshaper, Playwright, and `@axe-core/playwright`, plus `dev`, `build`, and `check` scripts, and a stub `site/index.html`
+- [X] T003 [P] Add `site/node_modules/`, `site/dist/`, and `pipeline/.venv/` to `.gitignore`
+- [X] T004 [P] Create `pipeline/pipeline/config.py` with the data paths, the Valhalla base URL, the matrix batch size (about 20 origins per request, research R1), a generic User-Agent, and the band cut points for `data-model.md` Trip.band
+- [X] T005 [P] Start the AI-use log in `specs/001-northwoods-drive-time-story/ai-use.md` (constitution Contest Constraints), with entries back to the idea-shaping session, and keep adding to it as work goes on
 
 ---
 
