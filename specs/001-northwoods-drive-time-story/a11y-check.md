@@ -144,6 +144,13 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Deploy of the map tooltip fix (T110, 2026-12-15)
+
+- **Deploy:** main at fee9007, Pages run 49633484421, success.
+- **Live check** at 1366 by 768: no SVG on the page has a `<title>`; the map's text alternative
+  is a `<desc>`; hovering a clinic on the state map shows the page's own pop-up ("Aurora Two
+  Rivers Memory Assessment Clinic, Two Rivers"); no failed requests or page errors.
+
 ## Deploy of road routes and the road-class fix (2026-12-15)
 
 - **Deploy:** main at e25bec0, Pages run 49632462213, success. Also live since the earlier
