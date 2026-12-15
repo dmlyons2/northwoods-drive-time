@@ -98,4 +98,9 @@ test("credits name the libraries and link to their licenses", async ({ page }) =
     expect(text).toContain(`## ${lib} `);
   }
   expect(text).toContain("SIL OPEN FONT LICENSE");
+  // The public repository and the AI-use log it holds are one click away.
+  await expect(page.getByRole("link", { name: "Code and data on GitHub" }))
+    .toHaveAttribute("href", "https://github.com/dmlyons2/northwoods-drive-time");
+  await expect(page.getByRole("link", { name: "full log" }))
+    .toHaveAttribute("href", /northwoods-drive-time\/blob\/main\/specs\/001-northwoods-drive-time-story\/ai-use\.md$/);
 });

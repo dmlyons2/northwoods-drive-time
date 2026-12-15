@@ -2,6 +2,9 @@
 // 2026-12-14 (T078 to T083) awaiting his review. Every number comes from story.json.
 import { formatMinutes, shortPlace, spokenMinutes } from "./format.js";
 
+const REPO = "https://github.com/dmlyons2/northwoods-drive-time";
+const AI_LOG = `${REPO}/blob/main/specs/001-northwoods-drive-time-story/ai-use.md`;
+
 export function buildCopy(story) {
   const [b1, b2, b3] = story.beats;
   const nw = story.northwoods_counties;
@@ -99,8 +102,8 @@ export function buildCopy(story) {
     ai_use:
       "Claude Code (Anthropic) helped research the contest and prior work, write the data " +
       "pipeline and this page, and look up reference drive times. Dave Lyons made every design " +
-      "and data decision and checked the results. The project's public repository holds the " +
-      "full log.",
+      `and data decision and checked the results. The <a href="${AI_LOG}">full log</a> is in ` +
+      "the project's public repository.",
     credits: "Made by Dave Lyons, UW-Madison.",
   };
 }
