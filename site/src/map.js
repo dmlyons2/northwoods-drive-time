@@ -14,10 +14,10 @@ export const BAND_LABELS = {
   ge90: "90 minutes or more",
 };
 
-function wiProjection(stateFeature, width, height, pad = 12) {
+function wiProjection(stateFeature, width, height, pad = 12, top = pad) {
   return geoTransverseMercator()
     .rotate([90, 0])
-    .fitExtent([[pad, pad], [width - pad, height - pad]], stateFeature);
+    .fitExtent([[pad, top], [width - pad, height - pad]], stateFeature);
 }
 
 export function drawLocator(svgEl, context, northwoods) {
@@ -105,11 +105,42 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
 
   function project(coords) { return coords.map((c) => projection(c)); }
 
+  // What is drawn over the map (the progress marker and the counter), in map coordinates,
+  // measured on each render so the layout adapts to any window size (T103).
+  let blocked = [];
+  let placed = [];
+  let topInset = 0;
+  function measureOverlays(beat) {
+    const s = svgEl.getBoundingClientRect();
+    const out = [];
+    const add = (l, t, r, b) => { if (r > l && b > t) out.push({ x0: l - s.left, y0: t - s.top, x1: r - s.left, y1: b - s.top }); };
+    const marker = document.getElementById("progress");
+    if (marker) { const r = marker.getBoundingClientRect(); add(r.left, r.top, r.right, r.bottom); }
+    const counter = document.getElementById("counter");
+    if (counter && beat <= 2 && counter.offsetParent) {
+      // The layout box, not the drawn one, so the counter's entrance animation does not move it.
+      const g = counter.offsetParent.getBoundingClientRect();
+      const l = g.left + counter.offsetLeft;
+      const t = g.top + counter.offsetTop;
+      add(l, t, l + counter.offsetWidth, t + counter.offsetHeight);
+    }
+    blocked = out.filter((o) => o.x1 > 0 && o.x0 < width && o.y1 > 0 && o.y0 < height);
+    placed = [];
+    // A marker across the top of the map (the phone layout) pushes the drawing down.
+    topInset = Math.max(0, ...blocked.filter((o) => o.y0 < height * 0.2 && o.x0 < width / 2).map((o) => o.y1 + 4));
+  }
+  function keyBox() {
+    const k = layers.labels.select(".map-key").node();
+    if (!k) return [];
+    const b = k.getBBox();
+    return [{ x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height }];
+  }
+
   function fitTo(geojson, limit = height) {
     bottom = limit;
     const pad = Math.min(width, height) * 0.08;
-    projection = wiProjection(state, width, limit, pad);
-    if (geojson) projection.fitExtent([[pad, pad], [width - pad, height - pad]], geojson);
+    projection = wiProjection(state, width, limit, pad, pad + topInset);
+    if (geojson) projection.fitExtent([[pad, pad + topInset], [width - pad, height - pad]], geojson);
     path = geoPath(projection);
   }
 
@@ -141,6 +172,14 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     let y = xy[1] + dy - h / 2;
     x = Math.max(4, Math.min(width - boxW - 4, x));
     y = Math.max(4, Math.min(bottom - h - 4, y));
+    // Move out from under anything drawn over the map, measured on this render (T103).
+    // Labels already placed on this render count too, so two labels never sit on each other.
+    for (const o of [...blocked, ...keyBox(), ...placed]) {
+      if (x < o.x1 && x + boxW > o.x0 && y < o.y1 && y + h > o.y0) {
+        y = o.y1 + 4 + h <= bottom ? o.y1 + 4 : Math.max(4, o.y0 - h - 4);
+      }
+    }
+    placed.push({ x0: x, y0: y, x1: x + boxW, y1: y + h });
     g.insert("rect", "text").attr("class", "chip__outer")
       .attr("x", x).attr("y", y).attr("width", boxW).attr("height", h).attr("rx", 6);
     g.insert("rect", "text").attr("class", "chip__inner")
@@ -368,7 +407,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     };
     const pad = Math.min(width, limit) * 0.08;
     projection = wiProjection(state, width, limit, pad)
-      .fitExtent([[pad, pad + 40], [width - pad, limit - pad]], box);
+      .fitExtent([[pad, pad + 40 + topInset], [width - pad, limit - pad]], box);
     path = geoPath(projection);
   }
 
@@ -433,6 +472,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     layers.labels.attr("style", null);
     layers.tracts.selectAll("path").attr("style", null);
     if (beat > 1) { layers.marks.selectAll("*").remove(); shownMarks = new Set(); }
+    measureOverlays(beat);
     layers.tracts.classed("layer--dim", false);
     hideTip();
     if (beat <= 1) renderBeat1(beat === 0 ? 0 : progress);

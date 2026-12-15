@@ -78,6 +78,21 @@ a:focus-visible, .step:focus-visible, button:focus-visible {
   margin: 0 auto;
 }
 .first-screen__text { grid-area: text; align-self: end; }
+/* Between phone and laptop widths (portrait tablets), the sign would squeeze the headline into a
+   narrow strip, so the first screen stacks as on phones, at full type size (T103). */
+@media (min-width: 761px) and (max-width: 900px) {
+  .first-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "text" "sign" "locator" "cue";
+    grid-template-rows: auto auto auto 1fr;
+    align-content: center;
+  }
+  .first-screen h1 { max-width: 20ch; }
+  .first-screen__sign { max-width: 40rem; }
+  .scroll-cue { align-self: end; }
+}
+/* --fit is set on load and on resize so the first screen fits the window (T103). */
+.first-screen__text, .first-screen__sign, .first-screen__locator { zoom: var(--fit, 1); }
 .first-screen__sign { grid-area: sign; }
 .first-screen__locator {
   grid-area: locator; align-self: start;
@@ -174,7 +189,8 @@ h1 {
 .scrolly {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr);
+  /* The text column takes at most 40% of the width, so the map always keeps the rest (T103). */
+  grid-template-columns: minmax(17rem, min(30rem, 40%)) minmax(0, 1fr);
   gap: 3rem;
   max-width: 85rem;
   margin: 0 auto;
@@ -187,9 +203,14 @@ h1 {
   top: 0;
   height: 100svh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  min-width: 0;
+  /* The progress marker picks its form from the map's width, not the window's (T103). */
+  container-type: inline-size;
 }
-.map { width: 100%; height: calc(92svh - 1.75rem); margin-bottom: 1.75rem; }
+/* min-width: 0, or the SVG's own drawing size holds the column wider than a phone (T103). */
+.map { width: 100%; min-width: 0; height: calc(92svh - 1.75rem); margin-bottom: 1.75rem; }
 .scrolly__steps { grid-column: 1; grid-row: 1; padding: 30svh 0 40svh; }
 .step {
   min-height: 70svh;
@@ -202,7 +223,7 @@ h1 {
 .step--long { min-height: 105svh; justify-content: flex-start; padding-top: 20svh; }
 /* The drive's text and its status line stay beside the map while the counter runs (handoff
    5.2). Wide screens only; on phones the card would cover the route. */
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-height: 521px) {
   .step--long > .step__pin { position: sticky; top: 36svh; }
 }
 .step__pin > p:first-child { margin-bottom: 0.5rem; }
@@ -260,6 +281,17 @@ h1 {
 .progress__stop.is-current .progress__dot { background: var(--accent); box-shadow: 0 0 0 3px rgb(184 58 45 / 0.25); }
 .progress__seg { width: 2.25rem; height: 3px; border-radius: 2px; background: var(--county-line); overflow: hidden; }
 .progress__fill { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+/* A narrow map names only the current stop; the narrowest shows the stops as dots only, so the
+   marker clears the counter on small phones. */
+@container (max-width: 540px) {
+  .progress__stop:not(.is-current) .progress__label { display: none; }
+  .progress__seg { width: 1rem; }
+}
+@container (max-width: 360px) {
+  .progress__label { display: none; }
+  .progress { gap: 0.25rem; }
+  .progress__seg { width: 0.6rem; }
+}
 .step h2 { margin: 0 0 0.75rem; font-size: 2.125rem; font-weight: 800; line-height: 1.15; }
 .step p { margin: 0 0 0.75rem; }
 .composite-label { font-size: 0.9375rem; color: var(--text-secondary); }
@@ -319,7 +351,7 @@ h1 {
 .map .chip__sep { fill: var(--surface-1); }
 .map .chip--cream .chip__sep { fill: var(--text-primary); }
 
-.legend { margin-top: 0.5rem; font-size: 1rem; }
+.legend { margin-top: 0.5rem; font-size: 1rem; container-type: inline-size; }
 .legend__title {
   margin: 0 0 0.5rem; font-size: 0.9375rem; font-weight: 800;
   letter-spacing: 0.08em; text-transform: uppercase;
@@ -344,9 +376,15 @@ h1 {
   background: var(--text-secondary);
 }
 .legend__count { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+/* A narrow legend (small phones) shrinks its swatches and lets the band names wrap (T103). */
+@container (max-width: 360px) {
+  .legend li.legend__row { grid-template-columns: 2.25rem minmax(0, 1fr) minmax(1.5rem, 0.8fr) auto; gap: 0.5rem; }
+  .legend li.legend__row .swatch { width: 2.25rem; }
+  .legend .swatch--clinic { margin: 0 0.675rem; }
+}
 .step__note { font-size: 0.9375rem; color: var(--text-secondary); margin-top: 0.75rem; }
 .legend .swatch--clinic {
-  width: 0.9rem; height: 0.9rem; margin: 0 1.3rem; border-radius: 50%;
+  flex: none; width: 0.9rem; height: 0.9rem; margin: 0 1.3rem; border-radius: 50%;
   background: var(--clinic-fill); box-shadow: inset 0 0 0 1.5px var(--clinic-stroke);
 }
 
@@ -440,7 +478,7 @@ h1 {
   .sign__from { font-size: 0.95rem; }
   .sign__inner--stat { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   .sign__stat { font-size: 2.5rem; }
-  .scrolly { grid-template-columns: 1fr; padding: 0; }
+  .scrolly { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .scrolly__graphic { grid-column: 1; }
   .scrolly__steps { grid-column: 1; position: relative; z-index: 2; padding: 50svh 1rem 50svh; }
   .step { min-height: 90svh; }
@@ -476,8 +514,6 @@ h1 {
   .map { height: 92svh; margin-bottom: 0; }
   /* On phones the marker sits at the top left, and only the current stop is named. */
   .progress { left: 0.75rem; top: 0.9rem; bottom: auto; transform: none; background: rgb(245 239 230 / 0.9); padding: 0.3rem 0.5rem; border-radius: 6px; }
-  .progress__stop:not(.is-current) .progress__label { display: none; }
-  .progress__seg { width: 1rem; }
   .method__cols { grid-template-columns: 1fr; gap: 2.5rem; }
   .method__head { font-size: 1.5rem; }
 }

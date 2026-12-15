@@ -65,10 +65,11 @@ export function setupBeats({ map, counter, story, progress, cue, onBeatThree = (
 
   function show(step, progressP = 1) {
     const p = reducedMotion() ? 1 : progressP;
-    map.render(step, step <= 2 ? p : 1, step === 4 ? pick : null);
-    alt(step);
+    // The counter is shown first, so the map can measure it and keep labels clear (T103).
     counterFor(step, step === 0 ? 0 : p);
     wayfind(step, step === 0 ? 0 : p);
+    map.render(step, step <= 2 ? p : 1, step === 4 ? pick : null);
+    alt(step);
   }
 
   // The step whose text matches the map is marked; the others fade (FR-041).

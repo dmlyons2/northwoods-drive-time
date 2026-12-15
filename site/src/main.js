@@ -105,6 +105,13 @@ async function main() {
 
   mount(document.getElementById("sign-hero"), guideSign(copy.hero_sign));
   drawLocator(document.getElementById("locator"), context, story.northwoods_counties);
+  fitFirstScreen();
+  document.fonts.ready.then(fitFirstScreen);
+  let fitFrame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitFirstScreen);
+  });
 
   // Steps are focusable so a keyboard user can move through the story with Tab (FR-018).
   for (const step of document.querySelectorAll(".step")) step.tabIndex = 0;
@@ -175,6 +182,22 @@ async function main() {
     },
   });
   document.documentElement.dataset.finder = "true";
+}
+
+// The first screen must fit the window, whatever its size (FR-001, T103). Once the sign is drawn,
+// measure the first screen and, if it runs past one screen, scale the headline, sign, and locator
+// down in small steps until it fits, but never below 60%.
+function fitFirstScreen() {
+  const fs = document.querySelector(".first-screen");
+  const root = document.documentElement;
+  let fit = 1;
+  root.style.setProperty("--fit", "1");
+  const target = parseFloat(getComputedStyle(fs).minHeight) || window.innerHeight;
+  while (fs.getBoundingClientRect().height > target + 1 && fit > 0.6) {
+    fit = Math.round((fit - 0.04) * 100) / 100;
+    root.style.setProperty("--fit", String(fit));
+  }
+  root.dataset.fit = String(fit);
 }
 
 // The finder's sign rises out of the search field and its minutes roll up (FR-035, FR-037).
