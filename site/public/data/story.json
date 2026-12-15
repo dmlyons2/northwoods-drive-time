@@ -157,10 +157,10 @@
   "no_population_tracts": 16,
   "no_population_drawn": 2,
   "alt_text": {
-    "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. The drive from near Crandon, Forest County to the nearest memory clinic, in Green Bay, takes about 2 hours 2 minutes.",
+    "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. The drive from near Crandon, Forest County to the nearest network memory clinic, in Green Bay, takes about 2 hours 2 minutes.",
     "beat1": "Map of a route from near Crandon, Forest County to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 2 minutes.",
-    "beat2": "Map comparing two trips. From downtown Madison, the nearest memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 2 minutes.",
-    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic open to the public. The longest drives, 90 minutes or more, cluster in the Northwoods; 52% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
+    "beat2": "Map comparing two trips. From downtown Madison, the nearest network memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 2 minutes.",
+    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the Northwoods; 52% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
   },
   "places": {
     "count": 1909,

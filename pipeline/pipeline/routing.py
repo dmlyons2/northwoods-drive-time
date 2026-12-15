@@ -91,6 +91,35 @@ def route(origin: dict, clinic: dict) -> tuple[float, list[list[float]]]:
     return data["trip"]["summary"]["time"] / 60.0, decode_polyline6(leg["shape"])
 
 
+def route_timed(origin: dict, clinic: dict) -> tuple[float, list[list[float]], list[float]]:
+    """Like route(), plus the raw minutes from the start to each shape point (FR-032, T089).
+
+    Valhalla gives a time per maneuver. Within a maneuver, time is spread over its shape points
+    in proportion to distance, so the marker on the page slows where the road is slow.
+    """
+    payload = {
+        "locations": [_loc(origin), _loc(clinic)],
+        "costing": "auto",
+        "units": "kilometers",
+        "directions_type": "maneuvers",
+    }
+    data = json.loads(net.cached_post_json(f"{config.VALHALLA_URL}/route", payload, CACHE))
+    leg = data["trip"]["legs"][0]
+    shape = decode_polyline6(leg["shape"])
+    at = [0.0] * len(shape)
+    for m in leg["maneuvers"]:
+        b, e = m["begin_shape_index"], m["end_shape_index"]
+        if e <= b:
+            continue
+        seg = [haversine_km(shape[i][1], shape[i][0], shape[i + 1][1], shape[i + 1][0]) for i in range(b, e)]
+        total = sum(seg) or 1.0
+        run = at[b]
+        for k, d in enumerate(seg):
+            run += m["time"] * d / total / 60.0
+            at[b + k + 1] = run
+    return data["trip"]["summary"]["time"] / 60.0, shape, at
+
+
 # The public server rejects matrix requests where any source and target are more than
 # 150 km apart in a straight line. Pairs past this margin go to the route endpoint instead.
 MATRIX_MAX_KM = 145.0

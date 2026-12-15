@@ -30,8 +30,14 @@ def read_csv(name: str) -> list[dict]:
 
 def simplify(points: list[list[float]], tolerance: float = 0.0004) -> list[list[float]]:
     """Ramer-Douglas-Peucker line simplification in degrees, keeping both ends."""
+    keep = simplify_mask(points, tolerance)
+    return [[round(x, 5), round(y, 5)] for p, k in zip(points, keep) if k for x, y in [p]]
+
+
+def simplify_mask(points: list[list[float]], tolerance: float = 0.0004) -> list[bool]:
+    """Which points simplify() keeps."""
     if len(points) < 3:
-        return points
+        return [True] * len(points)
 
     def dist(p, a, b):
         (x, y), (x1, y1), (x2, y2) = p, a, b
@@ -54,7 +60,7 @@ def simplify(points: list[list[float]], tolerance: float = 0.0004) -> list[list[
         if idx is not None and best > tolerance:
             keep[idx] = True
             stack += [(i, idx), (idx, j)]
-    return [[round(x, 5), round(y, 5)] for p, k in zip(points, keep) if k for x, y in [p]]
+    return keep
 
 
 def weighted_median(pairs: list[tuple[float, int]]) -> float | None:
@@ -101,12 +107,16 @@ def northwoods(origins, trips_by_geoid) -> tuple[list[str], list[dict]]:
 
 
 def story_trip(beat, label, origin, clinic, factor):
-    raw, shape = routing.route(origin, clinic)
+    raw, shape, at = routing.route_timed(origin, clinic)
     minutes = round(raw * factor)
+    coords = simplify(shape)
+    # Time fraction at each kept point, so the page places the marker by drive time (T089).
+    end = at[-1] or 1.0
+    t = [round(a / end, 4) for a, k in zip(at, simplify_mask(shape)) if k]
     feature = {
         "type": "Feature",
-        "properties": {"beat": beat},
-        "geometry": {"type": "LineString", "coordinates": simplify(shape)},
+        "properties": {"beat": beat, "t": t},
+        "geometry": {"type": "LineString", "coordinates": coords},
     }
     (config.SITE_DATA / f"route-beat{beat}.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": [feature]}) + "\n"

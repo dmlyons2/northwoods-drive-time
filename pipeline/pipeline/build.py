@@ -125,6 +125,14 @@ def run_checks(strict: bool = True) -> list[str]:
     check("drawn count matches", data["no_population_drawn"] == sum(1 for g in empty if g in land),
           str(data["no_population_drawn"]))
 
+    # 11. Each story route carries a time fraction per point, rising from 0 to 1 (T089).
+    for n in (1, 2):
+        f = json.loads((config.SITE_DATA / f"route-beat{n}.geojson").read_text())["features"][0]
+        t = f["properties"]["t"]
+        check("route timing matches its points", len(t) == len(f["geometry"]["coordinates"]), f"beat {n}")
+        check("route timing rises from 0 to 1",
+              t[0] == 0 and t[-1] == 1 and all(b >= a for a, b in zip(t, t[1:])), f"beat {n}")
+
     # 10. The legend's 90-minute count is the stat sign's count (T082).
     b3 = data["beats"][2]
     if b3["pop65_ge90"] is not None:
