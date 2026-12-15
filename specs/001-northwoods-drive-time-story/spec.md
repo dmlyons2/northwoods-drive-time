@@ -12,6 +12,8 @@
 
 **Amended**: 2026-12-15. FR-007 changed and FR-028 and FR-029 revised: the story counts only the WAI network's memory clinics, in Wisconsin and across the state line alike, and the border check is retired (Dave, 2026-12-15, task T086). A public-page search found general neurology clinics that could evaluate memory both across the line (Ironwood, Iron Mountain, Escanaba) and inside the Northwoods (Rhinelander), so no border rule could be applied evenly. Research R3 has the evidence.
 
+**Amended**: 2026-12-15. Added FR-032 to FR-038, motion and interaction built with GSAP, after Dave chose six of seven proposed changes to raise the design and creativity scores (tasks T088 to T096). The seventh, a drive-time scrubber, was declined.
+
 **Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
 
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
@@ -168,6 +170,16 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 - **FR-029**: The finder intro and beat three MUST say that a general neurology clinic, in Wisconsin or across the state line, may be closer than the network clinic shown. (Revised 2026-12-15: the per-place border note is removed, because it named out-of-state clinics but not in-state ones.)
 - **FR-030**: The legend MUST show, for each band, the number of people 65 and older in it, rounded to hundreds, and its 90-minute-or-more count MUST equal the count on the stat sign. A compact band key MUST also appear inside the statewide map.
 - **FR-031**: Beats one to three MAY add, from the pipeline: the round trip, with the Wisconsin Alzheimer's Institute's advice to bring a companion and its note that results may come at a follow-up visit; the drive half of Wisconsinites 65 and older live within, statewide and in the Northwoods; and the share of residents 65 and older in the 90-minute-or-more band against the state. None of these may rank places by need (FR-009, FR-027).
+
+**Motion and interaction (GSAP)**
+
+- **FR-032**: Beat one's marker MUST move along the route in step with drive time, not distance, so the counter and the marker agree; marks at each half hour of driving MUST appear as the marker passes them. Route timing comes from the routing engine's per-maneuver times, scaled like every other trip.
+- **FR-033**: Beat two MUST draw both trips from their starts at the same time scale, so the Madison trip finishes almost at once and is marked as arrived while the Crandon trip keeps driving. The ratio of the two durations MUST be the true ratio of the two trip times.
+- **FR-034**: The move from beat one to beat two MUST zoom out from the route to the whole state, and beat three MUST fill in the tracts band by band, lightest first.
+- **FR-035**: The "On the road" counter MUST enter as the first screen leaves, and at beat three it MUST travel to the stat sign when that sign is on screen; the stat sign's number MUST count up to its value when it comes into view. The finder's sign MUST rise from the search field after a pick.
+- **FR-036**: The legend's bars MUST grow and their counts MUST count up when the legend comes into view. The first screen MUST NOT animate, so the headline is readable at once (FR-001, SC-001).
+- **FR-037**: After a finder pick, the map MUST zoom to the place and its clinic and draw a dashed straight line between them, labeled as a straight line and not the road, and the sign's minutes MUST roll to their value.
+- **FR-038**: Every animation MUST end in the same state the page shows without it. With reduced motion requested, the page MUST show each end state at once (FR-015). Screen readers MUST get final values only, never intermediate ones. The animation library MUST load after the first screen and MUST NOT slow it (SC-004).
 
 ### Key Entities
 

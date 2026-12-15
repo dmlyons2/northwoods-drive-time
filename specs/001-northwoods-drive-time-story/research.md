@@ -53,6 +53,8 @@ Phase 0 output for [plan.md](plan.md). Each entry records a decision, why, and w
 - **Rationale**: Full control over the first screen and the reduced-motion path, and no basemap tiles, API keys, or third-party trackers. A static site is easy to host with no login.
 - **Alternatives considered**: ArcGIS StoryMaps (fast, but looks like every StoryMap and limits control of the first screen and the reduced-motion path). Flourish scrolly stories (hosted, but template look and download settings to manage). MapLibre with vector tiles (needs tile hosting and adds weight for a story that needs no panning).
 
+- **Motion (2026-12-15, FR-032 to FR-038)**: GSAP core 3.15.1, under its Standard No-Charge License (read 2026-12-15), which allows use on any website without attribution. Scrollama keeps driving the steps; GSAP only tweens between states, so ScrollTrigger would have been a second scroll system. Scroll progress reaches the drive through a short eased tween so the marker glides. The finder's straight line grows with an attribute tween, so DrawSVGPlugin and Flip were not needed. Zooms draw the map at the new framing, then ease one SVG group from the old framing to it, with lines kept at their width.
+
 ## R8. Data downloads disabled
 
 - **Decision**: The page offers no download control. It ships only the aggregated, rounded data the browser needs to draw the story.

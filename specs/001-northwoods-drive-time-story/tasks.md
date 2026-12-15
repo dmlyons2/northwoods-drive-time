@@ -203,6 +203,20 @@ Dave chose tiers 1 to 3 of the score-lift plan on 2026-12-14, after an independe
 - [X] T086 Network-only clinic rule (FR-007, FR-028, FR-029): headline "the nearest memory clinic in the state's network" in `pipeline/pipeline/story.py` and `site/index.html`; Northwoods rule no longer drops a county for a border clinic, so Florence rejoins; per-place border note, its data, and build check removed; method note and beat three note name general neurology clinics that are not counted, and the finder intro says one may be closer, with Aspirus pages added to `data/interim/sources.csv`; fallback images and thumbnail regenerated. Trip data and `places.json` are identical to main
 - [X] T087 Remove the "Water, no residents" row from the statewide legend (Dave asked 2026-12-15): the two drawn water tracts are Lakes Mendota and Monona, about 11 by 10 and 7 by 6 pixels on a 1422 px wide screen and under the Madison markers, so no reader can match the swatch. The map keeps the hatch and the method note keeps the T076 wording. Change in `site/src/main.js` and `site/styles.css`; `site/tests/beats.spec.js` now expects no hatch swatch
 
+## Phase 11: Motion and interaction with GSAP (FR-032 to FR-038)
+
+Dave chose changes 1 to 6 of 7 on 2026-12-15. GSAP 3.15 is used under its Standard No-Charge License (read 2026-12-15: free on any website, no attribution required).
+
+- [X] T088 Load GSAP after the first screen: `site/src/motion.js` imports gsap on demand, and every animation goes through a reduced-motion check that jumps to the end state (FR-038). Built with GSAP core only; ScrollTrigger, DrawSVGPlugin, and Flip were not needed (research.md R7)
+- [X] T089 [US2] Route timing (FR-032): `pipeline/pipeline/routing.py` requests the two story routes with maneuvers, and `pipeline/pipeline/story.py` writes a time fraction per route point in `route-beat1.geojson` and `route-beat2.geojson`; build check that the fractions rise from 0 to 1
+- [X] T090 [US2] Beat one drive (FR-032): scroll progress smoothed by a short eased tween, marker placed by drive time, half-hour marks that appear as passed, in `site/src/beats.js` and `site/src/map.js`
+- [X] T091 [US2] Beat two race (FR-033) in `site/src/map.js` and `site/src/beats.js`
+- [X] T092 [US2] Zoom out from beat one to beat two, and the band-by-band fill at beat three (FR-034), in `site/src/map.js`
+- [X] T093 [US2] Counter entrance, counter to stat sign with count-up, and the finder sign rising from the field (FR-035), in `site/src/main.js`, `site/src/beats.js`, and `site/styles.css`
+- [X] T094 [US2] Legend bars grow and counts count up when in view (FR-036), in `site/src/main.js`
+- [X] T095 [US5] Finder zoom, dashed straight line with its label, and the rolling minutes (FR-037), in `site/src/map.js` and `site/src/main.js`
+- [X] T096 Recheck: `npm run check` at both viewports, reduced motion, keyboard autoplay, `npm run load-time`, and screenshots; update `contracts/page.md` and `a11y-check.md`
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission

@@ -98,6 +98,25 @@ Not yet run. Needs a person listening: Dave.
   hidden. The counter sits in the map graphic, which screen readers skip; the step text carries
   the same numbers. Not yet heard with VoiceOver.
 
+## Recheck after the motion work (T096)
+
+- **Date:** 2026-12-15, on branch `001-consistency-depth`, not yet deployed.
+- **Automated:** `npm run check` passed 27 tests, 1 skipped (the phone-only finder test skips
+  on the laptop), at 1366 by 768 and 390 by 844. Two tests are new: reduced motion shows the
+  race, the stat number, and the finder pick at their end states at once, and the counting
+  numbers are hidden from screen readers with their final value in hidden text. The beat 2 test
+  now counts the two trips only, since the race draws over a faint copy of the Crandon route.
+- **Load time:** Pass. `npm run load-time`: 0.29 s on home broadband and 1.17 s on slow 4G at
+  both viewports, 143 to 144 KB, the same as before. GSAP is a separate 27.4 KB (gzip) file
+  that loads with the map files, after the first screen.
+- **Screenshots:** frames captured mid-drive, mid-race, at the end of the race, mid-fill, and
+  after a Rhinelander pick, at both viewports, then after scrolling back to the drive. The first
+  pass found the finder map stuck at the statewide framing when a late scroll event stopped the
+  zoom; fixed by resetting the zoom whenever an animation stops. A second pass found that a late
+  step event could skip redrawing the pick; fixed by guarding only the pick's own animation.
+  No console errors.
+- **Not done:** VoiceOver (T037) and a by-hand run with reduced motion on in a real browser.
+
 ## Deployed page (T048, FR-020, SC-004)
 
 - **Date:** 2026-12-14.

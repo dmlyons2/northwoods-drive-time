@@ -12,7 +12,7 @@ Build a public, scroll-driven story that makes one finding land on the first scr
 
 **Language/Version**: Python 3.12 (pipeline, run with `uv`), JavaScript ES2022 (page)
 
-**Primary Dependencies**: Pipeline: Python standard library plus pytest; mapshaper (npm) to simplify shapes. Page: D3, Scrollama, Vite. Checks: Playwright and axe-core.
+**Primary Dependencies**: Pipeline: Python standard library plus pytest; mapshaper (npm) to simplify shapes. Page: D3, Scrollama, GSAP core (motion, FR-032 to FR-038), Vite. Checks: Playwright and axe-core.
 
 **Storage**: Files only. Raw downloads and API caches in `data/raw/` (ignored), derived tables in `data/interim/` (tracked), shipped story data in `site/public/data/` (tracked).
 

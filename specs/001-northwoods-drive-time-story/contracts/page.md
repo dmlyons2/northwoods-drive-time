@@ -14,16 +14,19 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 
 | Beat | Enters when | Shows | Ends with |
 |---|---|---|---|
-| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress | Full route and the final `minutes` |
-| 2 | Its step reaches the trigger line | The Madison trip, with both trip times readable together | Both times on screen |
-| 3 | Its step reaches the trigger line | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the note that only network clinics count | Full map |
+| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress. The marker moves by drive time, not distance, and a mark appears at each half hour it passes, except within 10 minutes of arrival (FR-032) | Full route, the half-hour marks, and the final `minutes` |
+| 2 | Its step reaches the trigger line | Coming from beat 1, the map zooms out to the state, then both trips draw from their starts on one clock: the Crandon trip in about 5 seconds and the Madison trip in its true share of that, after which its chip reads "arrived" (FR-033, FR-034) | Both full routes and both times on screen |
+| 3 | Its step reaches the trigger line | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the note that only network clinics count. Coming from beat 2, the bands fill in lightest first, and the counter flies to the stat sign if that sign is on screen (FR-034, FR-035) | Full map |
 
-- Scrolling back re-enters each beat in its correct state (spec Story 2, scenario 4).
+- Scrolling back re-enters each beat in its correct state, with no zoom, race, or fill (spec Story 2, scenario 4).
+- Scrolling to another step during a zoom, race, or fill stops it; the new beat then enters as the table says.
 - The composite label is visible whenever the caregiver is named (FR-008).
 
 ## Reduced motion and no-script (FR-015)
 
-- With `prefers-reduced-motion: reduce`, each beat shows its end state on entry. Nothing animates.
+- With `prefers-reduced-motion: reduce`, each beat shows its end state on entry. Nothing animates: no zoom, race, fill, count-up, or rising sign (FR-038).
+- Motion uses GSAP core (3.15.1), loaded as its own file with the map files, after the first screen is drawn. If it fails to load, the page shows end states as with reduced motion. The first screen never animates (FR-036).
+- Numbers that count up (the stat sign, the legend counts, the finder sign's minutes) hide their moving digits from screen readers, which read the final value from hidden text (FR-038).
 - If scripts fail to load, the page still reads top to bottom: headline, three beats as static images with text, method, and sources.
 
 ## Text equivalents and labels (FR-016, FR-017, FR-018)
@@ -38,6 +41,8 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 A fourth story step after the statewide map holds a labeled search box. Typing offers matching places, each with its county. Picking one marks the place and its clinic on the statewide map, shows a sign with the clinic's city and the place's minutes, and states in a sentence the place, county, clinic, city, and drive time, in a live region. Everything runs in the browser: nothing typed is sent anywhere or put in the address. With no match, the page says so and suggests the town the place belongs to.
 
 On a phone the finder card sits at the bottom of the screen and the statewide map is drawn in the space above it, so the marked place and clinic are not covered. After a pick, the heading and intro leave the screen (screen readers still reach them) and the page scrolls the card's bottom edge to the bottom of the screen. Focus stays in the search box (T077).
+
+After a pick, the map zooms to the place and its clinic, a dashed straight line grows between them labeled "Straight line, not the road", the sign rises from the search box, and its minutes roll up to the drive time (FR-037). On a phone the zoom fits the space above the card.
 
 The finder intro says a general neurology clinic, in Wisconsin or across the state line, may be closer than the network clinic shown (FR-029, T086). The finder map keeps its full colors (T080).
 
