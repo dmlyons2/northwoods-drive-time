@@ -392,11 +392,13 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
 
   // The finder zooms to the place and its clinic (FR-037), with at least about a degree of
   // country around them, inside the space above the phone finder card.
-  function fitPick({ place, clinic }) {
+  function fitPick({ place, clinic, road }) {
     const limit = phone.matches ? aboveFinder() : height;
     bottom = limit;
-    const lon = [place.lon, clinic.lon];
-    const lat = [place.lat, clinic.lat];
+    // The road can swing wide of the place and clinic, so the framing takes in all of it (T107).
+    const pts = road ? road.c : [[place.lon, place.lat], [clinic.lon, clinic.lat]];
+    const lon = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
+    const lat = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
     const cx = (lon[0] + lon[1]) / 2;
     const cy = (lat[0] + lat[1]) / 2;
     const hx = Math.max(0.75, Math.abs(lon[0] - lon[1]) / 2 + 0.35);
@@ -411,11 +413,34 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     path = geoPath(projection);
   }
 
-  // The finder's pick (T059, T069, FR-037): the place, its clinic, and a dashed straight line
-  // between them that says it is not the road.
-  function renderPick({ place, clinic }) {
+  // The finder's pick (T059, T069, FR-037, FR-045): the place, its clinic, and the road between
+  // them. If the road route could not be loaded, a dashed straight line that says it is not the
+  // road stands in.
+  let pickRoad = null;
+  function renderPick({ place, clinic, road }) {
     const c = projection([clinic.lon, clinic.lat]);
     const p = projection([place.lon, place.lat]);
+    pickRoad = null;
+    if (road) {
+      layers.pick.selectAll("*").remove();
+      // Some places' points sit kilometers from the nearest ordinary road (island towns, large
+      // rural towns); a dashed connector joins the dot to where the road route starts (T108).
+      const start = projection(road.c[0]);
+      if (Math.hypot(start[0] - p[0], start[1] - p[1]) > 6) {
+        layers.pick.append("line").attr("class", "pick-connector")
+          .attr("x1", p[0]).attr("y1", p[1]).attr("x2", start[0]).attr("y2", start[1]);
+      }
+      const casing = layers.pick.append("path").attr("class", "pick-road-casing").attr("d", path(lineOf(road.c)));
+      const line = layers.pick.append("path").attr("class", "pick-road").attr("d", path(lineOf(road.c)));
+      pickRoad = { road, casing, line };
+      dot(c, "clinic clinic--picked", 8);
+      dot(p, "place-marker", 8);
+      const above = Math.abs(c[1] - p[1]) < 36 && c[1] < p[1];
+      chip(p, place.name, { anchor: "middle", dy: above ? 32 : -32 });
+      chip(c, clinic.city, { variant: "cream", anchor: "middle", dy: above ? -32 : 32 });
+      return { road: line.node() };
+    }
+    layers.pick.selectAll("path").remove();
     const line = layers.pick.selectAll("line").data([0]).join("line").attr("class", "pick-line")
       .attr("x1", p[0]).attr("y1", p[1]).attr("x2", c[0]).attr("y2", c[1]);
     dot(c, "clinic clinic--picked", 8);
@@ -428,6 +453,16 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
       .attr("x", far ? (p[0] + c[0]) / 2 : p[0]).attr("y", far ? (p[1] + c[1]) / 2 - 10 : p[1] + (above ? 62 : -62))
       .attr("text-anchor", "middle").text("Straight line, not the road");
     return { line: line.node(), note: note.node() };
+  }
+
+  function lineOf(coords) { return { type: "LineString", coordinates: coords }; }
+
+  // Draw the picked road up to a share of its drive time, for the finder's draw-in (FR-045).
+  function drawPickRoad(fraction) {
+    if (!pickRoad) return;
+    const d = path(lineOf(partialByTime(pickRoad.road.c, pickRoad.road.t, fraction)));
+    pickRoad.casing.attr("d", d);
+    pickRoad.line.attr("d", d);
   }
 
   // Zoom between two framings (FR-034, FR-037). The world group starts where the old framing
@@ -501,5 +536,5 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   resize();
   // Chip widths are measured from text, so measure again once Overpass has loaded.
   if (document.fonts?.ready) document.fonts.ready.then(resize);
-  return { render, resize, framing, zoomFrom, fillBands, settle };
+  return { render, resize, framing, zoomFrom, fillBands, settle, drawPickRoad };
 }

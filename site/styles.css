@@ -343,6 +343,9 @@ h1 {
 }
 .map .mark { visibility: hidden; }
 .map .mark--on { visibility: visible; }
+.map .pick-road-casing { fill: none; stroke: var(--surface-1); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.map .pick-road { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.map .pick-connector { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 2 6; stroke-linecap: round; }
 .map .pick-line { stroke: var(--text-primary); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
 .map .pick-note {
   font-family: var(--font); font-size: 14px; font-weight: 700; font-style: italic; fill: var(--text-primary);

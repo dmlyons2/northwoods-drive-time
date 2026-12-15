@@ -149,6 +149,11 @@ function findText(story) {
       ? `${pl.checks} places were also checked against Google Maps, apart from the trips used ` +
         `to set the scaling; the largest difference was ${pl.checks_max_error_minutes} minutes. `
       : "") +
+    (pl.check_misses?.length
+      ? pl.check_misses.map((m) => `${m.place} to ${m.clinic_city} reads ${m.minutes} minutes ` +
+          `here against ${m.reference} in Google Maps, just outside the story's tolerance of 10 ` +
+          `minutes or 10%. `).join("")
+      : "") +
     `What you type stays in your browser.</p>`
   );
 }

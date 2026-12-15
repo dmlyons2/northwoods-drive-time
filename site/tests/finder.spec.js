@@ -92,3 +92,32 @@ test("on a phone the picked place and its clinic stay above the finder card", as
     await expect(page.locator("#finder-input")).toBeFocused();
   }
 });
+
+// T107, FR-045: a pick draws the road from the place to its clinic, from the route file named by
+// the place's position in places.json; without that file, the labeled straight line stands in.
+async function pickPlace(page, name) {
+  await page.locator("#finder-input").scrollIntoViewIfNeeded();
+  await page.locator("#finder-input").fill(name);
+  await page.locator("#finder-input").press("ArrowDown");
+  await page.locator("#finder-input").press("Enter");
+}
+
+test("a pick draws the road to the clinic", async ({ page }) => {
+  const data = await ready(page);
+  const i = data.places.findIndex((p) => p.name === "Rhinelander" && p.kind === "city");
+  const route = await (await page.request.get(`/data/routes/${i}.json`)).json();
+  expect([route.name, route.county]).toEqual([data.places[i].name, data.places[i].county]);
+  await pickPlace(page, "Rhinelander");
+  await expect(page.locator("#map .pick-road")).toHaveCount(1);
+  await expect(page.locator("#map .pick-line")).toHaveCount(0);
+  await expect(page.locator("#map .pick-note")).toHaveCount(0);
+});
+
+test("without its route file, a pick falls back to the labeled straight line", async ({ page }) => {
+  await page.route("**/data/routes/**", (r) => r.fulfill({ status: 404, body: "" }));
+  await ready(page);
+  await pickPlace(page, "Rhinelander");
+  await expect(page.locator("#map .pick-line")).toHaveCount(1);
+  await expect(page.locator("#map .pick-note")).toHaveText("Straight line, not the road");
+  await expect(page.locator("#map .pick-road")).toHaveCount(0);
+});

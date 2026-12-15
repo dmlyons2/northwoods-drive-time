@@ -69,7 +69,7 @@ test("reduced motion: the race, the numbers, and the finder show end states at o
   await page.locator("#finder-input").press("ArrowDown");
   await page.locator("#finder-input").press("Enter");
   expect(await page.locator("#map .world").getAttribute("transform")).toBeNull();
-  await expect(page.locator("#map .pick-line")).toHaveCount(1);
+  await expect(page.locator("#map .pick-road")).toHaveCount(1);
   await context.close();
 });
 

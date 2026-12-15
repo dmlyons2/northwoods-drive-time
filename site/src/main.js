@@ -22,6 +22,24 @@ async function load(name) {
   return res.json();
 }
 
+// The road route for a finder place (FR-045, T107): one small file, named by the place's position
+// in places.json. A route that is missing, slow, or for another place (a stale cache after a
+// deploy) gives null, and the map falls back to the straight line.
+async function roadFor(place) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 2500);
+  try {
+    const res = await fetch(`${DATA}routes/${place._i}.json`, { signal: ctl.signal });
+    if (!res.ok) return null;
+    const r = await res.json();
+    return r.name === place.name && r.county === place.county && r.c?.length > 1 ? r : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function bindText(copy) {
   for (const el of document.querySelectorAll("[data-bind]")) {
     const key = el.dataset.bind;
@@ -148,6 +166,7 @@ async function main() {
   const finderStep = document.querySelector(".step--finder");
   const phone = window.matchMedia("(max-width: 760px)");
   const compareLine = document.getElementById("finder-compare");
+  let pickSeq = 0;
   createFinder({
     input: document.getElementById("finder-input"),
     list: document.getElementById("finder-list"),
@@ -166,7 +185,9 @@ async function main() {
       compareLine.hidden = false;
       riseSign(signSlot, place.minutes);
       finderStep.classList.add("has-pick");
-      beats.setPick(place, clinic);
+      // The newest pick wins if an earlier route arrives late.
+      const seq = ++pickSeq;
+      roadFor(place).then((road) => { if (seq === pickSeq) beats.setPick(place, clinic, road); });
       // On phones, bring the card's bottom edge to the bottom of the screen so the map shows
       // above it (T077). Focus stays in the field.
       if (phone.matches) {

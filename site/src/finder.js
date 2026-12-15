@@ -49,7 +49,8 @@ export function search(places, query) {
 // The pick shows as a sign (handoff 5.4). The sentence stays in the live region for screen
 // readers, and shows on screen only when nothing matched.
 export function createFinder({ input, list, status, result, data, onPick, onClear = () => {} }) {
-  const places = data.places.map((p) => ({ ...p, _norm: normalize(p.name) }));
+  // _i is the place's position in places.json, which names its road route file (T107).
+  const places = data.places.map((p, i) => ({ ...p, _i: i, _norm: normalize(p.name) }));
   let matches = [];
   let active = -1;
 

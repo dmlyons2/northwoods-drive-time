@@ -207,9 +207,9 @@ export function setupBeats({ map, counter, story, progress, cue, onBeatThree = (
 
   // A pick shows on the map at once, even if the finder step is not yet the active one. The map
   // zooms from where it was to the place and its clinic, and the straight line draws (FR-037).
-  function setPick(place, clinic) {
+  function setPick(place, clinic, road = null) {
     const prev = map.framing();
-    pick = { place, clinic };
+    pick = { place, clinic, road };
     active = 4;
     markActive(4);
     stopAutoplay();
@@ -232,6 +232,12 @@ export function setupBeats({ map, counter, story, progress, cue, onBeatThree = (
         { attr: { x2, y2 }, duration: 0.8, ease: "power2.inOut" });
     }
     if (note) running.fromTo(note, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    // The road draws in at the pace of the drive, as the trip did in beat one (FR-045).
+    if (road) {
+      const draw = { f: 0 };
+      map.drawPickRoad(0);
+      running.to(draw, { f: 1, duration: 1.4, ease: "none", onUpdate: () => map.drawPickRoad(draw.f) });
+    }
   }
 
   show(0, 0);
