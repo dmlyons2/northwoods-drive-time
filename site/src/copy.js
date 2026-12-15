@@ -1,5 +1,6 @@
-// Story copy, approved by Dave on 2026-12-14 (task T025), with the tier 1 to 3 changes of
-// 2026-12-14 (T078 to T083) awaiting his review. Every number comes from story.json.
+// Story copy, approved by Dave on 2026-12-14 (task T025); every change since, through T112, approved
+// on 2026-12-15 (T085, specs/001-northwoods-drive-time-story/copy-review.md). Every number comes
+// from story.json.
 import { formatMinutes, shortPlace, spokenMinutes } from "./format.js";
 
 const REPO = "https://github.com/dmlyons2/northwoods-drive-time";

@@ -1,5 +1,7 @@
 # Copy review (T085)
 
+**Result:** Dave reviewed every item below and approved all of them as written on 2026-12-15. No changes requested.
+
 Every piece of page text, as you approved it on 2026-12-14 (T025, commit 2a69b01) and as it reads now. Both versions were built and read by a browser, so this is what a reader sees, not the source code. "Now" is the deployed page (site unchanged since dbc2925), plus the credits lines and repo links on branch `001-credits-lines`.
 
 **How to use it:** for each item marked Changed or New, tick OK or write the change you want. Unchanged items are listed only for completeness. Every number was checked against the data in the live fact check (`fact-check.md`); this review is about how it reads.
