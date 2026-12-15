@@ -73,7 +73,12 @@ export function compareSign({ eyebrow, rows }) {
 export function statSign({ number, text }) {
   const [outer, inner] = frame("small");
   inner.classList.add("sign__inner--stat");
-  inner.append(el("p", "sign__stat", number), el("p", "sign__stat-text", text));
+  // The digits may count up (FR-035); screen readers get the final number only (FR-038).
+  const stat = el("p", "sign__stat");
+  const digits = el("span", "sign__stat-digits", number);
+  digits.setAttribute("aria-hidden", "true");
+  stat.append(digits, el("span", "visually-hidden", number));
+  inner.append(stat, el("p", "sign__stat-text", text));
   return outer;
 }
 

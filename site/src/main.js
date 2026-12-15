@@ -5,6 +5,8 @@ import "@fontsource/overpass/600.css";
 import "@fontsource/overpass/700.css";
 import "@fontsource/overpass/800.css";
 import { reducedMotion, setupBeats } from "./beats.js";
+import { formatMinutes } from "./format.js";
+import { countUp, gsapOrNull, loadMotion, onEnterView } from "./motion.js";
 import { buildCopy } from "./copy.js";
 import { createCounter } from "./counter.js";
 import { createFinder } from "./finder.js";
@@ -63,9 +65,11 @@ function boldFirstSentence(el) {
 function renderLegend(el, story, counts) {
   const pop = story.beats[2].band_pop65;
   const max = pop ? Math.max(...Object.values(pop)) : 0;
+  // The visible count may count up (FR-036); screen readers get the final count only.
   const bar = (band) => pop
     ? `<span class="legend__bar" style="--w:${Math.max(2, (100 * pop[band]) / max).toFixed(1)}%"></span>` +
-      `<span class="legend__count">${counts[band]}</span>`
+      `<span class="legend__count" aria-hidden="true" data-value="${pop[band]}">${counts[band]}</span>` +
+      `<span class="visually-hidden">${counts[band]}</span>`
     : "";
   el.innerHTML =
     '<p class="legend__title">Drive to the nearest memory clinic' +
@@ -110,10 +114,13 @@ async function main() {
   if (copy.stat_sign) mount(document.getElementById("sign-stat"), statSign(copy.stat_sign));
   renderLegend(document.getElementById("legend"), story, copy.legend_counts);
 
+  // GSAP loads with the map files, after the first screen is drawn (FR-038). If it fails, the
+  // story still works without motion.
   const [tracts, r1, r2] = await Promise.all([
     load("tracts.topojson"),
     load("route-beat1.geojson"),
     load("route-beat2.geojson"),
+    loadMotion().catch(() => null),
   ]);
   const finderCard = document.querySelector(".finder");
   const map = createStoryMap(document.getElementById("map"), {
@@ -121,7 +128,8 @@ async function main() {
     finderInset: () => finderCard.offsetHeight,
   });
   const counter = createCounter(document.getElementById("counter"), copy.counter);
-  const beats = setupBeats({ map, counter, story });
+  const beats = setupBeats({ map, counter, story, onBeatThree: flyCounter });
+  setupNumberMotion(story);
   document.documentElement.dataset.ready = "true";
 
   // Find your town loads last, so it never slows the story (FR-027).
@@ -146,6 +154,7 @@ async function main() {
       }));
       signSlot.hidden = false;
       compareLine.hidden = false;
+      riseSign(signSlot, place.minutes);
       finderStep.classList.add("has-pick");
       beats.setPick(place, clinic);
       // On phones, bring the card's bottom edge to the bottom of the screen so the map shows
@@ -163,6 +172,60 @@ async function main() {
     },
   });
   document.documentElement.dataset.finder = "true";
+}
+
+// The finder's sign rises out of the search field and its minutes roll up (FR-035, FR-037).
+function riseSign(slot, minutes) {
+  const g = gsapOrNull();
+  if (!g) return;
+  g.fromTo(slot.firstElementChild, { y: -18, scaleY: 0.9, transformOrigin: "50% 0%", autoAlpha: 0 },
+    { y: 0, scaleY: 1, autoAlpha: 1, duration: 0.45, ease: "power2.out", clearProps: "all" });
+  const digits = slot.querySelector(".sign__time-text > [aria-hidden]");
+  if (digits) countUp(digits, minutes, { format: formatMinutes, duration: 0.9 });
+}
+
+// At beat three the "On the road" counter flies to the stat sign (FR-035), when that sign is on
+// screen to receive it. A copy flies; the real counter is already hidden.
+function flyCounter(from) {
+  const g = gsapOrNull();
+  const target = document.querySelector("#sign-stat .sign");
+  if (!g || !from || !target) return;
+  const to = target.getBoundingClientRect();
+  if (to.bottom < 0 || to.top > window.innerHeight) return;
+  const ghost = document.getElementById("counter").cloneNode(true);
+  ghost.removeAttribute("id");
+  ghost.hidden = false;
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.classList.add("counter--ghost");
+  Object.assign(ghost.style, {
+    position: "fixed", left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`,
+    height: `${from.height}px`, margin: "0", zIndex: "20", transformOrigin: "0 0",
+  });
+  document.body.append(ghost);
+  g.to(ghost, {
+    x: to.left - from.left, y: to.top - from.top,
+    scaleX: to.width / from.width, scaleY: to.height / from.height,
+    duration: 0.8, ease: "power2.inOut",
+  });
+  g.to(ghost, { autoAlpha: 0, duration: 0.3, delay: 0.6, onComplete: () => ghost.remove() });
+}
+
+// The stat number and the legend count up when they come into view (FR-035, FR-036).
+function setupNumberMotion(story) {
+  const fmt = (v) => (Math.round(v / 100) * 100).toLocaleString("en-US");
+  const stat = document.querySelector("#sign-stat .sign__stat-digits");
+  const pop = story.beats[2].pop65_ge90;
+  if (stat && pop != null) onEnterView(stat, () => countUp(stat, pop, { format: fmt, duration: 1.4 }), 0.6);
+  const legend = document.getElementById("legend");
+  if (!legend.querySelector(".legend__bar")) return;
+  onEnterView(legend, () => {
+    const g = gsapOrNull();
+    if (g) g.fromTo(legend.querySelectorAll(".legend__bar"), { scaleX: 0, transformOrigin: "0% 50%" },
+      { scaleX: 1, duration: 0.9, ease: "power2.out", stagger: 0.12, clearProps: "transform" });
+    for (const c of legend.querySelectorAll(".legend__count")) {
+      countUp(c, Number(c.dataset.value), { format: fmt, duration: 0.9 });
+    }
+  }, 0.5);
 }
 
 main().catch(showError);

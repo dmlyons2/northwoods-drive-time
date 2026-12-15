@@ -230,6 +230,22 @@ h1 {
 .map .map-key__text { font-family: var(--font); font-size: 13px; font-weight: 700; fill: var(--text-primary); }
 .map .route { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .map .route--done { stroke-width: 3; }
+/* Motion (FR-032 to FR-037). Lines keep their width while the world group zooms. */
+.map .world path, .map .world line { vector-effect: non-scaling-stroke; }
+.map .route--ghost { stroke: var(--accent); stroke-width: 3; opacity: 0.22; }
+.map .endpoint--head { fill: var(--accent); stroke: var(--surface-1); stroke-width: 3; }
+.map .mark circle { fill: var(--sign-number, #d98a2b); stroke: var(--text-primary); stroke-width: 2; }
+.map .mark text {
+  font-family: var(--font); font-size: 14px; font-weight: 800; fill: var(--text-primary);
+  paint-order: stroke; stroke: var(--surface-1); stroke-width: 4; stroke-linejoin: round;
+}
+.map .mark { visibility: hidden; }
+.map .mark--on { visibility: visible; }
+.map .pick-line { stroke: var(--text-primary); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.map .pick-note {
+  font-family: var(--font); font-size: 14px; font-weight: 700; font-style: italic; fill: var(--text-primary);
+  paint-order: stroke; stroke: var(--surface-1); stroke-width: 4; stroke-linejoin: round;
+}
 .map .clinic { fill: var(--clinic-fill); stroke: var(--clinic-stroke); stroke-width: 1.5; }
 .map .clinic--picked { stroke-width: 3; paint-order: stroke; }
 .map .place-marker { stroke-width: 4; }
@@ -243,6 +259,8 @@ h1 {
 .map .chip--cream .chip__outer { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 2; }
 .map .chip--cream .chip__inner { stroke: none; }
 .map .chip--cream .chip__text { fill: var(--text-primary); }
+.map .chip__sep { fill: var(--surface-1); }
+.map .chip--cream .chip__sep { fill: var(--text-primary); }
 
 .legend { margin-top: 0.5rem; font-size: 1rem; }
 .legend__title {

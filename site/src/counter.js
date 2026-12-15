@@ -18,6 +18,7 @@ export function createCounter(container, { eyebrow, unit }) {
   inner.append(top, value, bottom);
   container.append(inner);
   return {
+    el: container,
     set(minutes) { value.textContent = clockMinutes(minutes); },
     show(visible) { container.hidden = !visible; },
   };

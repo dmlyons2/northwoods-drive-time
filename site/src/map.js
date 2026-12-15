@@ -5,6 +5,7 @@
 import { geoPath, geoTransverseMercator, select } from "d3";
 import { feature, mesh } from "topojson-client";
 import { clockMinutes, formatMinutes, shortPlace } from "./format.js";
+import { gsapOrNull } from "./motion.js";
 
 export const BAND_LABELS = {
   lt30: "Under 30 minutes",
@@ -34,20 +35,16 @@ export function drawLocator(svgEl, context, northwoods) {
   svg.append("path").datum(state).attr("d", path).attr("class", "state");
 }
 
-// Cumulative-length slicing, so a partly drawn route needs no dash tricks.
-function partialLine(points, fraction) {
+// The route up to a fraction of its drive time (FR-032). `times` holds the time fraction at
+// each point, from the routing engine's per-maneuver times (T089), so the line grows slowly
+// where the road is slow and the marker agrees with the counter.
+function partialByTime(points, times, fraction) {
   if (fraction >= 1) return points;
-  const seg = [0];
-  for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 1];
-    const [x1, y1] = points[i];
-    seg.push(seg[i - 1] + Math.hypot(x1 - x0, y1 - y0));
-  }
-  const target = seg[seg.length - 1] * Math.max(0, fraction);
+  const f = Math.max(0, fraction);
   const out = [points[0]];
   for (let i = 1; i < points.length; i++) {
-    if (seg[i] <= target) { out.push(points[i]); continue; }
-    const t = (target - seg[i - 1]) / (seg[i] - seg[i - 1] || 1);
+    if (times[i] <= f) { out.push(points[i]); continue; }
+    const t = (f - times[i - 1]) / (times[i] - times[i - 1] || 1);
     const [x0, y0] = points[i - 1];
     const [x1, y1] = points[i];
     out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
@@ -68,6 +65,8 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   const [beat1, beat2] = story.beats;
   const route1 = routes[0].features[0].geometry.coordinates;
   const route2 = routes[1].features[0].geometry.coordinates;
+  const times1 = routes[0].features[0].properties.t;
+  const times2 = routes[1].features[0].properties.t;
   const northwoods = new Set(story.northwoods_counties);
   const tooltip = select(tooltipEl);
   // On phones the finder card covers the bottom of the screen, so the finder step draws the state
@@ -83,10 +82,19 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   hatch.append("rect").attr("width", 5).attr("height", 5).attr("class", "hatch__ground");
   hatch.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 5).attr("class", "hatch__line");
 
+  // Everything geographic sits in one "world" group, so a zoom between beats can move it as one
+  // piece (FR-034, FR-037). The ground and the labels stay outside it.
   const layers = {};
-  for (const name of ["ground", "tracts", "counties", "roads", "state", "routes", "clinics", "labels"]) {
-    layers[name] = svg.append("g").attr("class", `layer layer--${name}`);
+  layers.ground = svg.append("g").attr("class", "layer layer--ground");
+  const world = svg.append("g").attr("class", "world");
+  for (const name of ["tracts", "counties", "roads", "state", "routes", "marks", "clinics", "pick"]) {
+    layers[name] = world.append("g").attr("class", `layer layer--${name}`);
   }
+  layers.labels = svg.append("g").attr("class", "layer layer--labels");
+  let baseKey = "";
+  let shownMarks = new Set();
+  let zoomTween = null;
+  let bandsTl = null;
 
   let width = 0;
   let height = 0;
@@ -114,16 +122,15 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   function hideTip() { tooltip.attr("hidden", true); }
 
   // A sign chip (handoff section 4): a filled box with an inset border, kept inside the map.
-  // `text` is a string or a list of parts. Parts are set apart by a middle dot with fixed gaps,
-  // because a plain space at this weight renders too narrow to read ("Green Bay ·Prevea").
+  // `text` is a string or a list of parts. Parts are set apart by a drawn dot centered in a
+  // fixed gap: Overpass has no middle-dot glyph at this weight, so a "·" character falls back to
+  // a zero-width glyph that hugs the next word (measured 2026-12-15).
+  const GAP = 16;
   function chip(xy, text, { variant = "pine", anchor = "start", dx = 12, dy = 0 } = {}) {
     const g = layers.labels.append("g").attr("class", `chip chip--${variant}`);
     const t = g.append("text").attr("class", "chip__text");
     const parts = Array.isArray(text) ? text : [text];
-    parts.forEach((part, i) => {
-      if (i) t.append("tspan").attr("dx", 7).attr("aria-hidden", "true").text("·");
-      t.append("tspan").attr("dx", i ? 7 : 0).text(part);
-    });
+    const spans = parts.map((part, i) => t.append("tspan").attr("dx", i ? GAP : 0).text(part));
     const w = t.node().getBBox().width;
     const h = 28;
     const padX = 10;
@@ -139,6 +146,15 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     g.insert("rect", "text").attr("class", "chip__inner")
       .attr("x", x + 3).attr("y", y + 3).attr("width", boxW - 6).attr("height", h - 6).attr("rx", 4);
     t.attr("x", x + padX - t.node().getBBox().x).attr("y", y + h / 2 + 5.5);
+    // One dot in the middle of each gap between parts.
+    for (let i = 1; i < spans.length; i++) {
+      const a = spans[i - 1].node();
+      const b = spans[i].node();
+      const end = a.getExtentOfChar(a.getNumberOfChars() - 1);
+      const start = b.getExtentOfChar(0);
+      g.append("circle").attr("class", "chip__sep").attr("r", 2.2)
+        .attr("cx", (end.x + end.width + start.x) / 2).attr("cy", y + h / 2);
+    }
     return g;
   }
 
@@ -149,6 +165,11 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   const right = (xy) => xy[0] > width / 2;
 
   function drawBase({ showTracts }) {
+    // Redrawing every county and road on each scroll frame is slow, so skip it when nothing
+    // that shapes them has changed.
+    const key = `${showTracts}|${width}|${height}|${projection.scale()}|${projection.translate()}`;
+    if (key === baseKey) return;
+    baseKey = key;
     layers.ground.selectAll("rect").data(showTracts ? [] : [0]).join("rect")
       .attr("class", "map-ground").attr("width", width).attr("height", height).attr("rx", 10);
     layers.tracts.selectAll("path").data(showTracts ? tractFeatures : []).join("path")
@@ -175,10 +196,43 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
       .on("pointerleave", hideTip);
   }
 
-  function drawRoute(coords, fraction, cls) {
-    const pts = partialLine(project(coords), fraction);
+  function drawRoute(coords, times, fraction, cls) {
+    const pts = partialByTime(project(coords), times, fraction);
     layers.routes.append("path").attr("class", cls).attr("d", `M${pts.join("L")}`);
     return pts;
+  }
+
+  // Half-hour marks along the drive (FR-032): each appears as the marker passes it.
+  function driveMarks(progress) {
+    const halves = [];
+    // A mark within 10 minutes of arrival would sit on the clinic, so it is left out.
+    for (let m = 30; m <= beat1.minutes - 10; m += 30) halves.push(m);
+    const pts = project(route1);
+    const at = (m) => {
+      const p = partialByTime(pts, times1, m / beat1.minutes);
+      return p[p.length - 1];
+    };
+    const g = layers.marks.selectAll("g.mark").data(halves, (m) => m).join((enter) => {
+      const e = enter.append("g").attr("class", "mark");
+      e.append("circle").attr("r", 5);
+      e.append("text").attr("dy", -10).attr("text-anchor", "middle");
+      return e;
+    });
+    g.attr("transform", (m) => `translate(${at(m)})`)
+      .select("text").text((m) => clockMinutes(m));
+    const gs = gsapOrNull();
+    g.each(function (m) {
+      const on = progress >= m / beat1.minutes;
+      const was = shownMarks.has(m);
+      select(this).classed("mark--on", on);
+      if (on && !was) {
+        shownMarks.add(m);
+        if (gs) gs.fromTo(this.childNodes, { scale: 0, transformOrigin: "50% 50%" },
+          { scale: 1, duration: 0.45, ease: "back.out(2.2)", stagger: 0.05 });
+      } else if (!on && was) {
+        shownMarks.delete(m);
+      }
+    });
   }
 
   function renderBeat1(progress) {
@@ -188,27 +242,38 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     drawClinics(false);
     const start = projection(route1[0]);
     const end = projection(route1[route1.length - 1]);
-    const pts = drawRoute(route1, progress, "route");
+    const pts = drawRoute(route1, times1, progress, "route");
+    driveMarks(progress);
     dot(end, "endpoint endpoint--clinic", 7);
     dot(start, "endpoint endpoint--origin", 7);
-    if (progress < 1) dot(pts[pts.length - 1], "endpoint endpoint--origin", 5);
+    if (progress < 1) dot(pts[pts.length - 1], "endpoint endpoint--head", 7);
     chip(start, shortPlace(beat1.origin_label), { anchor: "middle", dy: -30 });
     chip(end, [beat1.clinic_city, beat1.clinic_name], { anchor: right(end) ? "end" : "start", dy: 30 });
   }
 
-  function renderBeat2() {
+  // Beat two as a race (FR-033): `race` is the share of the Crandon trip's time gone by. Both
+  // trips run on one clock, so Madison, at 3 minutes, arrives almost at once.
+  function renderBeat2(race = 1) {
     fitTo(null);
     drawBase({ showTracts: false });
     drawClinics(false);
-    for (const [coords, beat, variant, time] of [
-      [route1, beat1, "accent", clockMinutes(beat1.minutes)],
-      [route2, beat2, "cream", formatMinutes(beat2.minutes)],
-    ]) {
-      drawRoute(coords, 1, "route route--done");
-      const s = projection(coords[0]);
-      dot(s, "endpoint endpoint--origin", 6);
-      chip(s, [shortPlace(beat.origin_label), time], { variant, anchor: right(s) ? "end" : "start" });
-    }
+    const ratio = beat1.minutes / Math.max(1, beat2.minutes);
+    const f2 = Math.min(1, race * ratio);
+    layers.routes.append("path").attr("class", "route route--ghost")
+      .attr("d", `M${project(route1).join("L")}`);
+    const pts1 = drawRoute(route1, times1, race, race < 1 ? "route" : "route route--done");
+    drawRoute(route2, times2, f2, "route route--done");
+    const s1 = projection(route1[0]);
+    const s2 = projection(route2[0]);
+    dot(s1, "endpoint endpoint--origin", 6);
+    dot(s2, "endpoint endpoint--origin", 6);
+    if (race < 1) dot(pts1[pts1.length - 1], "endpoint endpoint--head", 6);
+    chip(s1, [shortPlace(beat1.origin_label), clockMinutes(beat1.minutes * race)],
+      { variant: "accent", anchor: right(s1) ? "end" : "start" });
+    chip(s2, f2 >= 1
+      ? [shortPlace(beat2.origin_label), "arrived", formatMinutes(beat2.minutes)]
+      : [shortPlace(beat2.origin_label), formatMinutes(beat1.minutes * race)],
+    { variant: "cream", anchor: right(s2) ? "end" : "start" });
   }
 
   // The two story trips as chips on the statewide map (handoff 5.3).
@@ -249,8 +314,29 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     return Math.max(height * 0.4, Math.min(height, free));
   }
 
-  function renderBeat3({ dim = false } = {}) {
-    fitTo(null, dim && phone.matches ? aboveFinder() : height);
+  // Lightest band first, darkest last, so the Northwoods fills in at the end (FR-034).
+  function fillBands() {
+    const gs = gsapOrNull();
+    if (!gs) return null;
+    const order = ["lt30", "30to60", "60to90", "ge90"];
+    const tl = gs.timeline({ onComplete: () => { bandsTl = null; } });
+    bandsTl = tl;
+    tl.set(layers.tracts.node().childNodes, { opacity: 0 });
+    tl.set(layers.labels.node(), { opacity: 0 });
+    order.forEach((b, i) => {
+      tl.to(layers.tracts.selectAll(`.tract--${b}`).nodes(), { opacity: 1, duration: 0.5, ease: "power1.out" }, i * 0.45);
+    });
+    tl.to(layers.tracts.selectAll(".tract--none").nodes(), { opacity: 1, duration: 0.3 }, 0);
+    tl.to(layers.labels.node(), { opacity: 1, duration: 0.4 });
+    return tl;
+  }
+
+  function renderBeat3({ dim = false, pick = null } = {}) {
+    if (pick) {
+      fitPick(pick);
+    } else {
+      fitTo(null, dim && phone.matches ? aboveFinder() : height);
+    }
     drawBase({ showTracts: true });
     layers.tracts.classed("layer--dim", dim);
     drawClinics(true);
@@ -265,31 +351,98 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     storyChips();
   }
 
-  // The finder's pick (T059, T069): the place and its clinic on the dimmed statewide map.
+  // The finder zooms to the place and its clinic (FR-037), with at least about a degree of
+  // country around them, inside the space above the phone finder card.
+  function fitPick({ place, clinic }) {
+    const limit = phone.matches ? aboveFinder() : height;
+    bottom = limit;
+    const lon = [place.lon, clinic.lon];
+    const lat = [place.lat, clinic.lat];
+    const cx = (lon[0] + lon[1]) / 2;
+    const cy = (lat[0] + lat[1]) / 2;
+    const hx = Math.max(0.75, Math.abs(lon[0] - lon[1]) / 2 + 0.35);
+    const hy = Math.max(0.55, Math.abs(lat[0] - lat[1]) / 2 + 0.3);
+    const box = {
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: [[cx - hx, cy - hy], [cx + hx, cy + hy]] },
+    };
+    const pad = Math.min(width, limit) * 0.08;
+    projection = wiProjection(state, width, limit, pad)
+      .fitExtent([[pad, pad + 40], [width - pad, limit - pad]], box);
+    path = geoPath(projection);
+  }
+
+  // The finder's pick (T059, T069, FR-037): the place, its clinic, and a dashed straight line
+  // between them that says it is not the road.
   function renderPick({ place, clinic }) {
     const c = projection([clinic.lon, clinic.lat]);
     const p = projection([place.lon, place.lat]);
+    const line = layers.pick.selectAll("line").data([0]).join("line").attr("class", "pick-line")
+      .attr("x1", p[0]).attr("y1", p[1]).attr("x2", c[0]).attr("y2", c[1]);
     dot(c, "clinic clinic--picked", 8);
     dot(p, "place-marker", 8);
     const above = Math.abs(c[1] - p[1]) < 36 && c[1] < p[1];
     chip(p, place.name, { anchor: "middle", dy: above ? 32 : -32 });
     chip(c, clinic.city, { variant: "cream", anchor: "middle", dy: above ? -32 : 32 });
+    const far = Math.hypot(c[0] - p[0], c[1] - p[1]) > 120;
+    const note = layers.labels.append("text").attr("class", "pick-note")
+      .attr("x", far ? (p[0] + c[0]) / 2 : p[0]).attr("y", far ? (p[1] + c[1]) / 2 - 10 : p[1] + (above ? 62 : -62))
+      .attr("text-anchor", "middle").text("Straight line, not the road");
+    return { line: line.node(), note: note.node() };
   }
 
+  // Zoom between two framings (FR-034, FR-037). The world group starts where the old framing
+  // drew it and eases to the new one; labels fade in after.
+  function zoomFrom(prev) {
+    const gs = gsapOrNull();
+    if (zoomTween) zoomTween.kill();
+    world.attr("transform", null);
+    if (!gs || !prev) return null;
+    const k = prev.scale / projection.scale();
+    const [t1x, t1y] = prev.translate;
+    const [t2x, t2y] = projection.translate();
+    const from = `translate(${t1x - k * t2x},${t1y - k * t2y}) scale(${k})`;
+    if (Math.abs(k - 1) < 0.02) return null;
+    zoomTween = gs.timeline({ onComplete: () => world.attr("transform", null) })
+      .fromTo(world.node(), { attr: { transform: from } },
+        { attr: { transform: "translate(0,0) scale(1)" }, duration: 1.2, ease: "power2.inOut" })
+      .fromTo(layers.labels.node(), { opacity: 0 }, { opacity: 1, duration: 0.35 }, ">-0.1");
+    return zoomTween;
+  }
+
+  // Stop any zoom and show the current framing as drawn.
+  function settle() {
+    if (zoomTween) zoomTween.kill();
+    zoomTween = null;
+    world.attr("transform", null);
+    layers.labels.attr("style", null);
+  }
+
+  function framing() {
+    return projection ? { scale: projection.scale(), translate: projection.translate() } : null;
+  }
+
+  // Draw a beat. `progress` is the drive for beat one and the race for beat two.
   function render(beat, progress = 1, pick = null) {
     current = { beat, progress, pick };
-    if (!width) return;
+    if (!width) return null;
     layers.routes.selectAll("*").remove();
     layers.labels.selectAll("*").remove();
+    layers.pick.selectAll("*").remove();
+    if (bandsTl) { bandsTl.kill(); bandsTl = null; }
+    layers.labels.attr("style", null);
+    layers.tracts.selectAll("path").attr("style", null);
+    if (beat > 1) { layers.marks.selectAll("*").remove(); shownMarks = new Set(); }
     layers.tracts.classed("layer--dim", false);
     hideTip();
     if (beat <= 1) renderBeat1(beat === 0 ? 0 : progress);
-    else if (beat === 2) renderBeat2();
+    else if (beat === 2) renderBeat2(progress);
     else if (beat === 3) renderBeat3();
     else {
-      renderBeat3({ dim: true });
-      if (pick) renderPick(pick);
+      renderBeat3({ dim: true, pick });
+      if (pick) return renderPick(pick);
     }
+    return null;
   }
 
   function resize() {
@@ -297,11 +450,16 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     width = box.width;
     height = box.height;
     svg.attr("viewBox", `0 0 ${width} ${height}`);
+    if (zoomTween) zoomTween.kill();
+    world.attr("transform", null);
+    baseKey = "";
+    layers.marks.selectAll("*").remove();
+    shownMarks = new Set();
     render(current.beat, current.progress, current.pick);
   }
 
   resize();
   // Chip widths are measured from text, so measure again once Overpass has loaded.
   if (document.fonts?.ready) document.fonts.ready.then(resize);
-  return { render, resize };
+  return { render, resize, framing, zoomFrom, fillBands, settle };
 }

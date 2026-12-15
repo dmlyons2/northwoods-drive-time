@@ -31,7 +31,8 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
   await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(b1.minutes));
 
   await scrollToStep(page, 2);
-  await expect(page.locator("#map .route")).toHaveCount(2);
+  // The race draws over a faint copy of the Crandon route (T091); count the two trips only.
+  await expect(page.locator("#map .route:not(.route--ghost)")).toHaveCount(2);
   await expect(page.locator("#map .chip").filter({ hasText: shortPlace(b2.origin_label) })).toHaveCount(1);
   await expect(page.locator("#sign-compare .sign__rows dd")).toHaveCount(2);
 

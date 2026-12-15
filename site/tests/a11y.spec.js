@@ -47,3 +47,39 @@ test("keyboard focus on the drive step plays the trip to the end", async ({ page
   }
   await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(story.beats[0].minutes), { timeout: 8000 });
 });
+
+// T096 (FR-038): with reduced motion, every animated view shows its end state at once.
+test("reduced motion: the race, the numbers, and the finder show end states at once", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForSelector("html[data-finder=true]");
+  const story = await (await page.request.get("/data/story.json")).json();
+  const madison = story.beats[1];
+  await page.locator('.step[data-step="2"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(300);
+  await expect(page.locator("#map .chip").filter({ hasText: "arrived" })).toHaveCount(1);
+  await expect(page.locator("#counter .counter__value")).toHaveText(clockMinutes(story.beats[0].minutes));
+  expect(await page.locator("#map .world").getAttribute("transform")).toBeNull();
+  const stat = page.locator("#sign-stat .sign__stat-digits");
+  await stat.scrollIntoViewIfNeeded();
+  const final = await page.locator("#sign-stat .sign__stat .visually-hidden").textContent();
+  await expect(stat).toHaveText(final);
+  await page.locator("#finder-input").fill("Rhinelander");
+  await page.locator("#finder-input").press("ArrowDown");
+  await page.locator("#finder-input").press("Enter");
+  expect(await page.locator("#map .world").getAttribute("transform")).toBeNull();
+  await expect(page.locator("#map .pick-line")).toHaveCount(1);
+  await context.close();
+});
+
+// FR-038: screen readers get final values only, never the digits mid-count.
+test("animated numbers are hidden from screen readers and carry their final value", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-ready=true]");
+  for (const sel of ["#sign-stat .sign__stat-digits", "#legend .legend__count"]) {
+    await expect(page.locator(sel).first()).toHaveAttribute("aria-hidden", "true");
+  }
+  const stat = page.locator("#sign-stat .sign__stat");
+  await expect(stat.locator(".visually-hidden")).toHaveText(/^\d{1,3}(,\d{3})*$/);
+});
