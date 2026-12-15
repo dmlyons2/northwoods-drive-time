@@ -9,10 +9,13 @@ Phase 0 output for [plan.md](plan.md). Each entry records a decision, why, and w
 - **Alternatives considered**: OSRM public server (overstates rural times by about a third). Google Maps for everything (terms do not allow storing and republishing results at this volume; used only as the independent check). Straight-line distance (misleading in lake and forest country, which breaks Principle I).
 - **Risk**: The Valhalla docs do not state rate or size limits for the public server. Batches stay small (about 20 origins against all clinics per request) and are cached, so a rerun does not hit the server again.
 
+- **Amendment (2026-12-15, T108)**: Each trip's start now carries the location filter `search_filter: {min_road_class: "residential"}`. Without it, Valhalla could snap a start to the lowest road class and price it near walking pace: Ackley to Marshfield read 140 minutes against Google's 78, 56 of them on 7.5 km of Pine River Road. The `exclude_unpaved` costing option did not change that route. With the filter, three calibration trips moved toward Google (Florence 120 to 106 against 107, Portage 50 to 47 against 46, Burnett 81 to 73 against 66) and the rest held within 2 minutes. A sample of 313 published trips re-asked as single routes matched the batch matrix within half a minute for 306, with one tract changing band (64 to 59 minutes); tracts stay on the matrix, and finder places now take their route's own time.
+
 ## R2. Calibration and the independent check
 
 - **Decision**: Grow the Google Maps check from 8 trips to about 20, covering rural, small-city, and urban origins. Fit one scale factor (Google time divided by Valhalla time) on those trips and apply it to every drive time shown. Report the factor and the per-trip error in the method note. Named trips must pass SC-002: within 10 minutes or 10 percent, whichever is larger.
 - **Rationale**: Raw Valhalla times miss SC-002 for Florence (128 versus 107 minutes). A single factor, stated in plain language, is easy to explain and to check. The checks are made by hand in a browser and recorded in `data/interim/`, so the published numbers still come from the script (Principle V), and Google serves only as a check.
+- **Amendment (2026-12-15, T108)**: After the road-class filter (R1), the factor moved from 0.9336 to 0.9465 and the largest calibration-trip error fell from 14.9 to 9.8 minutes; all 22 trips pass SC-002. Ackley joined the finder's hand checks at 78 minutes in Google Maps and reads 88, just outside SC-002; the method note names it (FR-046).
 - **Alternatives considered**: Separate rural and urban factors (more fitting, harder to explain, little gain at about 20 trips). No calibration (fails SC-002).
 
 ## R3. Clinic set

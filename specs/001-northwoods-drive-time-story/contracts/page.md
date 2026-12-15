@@ -57,7 +57,7 @@ A fourth story step after the statewide map holds a labeled search box. Typing o
 
 On a phone the finder card sits at the bottom of the screen and the statewide map is drawn in the space above it, so the marked place and clinic are not covered. After a pick, the heading and intro leave the screen (screen readers still reach them) and the page scrolls the card's bottom edge to the bottom of the screen. Focus stays in the search box (T077).
 
-After a pick, the map zooms to the place and its clinic, a dashed straight line grows between them labeled "Straight line, not the road", the sign rises from the search box, and its minutes roll up to the drive time (FR-037). On a phone the zoom fits the space above the card.
+After a pick, the map zooms to the place, its clinic, and the road between them, and the road draws in at the pace of the drive (FR-045). If the road route cannot be loaded, a dashed straight line labeled "Straight line, not the road" grows between them instead. The sign rises from the search box, and its minutes roll up to the drive time (FR-037). On a phone the zoom fits the space above the card.
 
 The finder intro says a general neurology clinic, in Wisconsin or across the state line, may be closer than the network clinic shown (FR-029, T086). The finder map keeps its full colors (T080).
 

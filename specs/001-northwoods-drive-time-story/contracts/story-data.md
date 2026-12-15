@@ -67,8 +67,23 @@ The find-your-town lookup (spec Story 5, research R13). Loaded after the map fil
 The values shown are placeholders for shape only. Rules:
 
 - `clinic` is an index into `clinics`. Only included clinics appear (FR-006).
-- `minutes` are calibrated and rounded to whole minutes, with `band` from the same cut points as the tracts.
+- `minutes` are calibrated and rounded to whole minutes, with `band` from the same cut points as the tracts. Since T108 they are the drive time of the place's road route (`routes/<n>.json`), not the matrix's; the matrix still picks the nearest clinic.
 - No population values ship. Place minutes are published, by design, so the finder can answer; tract minutes still do not ship.
+
+## `routes/<n>.json`
+
+The road route for find your town (FR-045, T107), one file per place, where `<n>` is the place's
+position in `places.json`. Fetched only when that place is picked.
+
+```json
+{ "name": "Lincoln", "county": "Vilas", "raw_minutes": 112.0, "c": [[-89.3, 45.9]], "t": [0] }
+```
+
+- `c` is the Valhalla route from the place's point to its clinic's point, simplified to about
+  80 m, as `[lon, lat]` to 4 decimals. `t` is the share of the drive time at each point, rising
+  from 0 to 1.
+- `name` and `county` repeat the place's, so the page can refuse a file from another build.
+- `raw_minutes` is for the build check only; the page shows `minutes` from `places.json`.
 
 ## `sources.json`
 
@@ -83,6 +98,14 @@ The pipeline fails the build if any of these is false:
 - Every kept Northwoods county passes the 90-minute rule, and the list is not empty.
 - Every source in `sources.json` has a non-empty `terms`.
 - Every place in `places.json` points to an included clinic, and its `band` matches its `minutes`.
+- Every place in `places.json` has a route file that names it, starts within 10 km of the place
+  (island towns start up to 8 km away; the map draws a dashed connector), ends within 10 km of
+  its clinic, has `t` rising from 0 to 1, and whose `raw_minutes`, calibrated,
+  is within the larger of 3 minutes or 10% of the place's `minutes` (T107).
+- At least 5 hand-checked finder places pass SC-002, and every one that does not is listed in
+  `story.json` `places.check_misses`, which the method note names (T108).
+- The two counties beat three names lead the 90-minute band by people 65 and older, the count
+  its sentence claims (T108; before, tract counts had to lead too).
 - Beat three's `band_pop65.ge90` equals `pop65_ge90`, so the legend and the stat sign agree (T082).
 - Every tract with no residents that the map draws has no land area in the boundary file, and
   `story.json` `no_population_drawn` counts them (T076).
