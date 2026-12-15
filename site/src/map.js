@@ -9,8 +9,8 @@ import { gsapOrNull } from "./motion.js";
 
 export const BAND_LABELS = {
   lt30: "Under 30 minutes",
-  "30to60": "30 to 60 minutes",
-  "60to90": "60 to 90 minutes",
+  "30to60": "30 to under 60 minutes",
+  "60to90": "60 to under 90 minutes",
   ge90: "90 minutes or more",
 };
 
@@ -307,11 +307,13 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     dot(s1, "endpoint endpoint--origin", 6);
     dot(s2, "endpoint endpoint--origin", 6);
     if (race < 1) dot(pts1[pts1.length - 1], "endpoint endpoint--head", 6);
-    chip(s1, [shortPlace(beat1.origin_label), clockMinutes(beat1.minutes * race)],
+    // Mid-race the chips give time on the road so far, not the trip's length (T112).
+    chip(s1, [shortPlace(beat1.origin_label),
+      race < 1 ? `${clockMinutes(beat1.minutes * race)} so far` : clockMinutes(beat1.minutes)],
       { variant: "accent", anchor: right(s1) ? "end" : "start" });
     chip(s2, f2 >= 1
       ? [shortPlace(beat2.origin_label), "arrived", formatMinutes(beat2.minutes)]
-      : [shortPlace(beat2.origin_label), formatMinutes(beat1.minutes * race)],
+      : [shortPlace(beat2.origin_label), `${formatMinutes(beat1.minutes * race)} so far`],
     { variant: "cream", anchor: right(s2) ? "end" : "start" });
   }
 
@@ -329,7 +331,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
   // on phones too. The HTML legend in step three stays the readable one; this copy is hidden
   // from screen readers.
   function mapKey() {
-    const short = { lt30: "Under 30", "30to60": "30–60", "60to90": "60–90", ge90: "90+ min" };
+    const short = { lt30: "Under 30", "30to60": "30–59", "60to90": "60–89", ge90: "90+ min" };
     const g = layers.labels.append("g").attr("class", "map-key").attr("aria-hidden", "true");
     const rowH = 20;
     const boxW = 104;

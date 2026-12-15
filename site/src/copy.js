@@ -57,7 +57,7 @@ export function buildCopy(story) {
     alt_beat3: story.alt_text.beat3,
     // Direction C signs (handoff sections 4, 5, and 7). Every place and time comes from story.json.
     hero_sign: {
-      eyebrow: "Nearest memory clinic",
+      eyebrow: "Nearest network memory clinic",
       place: b1.clinic_city,
       minutes: b1.minutes,
       from: [
@@ -67,7 +67,7 @@ export function buildCopy(story) {
     },
     counter: { eyebrow: "On the road", unit: "hr : min" },
     compare_sign: {
-      eyebrow: "Nearest memory clinic",
+      eyebrow: "Nearest network memory clinic",
       rows: [
         { label: `from ${shortPlace(b1.origin_label)}`, minutes: b1.minutes },
         { label: `from ${shortPlace(b2.origin_label)}`, minutes: b2.minutes },
@@ -76,7 +76,7 @@ export function buildCopy(story) {
     stat_sign: pop != null
       ? {
           number: near(pop),
-          text: "people 65 and older live 90 minutes or more from a memory clinic",
+          text: "people 65 and older live 90 minutes or more from a network memory clinic",
         }
       : null,
     finder_title: "Make your own sign",

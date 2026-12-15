@@ -147,7 +147,7 @@ h1 {
   display: flex; flex-direction: column; gap: 6px;
 }
 .sign p { margin: 0; }
-.sign__eyebrow { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
+.sign__eyebrow { text-wrap: balance; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
 .sign__place {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   font-size: clamp(2.6rem, 5.4vw, 4.75rem); font-weight: 800; line-height: 1.05;
@@ -464,6 +464,7 @@ h1 {
 
 /* Phones: map behind the steps, first screen stacked (handoff 5.1). */
 @media (max-width: 760px) {
+  :root { --phone-map-h: 56svh; }
   body { font-size: 1rem; }
   .only-wide { display: none; }
   .only-narrow { display: inline; }
@@ -496,9 +497,18 @@ h1 {
   .sign__stat-line { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   .sign__stat { font-size: 2.5rem; }
   .scrolly { grid-template-columns: minmax(0, 1fr); padding: 0; }
-  .scrolly__graphic { grid-column: 1; }
-  .scrolly__steps { grid-column: 1; position: relative; z-index: 2; padding: 50svh 1rem 50svh; }
-  .step { min-height: 90svh; }
+  /* T112: on phones the map is a panel across the top of the screen, and the story cards scroll
+     through the band below it and slide under the map, so no card covers what the story points
+     at. Only the finder card rides above the map, since the reader types into it. */
+  .scrolly__graphic {
+    grid-column: 1;
+    height: var(--phone-map-h);
+    z-index: 3;
+    background: var(--surface-1);
+    box-shadow: 0 8px 10px -8px rgb(36 66 56 / 0.45);
+  }
+  .scrolly__steps { grid-column: 1; position: relative; padding: calc(var(--phone-map-h) + 4svh) 1rem 30svh; }
+  .step { min-height: 90svh; position: relative; z-index: 1; }
   .step h2 { font-size: 1.6rem; }
   .step > * {
     background: var(--surface-1);
@@ -514,7 +524,7 @@ h1 {
   .step[data-step="2"] { min-height: 160svh; justify-content: space-between; }
   /* The finder card sits at the bottom of its step, and the map draws the state in the top half
      (T077). After a pick the heading and intro leave the screen but stay for screen readers. */
-  .step--finder { min-height: 100svh; justify-content: flex-end; }
+  .step--finder { min-height: 100svh; justify-content: flex-end; z-index: 4; }
   .step--finder.has-pick > h2,
   .step--finder.has-pick > p {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
@@ -528,7 +538,7 @@ h1 {
   .step--finder .finder { gap: 0.35rem; }
   .counter { top: 0.75rem; right: 0.5rem; }
   .counter__value { font-size: 1.75rem; }
-  .map { height: 92svh; margin-bottom: 0; }
+  .map { height: var(--phone-map-h); margin-bottom: 0; }
   /* On phones the marker sits at the top left, and only the current stop is named. */
   .progress { left: 0.75rem; top: 0.9rem; bottom: auto; transform: none; background: rgb(245 239 230 / 0.9); padding: 0.3rem 0.5rem; border-radius: 6px; }
   .method__cols { grid-template-columns: 1fr; gap: 2.5rem; }

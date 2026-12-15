@@ -15,7 +15,8 @@ const AUTOPLAY_MS = { 1: 4000, 2: 2500 };
 // The zoom out from the route to the state, in seconds (FR-034, amended T098).
 const ZOOM_S = 0.6;
 // The step that triggers a beat sits at the middle of the screen (FR-041).
-const OFFSET = 0.5;
+// On phones the cards show only below the map panel (T112), so a step starts lower on the screen.
+const OFFSET = window.matchMedia("(max-width: 760px)").matches ? 0.8 : 0.5;
 // Step to progress-marker stop: the trip has two steps.
 const STOP = [0, 0, 1, 2, 3];
 

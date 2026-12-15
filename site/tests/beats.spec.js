@@ -3,13 +3,14 @@ import { expect, test } from "@playwright/test";
 import { clockMinutes, shortPlace } from "../src/format.js";
 
 // Scroll the way a reader does, in small increments so progress events fire along the way,
-// until the trigger line (the middle of the viewport, T099) sits inside the step: near its end for the
+// until the trigger line (the middle of the viewport, T099; 80% down on phones, T112) sits inside the step: near its end for the
 // drive (step 1), so the drive completes, and at its middle for the others.
 async function scrollToStep(page, n, frac = null) {
   await page.locator(`.step[data-step="${n}"]`).evaluate(async (el, frac) => {
     const target = () => {
       const r = el.getBoundingClientRect();
-      return r.top + r.height * frac - window.innerHeight * 0.5;
+      const line = window.matchMedia("(max-width: 760px)").matches ? 0.8 : 0.5;
+      return r.top + r.height * frac - window.innerHeight * line;
     };
     for (let i = 0; i < 200 && Math.abs(target()) > 40; i++) {
       window.scrollBy(0, Math.sign(target()) * Math.min(120, Math.abs(target())));
