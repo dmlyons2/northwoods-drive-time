@@ -144,6 +144,17 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Sign posts (T106)
+
+- **Date:** 2026-12-15, on branch `001-sign-posts`.
+- Posts are CSS pseudo-elements, so they carry no text and screen readers never meet them.
+- **Sweep of 17 window sizes:** all pass. The extra height moved the first-screen scale at 320
+  by 568 from 72% to 68%; every other size is unchanged.
+- **Automated:** `npm run check` passed 30, 2 skipped. **Load time:** 0.29 to 0.30 s on home
+  broadband, 1.17 to 1.18 s on slow 4G, 145 to 146 KB.
+- `thumbnail.png` and `beat-3.png` were regenerated with the posts.
+- On phones each sign floats over the map, so its post stands on the map.
+
 ## Stat sign flagged by an automated scan (T105)
 
 - **Finding:** Dave's WCAG scan flagged `.sign__stat` ("33,500") as a paragraph styled as a

@@ -16,6 +16,8 @@
 
 **Amended**: 2026-12-15. Added FR-039 to FR-042 and revised FR-033 and FR-034, after Dave reported that moving between steps sometimes felt stuck, or ahead of or behind the content (tasks T098 to T102). Measured causes: the drive text held still for about a screen, the race and band fill ran on a clock, the map switched before its text arrived, and nothing showed where the reader was.
 
+**Amended**: 2026-12-15. Added FR-044 after Dave asked that the signs stand on posts like road signs (task T106).
+
 **Amended**: 2026-12-15. Added FR-043 after Dave asked that the layout adapt to whatever window it opens in (tasks T103 and T104). A sweep of 17 window sizes found the map squeezed to 163 px on portrait tablets, sideways scrolling on phones up to 390 px wide, the first-screen sign cut off at 320 by 568 and 1024 by 768, and a broken layout on phones held sideways.
 
 **Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
@@ -188,6 +190,7 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 - **FR-040**: The drive's text MUST NOT stay still for more than about 0.6 of a screen of scrolling, and a status line under it MUST say when the trip is under way and when it has arrived, ending with a prompt to keep scrolling.
 - **FR-041**: On wide screens, the step whose text matches the map MUST be marked with a red rule, and the other steps' text MUST fade to a gray that still meets WCAG 2.2 AA contrast (FR-018). The map MUST switch beats as the old step's text leaves and the new step's text reaches the middle of the screen.
 - **FR-042**: A progress marker beside the map MUST show the story's four stops (the trip, Madison, the state, your town), mark the current one, and fill the line after it as the drive and the race play. It is a visual aid only; the steps' headings carry the same structure for screen readers.
+- **FR-044**: Each guide sign MUST stand on posts that fade out toward the ground: two under the large first-screen sign, one under each smaller sign. The posts are decoration only, never announced by screen readers, and take up layout space so they never cover the content below.
 - **FR-043**: The page MUST lay out without sideways scrolling, without the first-screen sign covering the headline, and with map labels inside the map and clear of each other and of the counter, progress marker, and band key, in windows from 320 by 568 to 3440 by 1440, portrait and landscape. The first screen MUST be measured once drawn and on every resize, and scaled down only as far as needed to fit one screen, but not below 60% (FR-001, FR-019). The map MUST measure what is drawn over it on every render and keep its drawing and labels clear of it.
 
 ### Key Entities

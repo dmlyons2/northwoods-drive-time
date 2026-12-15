@@ -230,6 +230,7 @@ Dave chose changes 1 to 6 of 7 on 2026-12-15. GSAP 3.15 is used under its Standa
 
 - [X] T103 [US1] Adaptive layout (FR-043): text column at most 40% of the width and the map SVG allowed to shrink, in `site/styles.css`; the first screen stacks between 761 and 900 px wide; the progress marker and the legend size themselves to their own width with container queries; `fitFirstScreen()` in `site/src/main.js` measures the first screen on load, after the font loads, and on resize, and sets `--fit`; `site/src/map.js` measures the marker, counter, and band key on every render, insets the drawing below a marker across the top, and moves labels clear of them and of each other
 - [X] T105 [US1] Stat sign as one paragraph: the number and its sentence share one `<p>` in `site/src/sign.js` so a screen reader reads them together, after an automated scan flagged the lone large number as a paragraph styled as a heading; layout unchanged in `site/styles.css`; asserted in `site/tests/a11y.spec.js`
+- [X] T106 [US1] Sign posts (FR-044): `::before` and `::after` posts on `.sign` in `site/styles.css`, two on the large sign and one on `.sign--small`, each a gradient from pine to clear, with a bottom margin of the post's height; shorter on phones. Recheck: the 17-size sweep, `npm run check`, load time, static images and thumbnail regenerated
 - [X] T104 Recheck: the 17-size layout sweep, the new `site/tests/layout.spec.js` (10 sizes), `npm run check`, `npm run load-time`, static images; record in `a11y-check.md`
 
 ## Phase 7: Polish & Submission
