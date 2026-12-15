@@ -144,6 +144,15 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Deploy of road routes and the road-class fix (2026-12-15)
+
+- **Deploy:** main at e25bec0, Pages run 49632462213, success. Also live since the earlier
+  deploys today: the stat sign fix (T105), sign posts (T106), and library credits (T109).
+- **Live check** at 1366 by 768 and 390 by 844: first-screen sign 2 hr 04 min; stat sign 34,400;
+  picking Ackley draws the road (no straight line) and its sign reads 1 hr 28 min; the method note
+  names Ackley at 88 minutes against 78; the "Software licenses" link is present; no sideways
+  scrolling, no failed requests or page errors.
+
 ## Road routes and the road-class fix (T107, T108)
 
 - **Date:** 2026-12-15, on branch `001-road-routes`, not yet deployed.
