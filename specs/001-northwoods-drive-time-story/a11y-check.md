@@ -144,6 +144,24 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Road routes and the road-class fix (T107, T108)
+
+- **Date:** 2026-12-15, on branch `001-road-routes`, not yet deployed.
+- **Found by:** checking Ackley to Marshfield in Google Maps: 1 hr 18 min (75.3 mi) against
+  2 hr 20 min on the page. Valhalla spent 56 minutes on 7.5 km of Pine River Road at the start.
+- **Measured before the fix:** 18 of the first 414 finder routes spent 10 minutes or more below
+  20 km/h. **Batch against single:** 306 of 313 sampled trips matched within half a minute; one
+  tract changed band.
+- **Numbers that change on the page:** headline 2 hr 02 min to 2 hr 04 min (round trip 4 hr 04
+  to 4 hr 08); 33,494 to 34,414 people 65 and older 90 minutes or more away (stat sign 33,500 to
+  34,400); within an hour 92.3% to 92.1% (still 92%); Oneida and Vilas share 52% to 51%;
+  calibration factor 0.9336 to 0.9465; 76 of 1,909 finder places change band.
+- **Checks:** strict build passed; 18 pipeline tests passed; `npm run check` passed 36, 2 skipped,
+  after merging main; 17-size sweep all pass; load time 0.29 to 0.30 s broadband, 1.18 s slow 4G,
+  146 to 147 KB.
+- **Looked at:** La Pointe (Madeline Island) draws its ferry crossing with a dashed connector from
+  the town's point; the method note names Ackley, 88 minutes against 78.
+
 ## Sign posts (T106)
 
 - **Date:** 2026-12-15, on branch `001-sign-posts`.
