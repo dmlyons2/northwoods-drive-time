@@ -22,7 +22,7 @@ export function buildCopy(story) {
     caregiver_label: b1.caregiver_label,
     beat1_intro:
       `A woman drives her father from ${b1.origin_label} to his first memory evaluation. ` +
-      `The nearest memory clinic open to the public is ${b1.clinic_name} in ${b1.clinic_city}.`,
+      `The nearest memory clinic in the state's network is ${b1.clinic_name} in ${b1.clinic_city}.`,
     beat1_drive:
       `Keep scrolling to make the drive. It takes about ${spokenMinutes(b1.minutes)} each way, ` +
       `about ${spokenMinutes(b1.round_trip_minutes)} there and back, before the appointment ` +
@@ -35,19 +35,22 @@ export function buildCopy(story) {
       `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.` +
       (b3.median65_minutes_state != null && b3.median65_minutes_northwoods != null
         ? ` Those are the two ends. Half of Wisconsinites 65 and older live within about ` +
-          `${spokenMinutes(b3.median65_minutes_state)} of a memory clinic open to the public; in ` +
+          `${spokenMinutes(b3.median65_minutes_state)} of a network memory clinic; in ` +
           `${countyList} counties, half live about ` +
           `${spokenMinutes(b3.median65_minutes_northwoods)} away or more.`
         : ""),
     alt_beat2: story.alt_text.beat2,
     beat3_text:
       `About ${b3.share65_within_60}% of Wisconsinites 65 and older live within an hour of a ` +
-      "memory clinic open to the public. The longest drives, 90 minutes or more, cluster in the " +
+      "memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the " +
       `Northwoods: ${b3.leaders_share_ge90}% of the people 65 and older in that band live in ` +
       `${b3.ge90_leaders.join(" and ")} counties. Those places are also older: ` +
       `${b3.older_share_ge90}% of their residents are 65 or older, against ` +
       `${b3.older_share_state}% statewide.`,
-    border_caveat: borderCaveat(story),
+    network_note:
+      "The map counts only memory clinics in the Wisconsin Alzheimer's Institute network. General " +
+      "neurology clinics, such as Aspirus in Rhinelander and in Ironwood, Michigan, can also " +
+      "evaluate memory loss, and in some places they are closer.",
     alt_beat3: story.alt_text.beat3,
     // Direction C signs (handoff sections 4, 5, and 7). Every place and time comes from story.json.
     hero_sign: {
@@ -80,9 +83,8 @@ export function buildCopy(story) {
     finder_privacy: "What you type stays in your browser.",
     finder_intro:
       "How far is the drive from where you live? Find any Wisconsin city, village, or town to " +
-      "see its nearest memory clinic open to the public in the Wisconsin Alzheimer's Institute " +
-      "network. Near the Minnesota and Michigan lines, it also names a closer clinic across the " +
-      "state line.",
+      "see its nearest memory clinic in the Wisconsin Alzheimer's Institute network. A general " +
+      "neurology clinic, in Wisconsin or across the state line, may be closer.",
     legend_counts: Object.fromEntries(Object.entries(b3.band_pop65 ?? {}).map(([b, n]) => [b, near(n)])),
     method: methodHtml(story, countyList, cal),
     ai_use:
@@ -112,19 +114,6 @@ function waterText(story) {
       `${are(n)} not drawn. `;
   }
   return text;
-}
-
-// Tracts where a clinic across the state line is closer than the shading shows (T079).
-function borderCaveat(story) {
-  const bc = story.border_closer;
-  if (!bc || !bc.tracts) return "";
-  const c = bc.counties;
-  const list = c.length > 1 ? `${c.slice(0, -1).join(", ")}${c.length > 2 ? "," : ""} and ${c[c.length - 1]}` : c[0];
-  return (
-    `In parts of ${list} ${c.length > 1 ? "counties" : "County"}, a clinic across the state line ` +
-    "is closer than the shading shows. The map counts only clinics in the Wisconsin " +
-    "Alzheimer's Institute network."
-  );
 }
 
 function capitalize(s) {
@@ -165,12 +154,14 @@ function esc(s) {
 function methodHtml(story, countyList, cal) {
   const unroutable = story.unroutable_tracts;
   return [
-    `<p><strong>Memory clinics.</strong> The clinics are the Wisconsin Alzheimer's Institute ` +
-      `memory clinic network, limited to clinics open to the general public. Four VA clinics on ` +
-      `the list serve veterans only and are left out. Neurology and neuropsychology clinics just ` +
-      `across the state line, in Duluth and Marquette, were also checked. They do not appear on ` +
-      `the map, but any county where one of them is closer is left out of the Northwoods named ` +
-      `here.${droppedText(story)}</p>`,
+    `<p><strong>Memory clinics.</strong> "The state's network" means the Wisconsin Alzheimer's ` +
+      `Institute memory clinic network, limited to clinics open to the general public. Four VA ` +
+      `clinics on the list serve veterans only and are left out. The network is the one statewide ` +
+      `list of memory clinics, so the story counts only its clinics, in every county. General ` +
+      `neurology and neuropsychology clinics can also evaluate memory loss, and some are closer ` +
+      `than the nearest network clinic: Aspirus has neurology in Rhinelander and in Ironwood, ` +
+      `Michigan, and Essentia Health has neurology and neuropsychology in Duluth, Minnesota. ` +
+      `They are not on the map, and the drive times do not count them.${droppedText(story)}</p>`,
     `<p><strong>Where trips start.</strong> Each trip starts at a 2020 census tract's center of ` +
       `population, a point the Census Bureau publishes to show where people in that tract live. ` +
       `No trip starts at anyone's home. The caregiver in the story is a composite, not a real ` +

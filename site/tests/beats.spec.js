@@ -44,11 +44,9 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
   for (const [band, n] of Object.entries(story.beats[2].band_pop65)) {
     await expect(page.locator("#legend .legend__count").nth(story.beats[2].bands.indexOf(band))).toHaveText(near(n));
   }
-  // T081: the band key inside the map; T079: the border caveat names the counties.
+  // T081: the band key inside the map; T086: the note that only network clinics count.
   await expect(page.locator("#map .map-key text")).toHaveCount(4);
-  for (const c of story.border_closer.counties) {
-    await expect(page.locator('[data-bind="border_caveat"]')).toContainText(c);
-  }
+  await expect(page.locator('[data-bind="network_note"]')).toContainText("Wisconsin Alzheimer's Institute network");
   await expect(page.locator("#counter")).toBeHidden();
   await expect(page.locator("#map-alt")).toHaveText(story.alt_text.beat3);
 

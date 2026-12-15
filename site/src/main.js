@@ -7,7 +7,7 @@ import "@fontsource/overpass/800.css";
 import { reducedMotion, setupBeats } from "./beats.js";
 import { buildCopy } from "./copy.js";
 import { createCounter } from "./counter.js";
-import { borderText, createFinder } from "./finder.js";
+import { createFinder } from "./finder.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
 import { compareSign, guideSign, mount, statSign } from "./sign.js";
 
@@ -132,7 +132,6 @@ async function main() {
   const places = await load("places.json");
   const signSlot = document.getElementById("sign-finder");
   const finderStep = document.querySelector(".step--finder");
-  const borderNote = document.getElementById("finder-border");
   const phone = window.matchMedia("(max-width: 760px)");
   const compareLine = document.getElementById("finder-compare");
   createFinder({
@@ -141,7 +140,7 @@ async function main() {
     status: document.getElementById("finder-status"),
     result: document.getElementById("finder-result"),
     data: places,
-    onPick: (place, clinic, border) => {
+    onPick: (place, clinic) => {
       mount(signSlot, guideSign({
         eyebrow: copy.hero_sign.eyebrow,
         place: clinic.city,
@@ -151,8 +150,6 @@ async function main() {
       }));
       signSlot.hidden = false;
       compareLine.hidden = false;
-      borderNote.textContent = border ? borderText(border) : "";
-      borderNote.hidden = !border;
       finderStep.classList.add("has-pick");
       beats.setPick(place, clinic);
       // On phones, bring the card's bottom edge to the bottom of the screen so the map shows
@@ -166,7 +163,6 @@ async function main() {
     onClear: () => {
       signSlot.hidden = true;
       compareLine.hidden = true;
-      borderNote.hidden = true;
       finderStep.classList.remove("has-pick");
     },
   });
