@@ -11,7 +11,7 @@
     {
       "county": "Florence",
       "geoid": "55037190200",
-      "minutes": 123.6,
+      "minutes": 109.7,
       "clinic_id": "prevea",
       "kept": true,
       "reason": null
@@ -19,7 +19,7 @@
     {
       "county": "Forest",
       "geoid": "55041950300",
-      "minutes": 122.0,
+      "minutes": 123.7,
       "clinic_id": "prevea",
       "kept": true,
       "reason": null
@@ -27,7 +27,7 @@
     {
       "county": "Vilas",
       "geoid": "55125950700",
-      "minutes": 103.2,
+      "minutes": 104.7,
       "clinic_id": "essentia-health-ashland",
       "kept": true,
       "reason": null
@@ -35,19 +35,19 @@
     {
       "county": "Oneida",
       "geoid": "55085971500",
-      "minutes": 106.5,
+      "minutes": 108.0,
       "clinic_id": "marshfield-memory-disorders-clinic",
       "kept": true,
       "reason": null
     }
   ],
   "calibration": {
-    "factor": 0.9336,
+    "factor": 0.9465,
     "check_trips": 22,
     "reference_service": [
       "Google Maps"
     ],
-    "max_error_minutes": 14.9
+    "max_error_minutes": 9.8
   },
   "beats": [
     {
@@ -57,10 +57,10 @@
       "clinic_id": "prevea",
       "clinic_name": "Prevea Health Clinic",
       "clinic_city": "Green Bay",
-      "minutes": 122,
+      "minutes": 124,
       "route_file": "route-beat1.geojson",
       "caregiver_label": "A composite story. The trip starts at a census population center, not a real home.",
-      "round_trip_minutes": 244
+      "round_trip_minutes": 248
     },
     {
       "beat": 2,
@@ -81,12 +81,12 @@
         "ge90"
       ],
       "band_tracts": {
-        "lt30": 972,
-        "30to60": 444,
-        "60to90": 64,
-        "ge90": 46
+        "lt30": 965,
+        "30to60": 448,
+        "60to90": 66,
+        "ge90": 47
       },
-      "pop65_ge90": 33494,
+      "pop65_ge90": 34414,
       "share_within_60": 94,
       "ge90_by_county": [
         {
@@ -100,14 +100,14 @@
           "pop65": 6888
         },
         {
+          "county": "Langlade",
+          "tracts": 7,
+          "pop65": 4906
+        },
+        {
           "county": "Marinette",
           "tracts": 5,
           "pop65": 4437
-        },
-        {
-          "county": "Langlade",
-          "tracts": 6,
-          "pop65": 3986
         },
         {
           "county": "Forest",
@@ -139,33 +139,41 @@
         "Oneida",
         "Vilas"
       ],
-      "leaders_share_ge90": 52,
+      "leaders_share_ge90": 51,
       "band_pop65": {
-        "lt30": 642410,
-        "30to60": 335902,
-        "60to90": 48211,
-        "ge90": 33494
+        "lt30": 637152,
+        "30to60": 339120,
+        "60to90": 49331,
+        "ge90": 34414
       },
       "share65_within_60": 92,
       "older_share_ge90": 29,
       "older_share_state": 18,
-      "median65_minutes_state": 24,
-      "median65_minutes_northwoods": 111
+      "median65_minutes_state": 23,
+      "median65_minutes_northwoods": 108
     }
   ],
   "unroutable_tracts": 0,
   "no_population_tracts": 16,
   "no_population_drawn": 2,
   "alt_text": {
-    "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. The drive from near Crandon, Forest County to the nearest network memory clinic, in Green Bay, takes about 2 hours 2 minutes.",
-    "beat1": "Map of a route from near Crandon, Forest County to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 2 minutes.",
-    "beat2": "Map comparing two trips. From downtown Madison, the nearest network memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 2 minutes.",
-    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the Northwoods; 52% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
+    "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. The drive from near Crandon, Forest County to the nearest network memory clinic, in Green Bay, takes about 2 hours 4 minutes.",
+    "beat1": "Map of a route from near Crandon, Forest County to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 4 minutes.",
+    "beat2": "Map comparing two trips. From downtown Madison, the nearest network memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 4 minutes.",
+    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the Northwoods; 51% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
   },
   "places": {
     "count": 1909,
     "unroutable": 1,
-    "checks": 5,
-    "checks_max_error_minutes": 10.1
+    "checks": 6,
+    "checks_max_error_minutes": 10.1,
+    "check_misses": [
+      {
+        "place": "Ackley (town), Langlade County",
+        "clinic_city": "Marshfield",
+        "minutes": 88,
+        "reference": 78
+      }
+    ]
   }
 }

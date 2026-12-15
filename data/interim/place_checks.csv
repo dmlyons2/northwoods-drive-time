@@ -1,6 +1,7 @@
 label,geoid,clinic_id,setting,o_lat,o_lon,d_lat,d_lon,valhalla_minutes,reference_minutes,reference_service,checked
 "Lincoln (town), Vilas County to Ashland",5512544525,essentia-health-ashland,rural,45.90723,-89.246501,46.56693299729,-90.889725011508,129.5,131,Google Maps,2026-12-14
 "Rhinelander (city), Oneida County to Marshfield",5508567200,marshfield-memory-disorders-clinic,small_city,45.636129,-89.425517,44.675958657982,-90.179978190853,110.7,99,Google Maps,2026-12-14
-"Madison (city), Dane County to Madison",5502548000,uw-health-neurology,urban,43.087815,-89.429856,43.077156159602,-89.429170510732,5.7,5,Google Maps,2026-12-14
+"Madison (city), Dane County to Madison",5502548000,uw-health-neurology,urban,43.087815,-89.429856,43.077156159602,-89.429170510732,4.4,5,Google Maps,2026-12-14
 "Prairie du Chien (city), Crawford County to Platteville",5502365050,southwest-health-center-memory-diagnostic-clinic,small_city,43.043341,-91.137332,42.721106451798,-90.455834681423,68.0,64,Google Maps,2026-12-14
 "Lincoln (town), Adams County to Mauston",5500144250,mile-bluff-memory-assessment-clinic,rural,43.944418,-89.642553,43.783554879234,-90.076743754149,50.6,45,Google Maps,2026-12-14
+"Ackley (town), Langlade County to Marshfield",5506700225,marshfield-memory-disorders-clinic,rural,45.174622,-89.336553,44.675958657982,-90.179978190853,93.1,78,Google Maps,2026-12-15
