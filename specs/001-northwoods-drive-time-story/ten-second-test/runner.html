@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-second test runner (SC-001)</title>
+<style>
+  :root { --pine: #244238; --cream: #f5efe6; --red: #b83a2d; font-family: system-ui, sans-serif; color: var(--pine); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+  p, li, label { line-height: 1.5; }
+  button { font: inherit; font-weight: 700; padding: 0.6rem 1.1rem; border-radius: 6px; border: 2px solid var(--pine); background: var(--pine); color: var(--cream); cursor: pointer; }
+  button.secondary { background: transparent; color: var(--pine); }
+  input[type=text], textarea { font: inherit; width: 100%; padding: 0.5rem; border: 2px solid var(--pine); border-radius: 6px; }
+  textarea { min-height: 5rem; }
+  fieldset { border: 1px solid #c8bca8; border-radius: 6px; margin: 1rem 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: 0.9rem; }
+  th, td { border: 1px solid #c8bca8; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  #stage { position: fixed; inset: 0; background: #fff; display: none; }
+  #stage iframe { width: 100%; height: 100%; border: 0; opacity: 0; }
+  #stage .shield { position: absolute; inset: 0; }
+  #stage .status { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.25rem; background: var(--cream); }
+  .hidden { display: none; }
+  .note { font-size: 0.9rem; color: #4d5e56; }
+</style>
+</head>
+<body>
+<main id="setup">
+  <h1>10-second test (SC-001)</h1>
+  <p>This page shows the live first screen for 10 seconds, with scrolling blocked, then hides it. Hand the
+    participant the computer when you press Start. Do not explain the piece beforehand.</p>
+  <label>Participant number <input type="text" id="who" value="1" inputmode="numeric"></label>
+  <label>Notes (device, how they know the project: must be "not seen it")
+    <input type="text" id="device" placeholder="e.g. laptop, coworker in another unit"></label>
+  <p><button id="start">Start (goes full screen)</button></p>
+  <p class="note">For a phone participant, skip this page: open the live link on your phone, hand it over
+    after it loads, take it back after 10 seconds, and enter the answer here with "phone" in the notes.
+    Use <button class="secondary" id="manual" type="button">Enter an answer without showing the page</button>.</p>
+  <h2>Answers so far</h2>
+  <table><thead><tr><th>#</th><th>Device and notes</th><th>Answer, verbatim</th><th>Clinic</th><th>Long drive</th><th>Where</th><th>Pass</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+  <p><button class="secondary" id="copy" type="button">Copy table as Markdown</button>
+    <button class="secondary" id="clear" type="button">Clear all answers</button>
+    <span id="copied" class="note"></span></p>
+</main>
+
+<main id="ask" class="hidden">
+  <h1>In one sentence, what is this page saying?</h1>
+  <p class="note">Ask exactly that, once. Type their words as they say them. Do not prompt or follow up.</p>
+  <textarea id="answer" aria-label="Answer, verbatim"></textarea>
+  <fieldset><legend>Score against the rule in ten-second-test.md</legend>
+    <label><input type="checkbox" id="c1"> Names memory care: a memory clinic, dementia or Alzheimer's care, or a memory evaluation</label><br>
+    <label><input type="checkbox" id="c2"> Says the drive is long: about two hours, or "far", "a long drive"</label><br>
+    <label><input type="checkbox" id="c3"> Says where: the Northwoods, or northern or rural Wisconsin</label>
+  </fieldset>
+  <p><button id="save">Save and return</button></p>
+</main>
+
+<div id="stage" aria-live="polite">
+  <iframe id="frame" title="Live first screen"></iframe>
+  <div class="shield"></div>
+  <div class="status" id="status">Loading…</div>
+</div>
+
+<script>
+  const LIVE = "https://dmlyons2.github.io/northwoods-drive-time/";
+  const SECONDS = 10;
+  const KEY = "ten-second-test-answers";
+  const $ = (id) => document.getElementById(id);
+  const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+  const store = (a) => localStorage.setItem(KEY, JSON.stringify(a));
+  const yes = (b) => (b ? "yes" : "no");
+
+  function render() {
+    $("rows").innerHTML = "";
+    for (const r of load()) {
+      const tr = document.createElement("tr");
+      for (const v of [r.who, r.device, r.answer, yes(r.c1), yes(r.c2), yes(r.c3), r.c1 && r.c2 && r.c3 ? "PASS" : "fail"]) {
+        const td = document.createElement("td"); td.textContent = v; tr.append(td);
+      }
+      $("rows").append(tr);
+    }
+  }
+
+  function showAsk() {
+    $("setup").classList.add("hidden");
+    $("ask").classList.remove("hidden");
+    for (const id of ["c1", "c2", "c3"]) $(id).checked = false;
+    $("answer").value = "";
+    $("answer").focus();
+  }
+
+  $("start").addEventListener("click", async () => {
+    try { await document.documentElement.requestFullscreen(); } catch { /* fine without it */ }
+    const stage = $("stage"), frame = $("frame"), status = $("status");
+    stage.style.display = "block";
+    status.textContent = "Loading…";
+    status.style.display = "grid";
+    frame.style.opacity = 0;
+    frame.onload = () => {
+      // Let fonts load and the first screen fit itself before the clock starts.
+      setTimeout(() => {
+        status.style.display = "none";
+        frame.style.opacity = 1;
+        setTimeout(() => {
+          frame.removeAttribute("src");
+          stage.style.display = "none";
+          if (document.fullscreenElement) document.exitFullscreen();
+          showAsk();
+        }, SECONDS * 1000);
+      }, 1500);
+    };
+    frame.src = `${LIVE}?t=${Date.now()}`;
+  });
+  // The shield stops scrolling and clicks: the test is the first screen, before scrolling.
+  document.querySelector(".shield").addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+  document.querySelector(".shield").addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+  $("manual").addEventListener("click", showAsk);
+
+  $("save").addEventListener("click", () => {
+    const rows = load();
+    rows.push({ who: $("who").value, device: $("device").value, answer: $("answer").value.trim(),
+      c1: $("c1").checked, c2: $("c2").checked, c3: $("c3").checked });
+    store(rows);
+    $("who").value = String(Number($("who").value || 0) + 1);
+    $("device").value = "";
+    $("ask").classList.add("hidden");
+    $("setup").classList.remove("hidden");
+    render();
+  });
+
+  $("copy").addEventListener("click", async () => {
+    const rows = load();
+    const cell = (s) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
+    const passes = rows.filter((r) => r.c1 && r.c2 && r.c3).length;
+    const md = ["| # | Device and notes | Answer, verbatim | Clinic | Long drive | Where | Pass |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      ...rows.map((r) => `| ${cell(r.who)} | ${cell(r.device)} | "${cell(r.answer)}" | ${yes(r.c1)} | ${yes(r.c2)} | ${yes(r.c3)} | ${r.c1 && r.c2 && r.c3 ? "pass" : "fail"} |`),
+      "", `Result: ${passes} of ${rows.length} passed. SC-001 needs at least 4 of 5.`].join("\n");
+    await navigator.clipboard.writeText(md);
+    $("copied").textContent = "Copied. Paste it into ten-second-test.md.";
+  });
+
+  $("clear").addEventListener("click", () => {
+    if ($("clear").dataset.armed) { store([]); render(); delete $("clear").dataset.armed; $("clear").textContent = "Clear all answers"; }
+    else { $("clear").dataset.armed = "1"; $("clear").textContent = "Click again to clear"; }
+  });
+
+  render();
+</script>
+</body>
+</html>
