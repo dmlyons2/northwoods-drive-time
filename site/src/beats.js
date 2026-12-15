@@ -1,20 +1,29 @@
-// Scroll beats (T026 to T028, T031, T090 to T093). Steps: 0 sets up the trip, 1 drives it with
-// scroll progress, 2 zooms out and races Madison, 3 fills in the state, 4 is the finder.
-// Reduced motion shows each end state at once (FR-015, FR-038).
+// Scroll beats (T026 to T028, T031, T090 to T093, T098 to T101). Steps: 0 sets up the trip,
+// 1 drives it with scroll progress, 2 zooms out and races Madison with scroll progress, 3 fills
+// in the state, 4 is the finder. Reduced motion shows each end state at once (FR-015, FR-038).
 import scrollama from "scrollama";
 import { gsapOrNull, reducedMotion } from "./motion.js";
 
 export { reducedMotion };
 
-const DRIVE_END = 0.85;
-// A keyboard user who tabs to the drive does not scroll through it, so it plays on its own.
-const AUTOPLAY_MS = 4000;
-// The race in beat two lasts this long for the Crandon trip; Madison takes its true share.
-const RACE_S = 5;
+// Steps that play with scroll, and the share of each step's scroll at which they finish, so the
+// full trip shows before the next step arrives (FR-032, FR-033).
+const SCRUB_END = { 1: 0.85, 2: 0.7 };
+// A keyboard user who tabs to a scroll-played step does not scroll through it, so it plays on
+// its own over this long (FR-018).
+const AUTOPLAY_MS = { 1: 4000, 2: 2500 };
+// The zoom out from the route to the state, in seconds (FR-034, amended T098).
+const ZOOM_S = 0.6;
+// The step that triggers a beat sits at the middle of the screen (FR-041).
+const OFFSET = 0.5;
+// Step to progress-marker stop: the trip has two steps.
+const STOP = [0, 0, 1, 2, 3];
 
-export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
+export function setupBeats({ map, counter, story, progress, cue, onBeatThree = () => {} }) {
   const [beat1] = story.beats;
   const altEl = document.getElementById("map-alt");
+  const scrolly = document.querySelector(".scrolly");
+  const steps = [...document.querySelectorAll(".scrolly__steps .step")];
   let pick = null; // the finder's chosen place and clinic (T059)
 
   function alt(step) {
@@ -44,75 +53,97 @@ export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
     else if (step <= 2) counter.set(beat1.minutes * p);
   }
 
-  function show(step, progress = 1) {
-    const p = reducedMotion() ? 1 : progress;
+  // Wayfinding (FR-040, FR-042): the drive's status line and the progress marker.
+  function wayfind(step, p) {
+    progress?.set(STOP[step], step === 1 || step === 2 ? p : 0);
+    if (cue) {
+      const arrived = step > 1 || (step === 1 && p >= 1);
+      cue.el.textContent = arrived ? cue.arrived : cue.going;
+      cue.el.classList.toggle("is-arrived", arrived);
+    }
+  }
+
+  function show(step, progressP = 1) {
+    const p = reducedMotion() ? 1 : progressP;
     map.render(step, step <= 2 ? p : 1, step === 4 ? pick : null);
     alt(step);
     counterFor(step, step === 0 ? 0 : p);
+    wayfind(step, step === 0 ? 0 : p);
+  }
+
+  // The step whose text matches the map is marked; the others fade (FR-041).
+  function markActive(index) {
+    steps.forEach((s, i) => s.classList.toggle("is-active", i === index));
+    scrolly.classList.toggle("has-active", index !== null);
   }
 
   let active = 0;
-  let driveP = 0; // how much of the drive is on screen
-  let autoplay = null; // requestAnimationFrame id while the drive plays on its own
-  let played = false; // the drive played to the end on its own; scrolling must not rewind it
-  let running = null; // the zoom, race, or band fill now playing
+  const prog = { 1: 0, 2: 0 }; // how much of the drive and of the race is on screen
+  const played = { 1: false, 2: false }; // played to the end on its own; scroll must not rewind it
+  let autoplay = null; // { step, id } while a step plays on its own
+  let zooming = false; // the zoom into beat two is running; the race waits for it
+  let running = null; // the zoom, band fill, or pick animation now playing
+  let glide = null;
 
   function stopRunning() {
     if (running) running.kill();
     running = null;
+    zooming = false;
     map.settle();
   }
 
-  function drive(p) {
-    driveP = p;
-    show(1, p);
+  // Draw a scroll-played step at `p`.
+  function scrub(step, p) {
+    prog[step] = p;
+    if (step === 2 && zooming) return;
+    show(step, p);
   }
 
-  // Scroll progress reaches the drive through a short ease, so the marker glides (FR-032).
+  // Scroll progress reaches the map through a short ease, so the marker glides (FR-032).
   const target = { p: 0 };
-  let glide = null;
-  function driveTo(p) {
+  function glideTo(step, p) {
     const g = gsapOrNull();
-    if (!g) { drive(p); return; }
+    if (!g) { scrub(step, p); return; }
     glide?.kill();
-    target.p = driveP;
+    target.p = prog[step];
     glide = g.to(target, {
       p, duration: 0.45, ease: "power3.out",
-      onUpdate: () => { if (active === 1 && autoplay === null) drive(target.p); },
+      onUpdate: () => { if (active === step && autoplay === null) scrub(step, target.p); },
     });
   }
 
   function stopAutoplay() {
-    if (autoplay !== null) cancelAnimationFrame(autoplay);
+    if (autoplay !== null) cancelAnimationFrame(autoplay.id);
     autoplay = null;
   }
 
-  function startAutoplay() {
+  function startAutoplay(step) {
     stopAutoplay();
     glide?.kill();
-    const from = driveP;
+    const from = prog[step];
     const t0 = performance.now();
     const tick = (now) => {
-      const t = Math.min(1, (now - t0) / AUTOPLAY_MS);
-      drive(from + (1 - from) * t);
-      autoplay = t < 1 ? requestAnimationFrame(tick) : null;
-      if (t >= 1) played = true;
+      const t = Math.min(1, (now - t0) / AUTOPLAY_MS[step]);
+      scrub(step, from + (1 - from) * t);
+      if (t < 1) autoplay.id = requestAnimationFrame(tick);
+      else { autoplay = null; played[step] = true; }
     };
-    autoplay = requestAnimationFrame(tick);
+    autoplay = { step, id: requestAnimationFrame(tick) };
   }
 
-  // Beat two from above: zoom out from the route, then race the two trips (FR-033, FR-034).
-  function playBeatTwo(prev) {
+  // Beat two from above: a short zoom out from the route, then the race follows the scroll
+  // (FR-033, FR-034).
+  function enterBeatTwo(prev) {
+    prog[2] = 0;
+    show(2, 0);
     const g = gsapOrNull();
-    show(2, g ? 0 : 1);
-    if (!g) return;
-    const race = { t: 0 };
-    running = g.timeline();
-    const zoom = map.zoomFrom(prev);
-    if (zoom) running.add(zoom);
-    running.to(race, {
-      t: 1, duration: RACE_S, ease: "none",
-      onUpdate: () => { if (active === 2) { map.render(2, race.t); counter.set(beat1.minutes * race.t); } },
+    if (!g) { scrub(2, 1); return; }
+    const zoom = map.zoomFrom(prev, ZOOM_S);
+    if (!zoom) return;
+    zooming = true;
+    running = g.timeline().add(zoom).call(() => {
+      zooming = false;
+      if (active === 2) show(2, prog[2]);
     });
   }
 
@@ -126,43 +157,51 @@ export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
 
   const scroller = scrollama();
   scroller
-    .setup({ step: ".scrolly__steps .step", offset: 0.6, progress: true })
+    .setup({ step: ".scrolly__steps .step", offset: OFFSET, progress: true })
     .onStepEnter(({ index, direction }) => {
       const prev = map.framing();
       active = index;
+      markActive(index);
       if (autoplay !== null) {
-        // Focus jumps the page to the drive, passing earlier steps: those must not stop it.
-        if (index <= 1) return;
+        // Focus jumps the page to the step, passing earlier steps: those must not stop it.
+        if (index <= autoplay.step) return;
         stopAutoplay();
       }
       // The finder step arriving just after a pick must not cut short the pick's zoom.
       if (index === 4 && pick && running?.data === "pick" && running.isActive()) return;
       stopRunning();
       glide?.kill();
-      if (index !== 1) played = false;
-      if (index === 1 && played) return;
+      for (const s of [1, 2]) if (s !== index) played[s] = false;
+      if (played[index]) return;
       const down = direction === "down";
-      // Entering the drive from above starts the counter at zero; from below, it ends full.
-      if (index === 1) drive(down || reducedMotion() ? (down ? 0 : 1) : 1);
-      else if (index === 2 && down) playBeatTwo(prev);
+      // Entering a scroll-played step from above starts it at zero; from below, it ends full.
+      if (index === 1) scrub(1, down && !reducedMotion() ? 0 : 1);
+      else if (index === 2 && down && !reducedMotion()) enterBeatTwo(prev);
+      else if (index === 2) scrub(2, 1);
       else if (index === 3 && down) playBeatThree();
       else show(index, 1);
     })
-    .onStepProgress(({ index, progress }) => {
-      // A late progress event from the drive must not redraw it over a later beat.
-      if (index !== 1 || active !== 1 || autoplay !== null || played) return;
-      // The drive finishes at 85% of the step, so the full trip shows before the next beat.
-      const p = reducedMotion() ? 1 : Math.min(1, progress / DRIVE_END);
-      driveTo(p);
+    .onStepExit(({ index, direction }) => {
+      if (index === 0 && direction === "up") markActive(null);
+    })
+    .onStepProgress(({ index, progress: stepP }) => {
+      // A late progress event must not redraw a step over a later one.
+      if (!(index in SCRUB_END) || active !== index || autoplay !== null || played[index]) return;
+      const p = reducedMotion() ? 1 : Math.min(1, stepP / SCRUB_END[index]);
+      glideTo(index, p);
     });
 
-  // Keyboard focus on the drive step plays the trip to the end (FR-018). Mouse clicks do not.
-  const driveStep = document.querySelector('.scrolly__steps .step[data-step="1"]');
-  if (driveStep) {
-    driveStep.addEventListener("focus", () => {
-      if (!reducedMotion() && driveStep.matches(":focus-visible") && driveP < 1) startAutoplay();
+  // Keyboard focus on the drive or the race plays it to the end (FR-018). Mouse clicks do not.
+  for (const step of [1, 2]) {
+    const el = document.querySelector(`.scrolly__steps .step[data-step="${step}"]`);
+    if (!el) continue;
+    el.addEventListener("focus", () => {
+      if (!reducedMotion() && el.matches(":focus-visible") && prog[step] < 1) {
+        if (step === 2) stopRunning();
+        startAutoplay(step);
+      }
     });
-    driveStep.addEventListener("blur", stopAutoplay);
+    el.addEventListener("blur", () => { if (autoplay?.step === step) stopAutoplay(); });
   }
 
   // A pick shows on the map at once, even if the finder step is not yet the active one. The map
@@ -171,11 +210,13 @@ export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
     const prev = map.framing();
     pick = { place, clinic };
     active = 4;
+    markActive(4);
     stopAutoplay();
     stopRunning();
     map.render(4, 1, pick);
     alt(4);
     counterFor(4, 1);
+    wayfind(4, 1);
     const g = gsapOrNull();
     if (!g) return;
     running = g.timeline({ data: "pick" });
@@ -193,6 +234,7 @@ export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
   }
 
   show(0, 0);
+  markActive(null);
   window.addEventListener("resize", () => {
     stopRunning();
     scroller.resize();

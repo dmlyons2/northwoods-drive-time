@@ -40,6 +40,7 @@
         <div class="scrolly__graphic" aria-hidden="true">
           <svg id="map" class="map" role="img" aria-labelledby="map-alt"><title id="map-alt"></title></svg>
           <div class="counter" id="counter"></div>
+          <ol class="progress" id="progress"></ol>
           <div class="tooltip" id="tooltip" role="status" hidden></div>
         </div>
 
@@ -51,7 +52,10 @@
             <p class="visually-hidden" data-bind="alt_beat1"></p>
           </article>
           <article class="step step--long" data-step="1">
-            <p data-bind="beat1_drive"></p>
+            <div class="step__pin">
+              <p data-bind="beat1_drive"></p>
+              <p class="step__cue" id="drive-cue" aria-hidden="true"></p>
+            </div>
           </article>
           <article class="step" data-step="2">
             <h2>From Madison</h2>

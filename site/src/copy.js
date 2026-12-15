@@ -77,6 +77,12 @@ export function buildCopy(story) {
         }
       : null,
     finder_title: "Make your own sign",
+    // Wayfinding (T100, T101): the drive's status line and the four stops of the progress marker.
+    drive_cue: {
+      going: `On the way to ${b1.clinic_city}`,
+      arrived: `Arrived in ${b1.clinic_city}. Keep scrolling.`,
+    },
+    progress_stops: ["The trip", shortPlace(b2.origin_label).replace(/^downtown /i, ""), "The state", "Your town"],
     finder_compare:
       `For comparison: ${shortPlace(b1.origin_label)}, ${formatMinutes(b1.minutes)}. ` +
       `${capitalize(shortPlace(b2.origin_label))}, ${formatMinutes(b2.minutes)}.`,

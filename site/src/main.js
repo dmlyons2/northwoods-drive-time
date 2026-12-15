@@ -11,6 +11,7 @@ import { buildCopy } from "./copy.js";
 import { createCounter } from "./counter.js";
 import { createFinder } from "./finder.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
+import { createProgress } from "./progress.js";
 import { compareSign, guideSign, mount, statSign } from "./sign.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
@@ -128,7 +129,9 @@ async function main() {
     finderInset: () => finderCard.offsetHeight,
   });
   const counter = createCounter(document.getElementById("counter"), copy.counter);
-  const beats = setupBeats({ map, counter, story, onBeatThree: flyCounter });
+  const progress = createProgress(document.getElementById("progress"), copy.progress_stops);
+  const cue = { el: document.getElementById("drive-cue"), ...copy.drive_cue };
+  const beats = setupBeats({ map, counter, story, progress, cue, onBeatThree: flyCounter });
   setupNumberMotion(story);
   document.documentElement.dataset.ready = "true";
 
@@ -193,8 +196,8 @@ function flyCounter(from, bands) {
   if (!g || !from || !target) return;
   const to = target.getBoundingClientRect();
   if (to.bottom < 0 || to.top > window.innerHeight || !to.height) return;
-  // The labels fade in over the last 0.4 s of the band fill.
-  const labelsAt = bands ? Math.max(0.6, bands.duration() - 0.4) : 0.9;
+  // The labels fade in over the last 0.3 s of the band fill.
+  const labelsAt = bands ? Math.max(0.6, bands.duration() - 0.3) : 0.9;
   const k = to.height / from.height;
   const ghost = document.getElementById("counter").cloneNode(true);
   ghost.removeAttribute("id");
@@ -212,7 +215,7 @@ function flyCounter(from, bands) {
     y: to.top + to.height / 2 - (from.top + (from.height * k) / 2),
     scale: k, duration: labelsAt, ease: "power2.inOut",
   });
-  g.to(ghost, { autoAlpha: 0, duration: 0.4, delay: labelsAt, onComplete: () => ghost.remove() });
+  g.to(ghost, { autoAlpha: 0, duration: 0.3, delay: labelsAt, onComplete: () => ghost.remove() });
 }
 
 // The stat number and the legend count up when they come into view (FR-035, FR-036).

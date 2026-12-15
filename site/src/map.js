@@ -324,10 +324,10 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     tl.set(layers.tracts.node().childNodes, { opacity: 0 });
     tl.set(layers.labels.node(), { opacity: 0 });
     order.forEach((b, i) => {
-      tl.to(layers.tracts.selectAll(`.tract--${b}`).nodes(), { opacity: 1, duration: 0.5, ease: "power1.out" }, i * 0.45);
+      tl.to(layers.tracts.selectAll(`.tract--${b}`).nodes(), { opacity: 1, duration: 0.35, ease: "power1.out" }, i * 0.25);
     });
     tl.to(layers.tracts.selectAll(".tract--none").nodes(), { opacity: 1, duration: 0.3 }, 0);
-    tl.to(layers.labels.node(), { opacity: 1, duration: 0.4 });
+    tl.to(layers.labels.node(), { opacity: 1, duration: 0.3 });
     return tl;
   }
 
@@ -393,7 +393,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
 
   // Zoom between two framings (FR-034, FR-037). The world group starts where the old framing
   // drew it and eases to the new one; labels fade in after.
-  function zoomFrom(prev) {
+  function zoomFrom(prev, duration = 1.2) {
     const gs = gsapOrNull();
     if (zoomTween) zoomTween.kill();
     world.attr("transform", null);
@@ -405,7 +405,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     if (Math.abs(k - 1) < 0.02) return null;
     zoomTween = gs.timeline({ onComplete: () => world.attr("transform", null) })
       .fromTo(world.node(), { attr: { transform: from } },
-        { attr: { transform: "translate(0,0) scale(1)" }, duration: 1.2, ease: "power2.inOut" })
+        { attr: { transform: "translate(0,0) scale(1)" }, duration, ease: "power2.inOut" })
       .fromTo(layers.labels.node(), { opacity: 0 }, { opacity: 1, duration: 0.35 }, ">-0.1");
     return zoomTween;
   }

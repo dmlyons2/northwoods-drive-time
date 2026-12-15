@@ -189,7 +189,7 @@ h1 {
   display: grid;
   place-items: center;
 }
-.map { width: 100%; height: 92svh; }
+.map { width: 100%; height: calc(92svh - 1.75rem); margin-bottom: 1.75rem; }
 .scrolly__steps { grid-column: 1; grid-row: 1; padding: 30svh 0 40svh; }
 .step {
   min-height: 70svh;
@@ -197,12 +197,69 @@ h1 {
   max-width: var(--measure);
   padding-block: 3rem;
 }
-.step--long { min-height: 160svh; justify-content: flex-start; padding-top: 20svh; }
-/* The drive's text stays beside the map while the counter runs (handoff 5.2). Wide screens only;
-   on phones the card would cover the route. */
+/* The drive's step is about one screen of scrolling (T100, FR-040): long enough to watch the
+   route draw, short enough that the text is not held still for long. */
+.step--long { min-height: 105svh; justify-content: flex-start; padding-top: 20svh; }
+/* The drive's text and its status line stay beside the map while the counter runs (handoff
+   5.2). Wide screens only; on phones the card would cover the route. */
 @media (min-width: 761px) {
-  .step--long > p { position: sticky; top: 42svh; }
+  .step--long > .step__pin { position: sticky; top: 36svh; }
 }
+.step__pin > p:first-child { margin-bottom: 0.5rem; }
+.step__cue {
+  margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--accent);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.step__cue::before {
+  content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor;
+  animation: cue-pulse 1.4s ease-in-out infinite;
+}
+.step__cue.is-arrived { color: var(--text-primary); }
+.step__cue.is-arrived::before { animation: none; background: var(--clinic-fill); box-shadow: inset 0 0 0 1.5px var(--clinic-stroke); }
+.step__cue.is-arrived::after { content: "\2193"; color: var(--accent); }
+@keyframes cue-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .step__cue::before { animation: none; } }
+
+/* The step that matches the map is marked with a red rule; the others fade to the lightest
+   gray that still passes AA on the page ground, 4.6 to 1 (T099, FR-041). Wide screens only: on
+   phones each step is its own card over the map. */
+@media (min-width: 761px) {
+  /* Each step's box runs from the middle of the gap above its text to the middle of the gap
+     below, so the map switches as the old text leaves and the new text arrives. The red rule
+     runs beside the text only. The drive keeps its length, and its rule sits on the text that
+     stays put. */
+  .step:not(.step--long) { min-height: 0; padding-block: 12svh; position: relative; }
+  .step:not(.step--long)::before {
+    content: ""; position: absolute; left: calc(-1.25rem - 4px); top: 12svh; bottom: 12svh;
+    width: 4px; border-radius: 2px; background: transparent; transition: background 0.3s;
+  }
+  .step--long > .step__pin {
+    border-left: 4px solid transparent; padding-left: 1.25rem; margin-left: calc(-1.25rem - 4px);
+    transition: border-color 0.3s;
+  }
+  .step :is(h2, p) { transition: color 0.3s; }
+  .scrolly.has-active .step.is-active:not(.step--long)::before { background: var(--accent); }
+  .scrolly.has-active .step--long.is-active > .step__pin { border-left-color: var(--accent); }
+  .scrolly.has-active .step:not(.is-active) :is(h2, p, label) { color: #646e69; }
+  .scrolly.has-active .step:not(.is-active) .composite-label strong { color: #646e69; }
+}
+
+/* Progress marker (T101, FR-042): four stops under the map. */
+.progress {
+  position: absolute; left: 50%; bottom: 0.35rem; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; list-style: none;
+  font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
+}
+.progress__stop { display: flex; align-items: center; gap: 0.35rem; }
+.progress__dot {
+  width: 0.7rem; height: 0.7rem; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text-secondary); background: var(--surface-1);
+}
+.progress__stop.is-done .progress__dot { background: var(--text-primary); box-shadow: none; }
+.progress__stop.is-current { color: var(--text-primary); }
+.progress__stop.is-current .progress__dot { background: var(--accent); box-shadow: 0 0 0 3px rgb(184 58 45 / 0.25); }
+.progress__seg { width: 2.25rem; height: 3px; border-radius: 2px; background: var(--county-line); overflow: hidden; }
+.progress__fill { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
 .step h2 { margin: 0 0 0.75rem; font-size: 2.125rem; font-weight: 800; line-height: 1.15; }
 .step p { margin: 0 0 0.75rem; }
 .composite-label { font-size: 0.9375rem; color: var(--text-secondary); }
@@ -416,6 +473,11 @@ h1 {
   .step--finder .finder { gap: 0.35rem; }
   .counter { top: 0.75rem; right: 0.5rem; }
   .counter__value { font-size: 1.75rem; }
+  .map { height: 92svh; margin-bottom: 0; }
+  /* On phones the marker sits at the top left, and only the current stop is named. */
+  .progress { left: 0.75rem; top: 0.9rem; bottom: auto; transform: none; background: rgb(245 239 230 / 0.9); padding: 0.3rem 0.5rem; border-radius: 6px; }
+  .progress__stop:not(.is-current) .progress__label { display: none; }
+  .progress__seg { width: 1rem; }
   .method__cols { grid-template-columns: 1fr; gap: 2.5rem; }
   .method__head { font-size: 1.5rem; }
 }
