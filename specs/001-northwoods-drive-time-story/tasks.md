@@ -216,6 +216,7 @@ Dave chose changes 1 to 6 of 7 on 2026-12-15. GSAP 3.15 is used under its Standa
 - [X] T094 [US2] Legend bars grow and counts count up when in view (FR-036), in `site/src/main.js`
 - [X] T095 [US5] Finder zoom, dashed straight line with its label, and the rolling minutes (FR-037), in `site/src/map.js` and `site/src/main.js`
 - [X] T096 Recheck: `npm run check` at both viewports, reduced motion, keyboard autoplay, `npm run load-time`, and screenshots; update `contracts/page.md` and `a11y-check.md`
+- [X] T097 [US2] Counter exit at beat three (FR-035, amended): the counter shrinks onto the map's "Northwoods" label while the bands fill and fades as the label appears, in place of flying to the stat sign, in `site/src/main.js`, `site/src/beats.js`, and `site/src/map.js`. Dave found the flight to the lower left confusing
 
 ## Phase 7: Polish & Submission
 

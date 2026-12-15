@@ -346,7 +346,7 @@ export function createStoryMap(svgEl, { context, tracts, routes, story, tooltipE
     if (nw.length) {
       const c = path.centroid({ type: "FeatureCollection", features: nw });
       const xy = Number.isFinite(c[0]) ? c : projection([-89.0, 45.9]);
-      chip(xy, ["Northwoods", "90+ min"], { anchor: "middle", dy: -48 });
+      chip(xy, ["Northwoods", "90+ min"], { anchor: "middle", dy: -48 }).classed("chip--northwoods", true);
     }
     storyChips();
   }

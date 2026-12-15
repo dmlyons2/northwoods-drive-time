@@ -184,14 +184,18 @@ function riseSign(slot, minutes) {
   if (digits) countUp(digits, minutes, { format: formatMinutes, duration: 0.9 });
 }
 
-// At beat three the "On the road" counter flies to the stat sign (FR-035), when that sign is on
-// screen to receive it. A copy flies; the real counter is already hidden.
-function flyCounter(from) {
+// At beat three the "On the road" counter joins the map's Northwoods label (FR-035, T097): a copy
+// shrinks onto the label while the bands fill, then fades as the label appears. The move stays
+// on the map, where the reader is looking. The real counter is already hidden.
+function flyCounter(from, bands) {
   const g = gsapOrNull();
-  const target = document.querySelector("#sign-stat .sign");
+  const target = document.querySelector("#map .chip--northwoods");
   if (!g || !from || !target) return;
   const to = target.getBoundingClientRect();
-  if (to.bottom < 0 || to.top > window.innerHeight) return;
+  if (to.bottom < 0 || to.top > window.innerHeight || !to.height) return;
+  // The labels fade in over the last 0.4 s of the band fill.
+  const labelsAt = bands ? Math.max(0.6, bands.duration() - 0.4) : 0.9;
+  const k = to.height / from.height;
   const ghost = document.getElementById("counter").cloneNode(true);
   ghost.removeAttribute("id");
   ghost.hidden = false;
@@ -202,12 +206,13 @@ function flyCounter(from) {
     height: `${from.height}px`, margin: "0", zIndex: "20", transformOrigin: "0 0",
   });
   document.body.append(ghost);
+  // One scale for both axes, so the digits keep their shape, centered on the label.
   g.to(ghost, {
-    x: to.left - from.left, y: to.top - from.top,
-    scaleX: to.width / from.width, scaleY: to.height / from.height,
-    duration: 0.8, ease: "power2.inOut",
+    x: to.left + to.width / 2 - (from.left + (from.width * k) / 2),
+    y: to.top + to.height / 2 - (from.top + (from.height * k) / 2),
+    scale: k, duration: labelsAt, ease: "power2.inOut",
   });
-  g.to(ghost, { autoAlpha: 0, duration: 0.3, delay: 0.6, onComplete: () => ghost.remove() });
+  g.to(ghost, { autoAlpha: 0, duration: 0.4, delay: labelsAt, onComplete: () => ghost.remove() });
 }
 
 // The stat number and the legend count up when they come into view (FR-035, FR-036).

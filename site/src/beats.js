@@ -121,7 +121,7 @@ export function setupBeats({ map, counter, story, onBeatThree = () => {} }) {
     const from = counter.el.hidden ? null : counter.el.getBoundingClientRect();
     show(3);
     running = map.fillBands();
-    onBeatThree(from);
+    onBeatThree(from, running);
   }
 
   const scroller = scrollama();
