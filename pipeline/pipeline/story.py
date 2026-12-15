@@ -290,11 +290,11 @@ def build() -> dict:
         "no_population_drawn": no_people_drawn,
         "alt_text": {
             "first_screen": (
-                f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest network memory clinic, "
+                f"{HEADLINE} The drive from {BEAT1_LABEL}, to the nearest network memory clinic, "
                 f"in {c1['city']}, takes about {hours_minutes(beat1['minutes'])}."
             ),
             "beat1": (
-                f"Map of a route from {BEAT1_LABEL} to {c1['name']} in {c1['city']}. "
+                f"Map of a route from {BEAT1_LABEL}, to {c1['name']} in {c1['city']}. "
                 f"The drive takes about {hours_minutes(beat1['minutes'])}."
             ),
             "beat2": (

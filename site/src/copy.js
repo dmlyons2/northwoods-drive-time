@@ -14,28 +14,31 @@ export function buildCopy(story) {
   return {
     headline: story.headline,
     dek:
-      "Finding out whether memory loss is dementia usually starts at a memory clinic. " +
-      `In ${countyList} counties, the nearest one in the Wisconsin Alzheimer's Institute ` +
-      "network is a long drive.",
+      "Clinics in the Wisconsin Alzheimer's Institute network diagnose and treat Alzheimer's " +
+      "and related dementias. " +
+      (b3.median65_minutes_northwoods != null
+        ? `In ${countyList} counties, half of people 65 and older live ` +
+          `${spokenMinutes(b3.median65_minutes_northwoods)} or more from the nearest one.`
+        : `In ${countyList} counties, the nearest one is a long drive.`),
     locator_caption: `The Northwoods counties in this story: ${countyList}.`,
     alt_first_screen: story.alt_text.first_screen,
     caregiver_label: b1.caregiver_label,
     beat1_intro:
-      `A woman drives her father from ${b1.origin_label} to his first memory evaluation. ` +
+      `A woman drives her father from ${b1.origin_label}, to his first memory evaluation. ` +
       `The nearest memory clinic in the state's network is ${b1.clinic_name} in ${b1.clinic_city}.`,
     beat1_drive:
-      `Keep scrolling to make the drive. It takes about ${spokenMinutes(b1.minutes)} each way, ` +
-      `about ${spokenMinutes(b1.round_trip_minutes)} there and back, before the appointment ` +
-      "even starts. The Wisconsin Alzheimer's Institute suggests bringing a family member or " +
-      "friend who knows the patient well, and results may come at a follow-up visit, which can " +
-      "mean a second trip.",
+      `Keep scrolling to make the drive: about ${spokenMinutes(b1.minutes)} each way, ` +
+      `${spokenMinutes(b1.round_trip_minutes)} there and back, plus the appointment. ` +
+      "The Wisconsin Alzheimer's Institute suggests bringing a family member or friend who " +
+      "knows the patient well. Results may come at a follow-up visit, so the family may make " +
+      "the drive twice.",
     alt_beat1: story.alt_text.beat1,
     beat2_text:
       `From ${b2.origin_label}, the nearest memory clinic is about ${spokenMinutes(b2.minutes)} ` +
       `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.` +
       (b3.median65_minutes_state != null && b3.median65_minutes_northwoods != null
-        ? ` Those are the two ends. Half of Wisconsinites 65 and older live within about ` +
-          `${spokenMinutes(b3.median65_minutes_state)} of a network memory clinic; in ` +
+        ? ` Half of Wisconsinites 65 and older live within about ` +
+          `${spokenMinutes(b3.median65_minutes_state)} of a network memory clinic. In ` +
           `${countyList} counties, half live about ` +
           `${spokenMinutes(b3.median65_minutes_northwoods)} away or more.`
         : ""),
@@ -44,7 +47,7 @@ export function buildCopy(story) {
       `About ${b3.share65_within_60}% of Wisconsinites 65 and older live within an hour of a ` +
       "memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the " +
       `Northwoods: ${b3.leaders_share_ge90}% of the people 65 and older in that band live in ` +
-      `${b3.ge90_leaders.join(" and ")} counties. Those places are also older: ` +
+      `${b3.ge90_leaders.join(" and ")} counties. The census tracts in that band are also older: ` +
       `${b3.older_share_ge90}% of their residents are 65 or older, against ` +
       `${b3.older_share_state}% statewide.`,
     network_note:
@@ -88,15 +91,16 @@ export function buildCopy(story) {
       `${capitalize(shortPlace(b2.origin_label))}, ${formatMinutes(b2.minutes)}.`,
     finder_privacy: "What you type stays in your browser.",
     finder_intro:
-      "How far is the drive from where you live? Find any Wisconsin city, village, or town to " +
-      "see its nearest memory clinic in the Wisconsin Alzheimer's Institute network. A general " +
-      "neurology clinic, in Wisconsin or across the state line, may be closer.",
+      "Find your Wisconsin city, village, or town to see its nearest memory clinic in the " +
+      "Wisconsin Alzheimer's Institute network and the drive there. A general neurology clinic, " +
+      "in Wisconsin or across the state line, may be closer.",
     legend_counts: Object.fromEntries(Object.entries(b3.band_pop65 ?? {}).map(([b, n]) => [b, near(n)])),
     method: methodHtml(story, countyList, cal),
     ai_use:
       "Claude Code (Anthropic) helped research the contest and prior work, write the data " +
       "pipeline and this page, and look up reference drive times. Dave Lyons made every design " +
-      "and data decision and checked the results. A full log is kept with the project.",
+      "and data decision and checked the results. The project's public repository holds the " +
+      "full log.",
     credits: "Made by Dave Lyons, UW-Madison.",
   };
 }
@@ -137,22 +141,22 @@ function findText(story) {
   if (!pl) return "";
   return (
     `<p><strong>Your town.</strong> The finder covers ${pl.count.toLocaleString("en-US")} ` +
-    `Wisconsin cities, villages, and towns as the 2020 Census defines them, with each part of a ` +
-    `place that crosses a county line listed on its own. Each trip starts at the Census ` +
-    `Bureau's center point for the place, which is a center of its area, not of where its ` +
-    `people live, and uses the same clinics, routing, and scaling as the rest of the story. ` +
+    `Wisconsin cities, villages, and towns as the 2020 Census defines them, and lists each ` +
+    `county's part of a place separately. Each trip starts at the Census Bureau's center point ` +
+    `for the place, the center of its area rather than of its people, and uses the same ` +
+    `clinics, routing, and scaling as the rest of the story. ` +
     (pl.unroutable
-      ? `${pl.unroutable} place${pl.unroutable > 1 ? "s" : ""} whose center has no road link ` +
-        `${pl.unroutable > 1 ? "are" : "is"} left out. `
+      ? `The finder leaves out ${pl.unroutable} place${pl.unroutable > 1 ? "s" : ""} whose ` +
+        `center has no road link. `
       : "") +
     (pl.checks
-      ? `${pl.checks} places were also checked against Google Maps, apart from the trips used ` +
-        `to set the scaling; the largest difference was ${pl.checks_max_error_minutes} minutes. `
+      ? `We also checked ${pl.checks} places against Google Maps, apart from the trips that set ` +
+        `the scaling; the largest difference was ${pl.checks_max_error_minutes} minutes. `
       : "") +
     (pl.check_misses?.length
-      ? pl.check_misses.map((m) => `${m.place} to ${m.clinic_city} reads ${m.minutes} minutes ` +
-          `here against ${m.reference} in Google Maps, just outside the story's tolerance of 10 ` +
-          `minutes or 10%. `).join("")
+      ? pl.check_misses.map((m) => `${m.place}, to ${m.clinic_city} reads ${m.minutes} minutes ` +
+          `here and ${m.reference} in Google Maps, just outside the story's tolerance of 10 ` +
+          `minutes or 10%, whichever is larger. `).join("")
       : "") +
     `What you type stays in your browser.</p>`
   );
@@ -166,34 +170,35 @@ function methodHtml(story, countyList, cal) {
   const unroutable = story.unroutable_tracts;
   return [
     `<p><strong>Memory clinics.</strong> "The state's network" means the Wisconsin Alzheimer's ` +
-      `Institute memory clinic network, limited to clinics open to the general public. Four VA ` +
-      `clinics on the list serve veterans only and are left out. The network is the one statewide ` +
-      `list of memory clinics, so the story counts only its clinics, in every county. General ` +
+      `Institute memory clinic network, limited to clinics open to the general public. The story ` +
+      `leaves out four VA clinics on the list, which serve veterans and some family members who ` +
+      `qualify for VA care. The network's list is the only statewide list of memory clinics we ` +
+      `found, so the story counts only its clinics, in every county. General ` +
       `neurology and neuropsychology clinics can also evaluate memory loss, and some are closer ` +
       `than the nearest network clinic: Aspirus has neurology in Rhinelander and in Ironwood, ` +
       `Michigan, and Essentia Health has neurology and neuropsychology in Duluth, Minnesota. ` +
-      `They are not on the map, and the drive times do not count them.${droppedText(story)}</p>`,
+      `The map and the drive times leave them out.${droppedText(story)}</p>`,
     `<p><strong>Where trips start.</strong> Each trip starts at a 2020 census tract's center of ` +
       `population, a point the Census Bureau publishes to show where people in that tract live. ` +
       `No trip starts at anyone's home. The caregiver in the story is a composite, not a real ` +
       `person.</p>`,
-    `<p><strong>Drive time.</strong> Drive times come from the Valhalla routing engine on ` +
-      `OpenStreetMap roads, for typical conditions with no traffic or weather. Valhalla's times ` +
-      `were checked against ${esc(cal.reference_service.join(", "))} for ${cal.check_trips} ` +
-      `trips across rural, small-city, and urban Wisconsin, and scaled by a single factor ` +
-      `(${cal.factor}). After scaling, the largest difference on any checked trip was ` +
+    `<p><strong>Drive time.</strong> The Valhalla routing engine computes drive times on ` +
+      `OpenStreetMap roads for typical conditions, with no traffic or weather. We checked ` +
+      `Valhalla's times against ${esc(cal.reference_service.join(", "))} on ${cal.check_trips} ` +
+      `trips across rural, small-city, and urban Wisconsin, then scaled every time by one ` +
+      `factor (${cal.factor}). After scaling, the largest difference on those trips was ` +
       `${cal.max_error_minutes} minutes.</p>`,
     findText(story),
     `<p><strong>The Northwoods.</strong> In this story, the Northwoods means ${esc(countyList)} ` +
-      `counties: those where the drive from the county's most populous census tract to the nearest ` +
-      `clinic is 90 minutes or more.</p>`,
-    `<p><strong>Limits.</strong> Drive time is one barrier among several; this map does not show ` +
-      `wait times, transportation options, or telehealth. ` +
+      `counties, which we chose at the start of the project. From each one's most populous census ` +
+      `tract, the drive to the nearest clinic is 90 minutes or more.</p>`,
+    `<p><strong>Limits.</strong> Drive time is one barrier among several. The map leaves out ` +
+      `wait times, transportation options, and telehealth. ` +
       waterText(story) +
       (unroutable
         ? `${unroutable} tract${unroutable > 1 ? "s" : ""} with no road link ` +
           `to the mainland ${unroutable > 1 ? "are" : "is"} also shown without a band. `
         : "") +
-      `The map shows the gap only; it does not recommend where clinics should go.</p>`,
+      `The map shows the gap and makes no recommendation about where clinics should go.</p>`,
   ].join("\n");
 }
