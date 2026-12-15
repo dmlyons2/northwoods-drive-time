@@ -31,7 +31,7 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, and at any window from 320
 
 ## Layout that adapts to the window (FR-043)
 
-- The text column takes at most 40% of the width (between 17rem and 30rem), and the map takes the rest. Below 761 px the phone layout applies: the map fills the screen and each step is a card over it.
+- The text column takes at most 40% of the width (between 17rem and 30rem), and the map takes the rest. Below 761 px the phone layout applies: the map is a panel across the top 56% of the screen, and each step is a card that scrolls in the space below it and slides under the map (FR-047, T112). On phones a step starts when its top reaches 80% of the way down the screen, not halfway. The finder card rides over the lower map, as below.
 - Between 761 and 900 px wide the first screen stacks: headline, sign, then locator.
 - Once the first screen is drawn, after the font loads, and on every resize, the page measures it. If it runs past one screen, the headline, sign, and locator scale down in steps of 4% until it fits, but not below 60%.
 - The progress marker names every stop when the map is wider than 540 px, only the current stop when narrower, and shows dots only at 360 px or narrower. The legend shrinks its swatches and wraps band names at 360 px or narrower. Both respond to their own width, not the window's.
