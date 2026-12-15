@@ -33,4 +33,5 @@ Green Bay, or "2 hr 04 min" is not needed.
 
 ## Results
 
-Not run yet.
+Not run. Dave decided on 2026-12-15 not to run the test, so SC-001 is unverified. The protocol and
+runner stay here in case anyone runs it later.
