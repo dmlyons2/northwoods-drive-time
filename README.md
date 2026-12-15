@@ -80,6 +80,8 @@ A rebuild from a clean clone fetches everything again, because `data/raw/` is no
 
 ## Credits and terms
 
+- The code and documentation in this repository are under the [MIT License](LICENSE). The license
+  does not cover the third-party data the pipeline reads or the data derived from it.
 - Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
   Open Database License.
 - Each data source keeps its own terms, listed in `data/interim/sources.csv`.
