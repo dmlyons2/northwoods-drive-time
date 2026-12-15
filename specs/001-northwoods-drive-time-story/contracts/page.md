@@ -14,13 +14,20 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 
 | Beat | Enters when | Shows | Ends with |
 |---|---|---|---|
-| 1 | Its step reaches the trigger line | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress. The marker moves by drive time, not distance, and a mark appears at each half hour it passes, except within 10 minutes of arrival (FR-032) | Full route, the half-hour marks, and the final `minutes` |
-| 2 | Its step reaches the trigger line | Coming from beat 1, the map zooms out to the state, then both trips draw from their starts on one clock: the Crandon trip in about 5 seconds and the Madison trip in its true share of that, after which its chip reads "arrived" (FR-033, FR-034) | Both full routes and both times on screen |
-| 3 | Its step reaches the trigger line | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the note that only network clinics count. Coming from beat 2, the bands fill in lightest first, and the counter shrinks onto the map's Northwoods label and fades as that label appears (FR-034, FR-035) | Full map |
+| 1 | Its step reaches the middle of the screen | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress. The marker moves by drive time, not distance, and a mark appears at each half hour it passes, except within 10 minutes of arrival (FR-032) | Full route, the half-hour marks, and the final `minutes` |
+| 2 | Its step reaches the middle of the screen | Coming from beat 1, the map zooms out to the state in 0.6 s, then both trips draw from their starts on one clock that follows the scroll: the Crandon trip finishes at 70% of the step, and the Madison trip in its true share of that, after which its chip reads "arrived" (FR-033, FR-034, FR-039) | Both full routes and both times on screen |
+| 3 | Its step reaches the middle of the screen | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the note that only network clinics count. Coming from beat 2, the bands fill in lightest first, and the counter shrinks onto the map's Northwoods label and fades as that label appears (FR-034, FR-035) | Full map |
 
-- Scrolling back re-enters each beat in its correct state, with no zoom, race, or fill (spec Story 2, scenario 4).
+- Scrolling back re-enters each beat in its correct state, with no zoom or fill; the drive and the race follow the scroll in either direction (spec Story 2, scenario 4).
 - Scrolling to another step during a zoom, race, or fill stops it; the new beat then enters as the table says.
 - The composite label is visible whenever the caregiver is named (FR-008).
+
+## Wayfinding (FR-039 to FR-042)
+
+- Each step's box runs from the middle of the gap above its text to the middle of the gap below, so the map switches as one step's text leaves and the next arrives. On wide screens the active step has a red rule beside its text, and the other steps' text is gray #646e69 (4.6 to 1 on the page ground).
+- The drive step is 105svh tall; its text holds still for about half a screen. Under it, a status line (hidden from screen readers, which hear the step text and map description) reads "On the way to Green Bay", then "Arrived in Green Bay. Keep scrolling."
+- Under the map, a marker shows four stops: The trip, Madison, The state, Your town. The current stop is red, earlier stops are filled, and the line after the current stop fills with the drive or the race. On phones it sits at the top left and names only the current stop. It is inside the map graphic, which screen readers skip.
+- Keyboard focus on the drive or the race step plays it to the end, over 4 s and 2.5 s.
 
 ## Reduced motion and no-script (FR-015)
 

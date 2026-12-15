@@ -117,6 +117,26 @@ Not yet run. Needs a person listening: Dave.
   No console errors.
 - **Not done:** VoiceOver (T037) and a by-hand run with reduced motion on in a real browser.
 
+## Recheck after the wayfinding work (T102)
+
+- **Date:** 2026-12-15, on branch `001-consistency-depth`, not yet deployed.
+- **Automated:** `npm run check` passed 29 tests, 1 skipped, including a new wayfinding test:
+  the race stays put when scrolling stops, the drive's status line changes on arrival, the
+  active step is marked, and the progress marker moves. axe-core passes with the faded step text.
+- **Step handoffs, measured by scrolling in 20 px steps:** text and map disagree for 40 px at
+  1366 by 768 (was 80 to 100 px at each of two handoffs), 60 px at 1533 by 1083 (was 140 and
+  80 px), and 40 px at 1920 by 1080. The drive's text holds still for 0.47, 0.59, and 0.57
+  screens (was 1.1 and 1.2).
+- **Found and fixed on the way:** sizing steps to their text with margins between them made the
+  map switch half a gap late (220 to 280 px of disagreement); moving the gap into each step's
+  padding fixed it. A red rule on the whole step box ran far past the text; it is now drawn
+  beside the text only.
+- **Load time:** Pass. 0.28 to 0.29 s on home broadband and 1.16 to 1.17 s on slow 4G, 144 to
+  145 KB. The thumbnail did not change.
+- **Keyboard:** a scripted Tab walk at 1366 by 768 reached 2:02 on the drive step and on the
+  race step, with Madison marked "arrived".
+- **Not done:** VoiceOver (T037).
+
 ## Deployed page (T048, FR-020, SC-004)
 
 - **Date:** 2026-12-14.

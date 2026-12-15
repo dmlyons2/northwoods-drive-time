@@ -14,6 +14,8 @@
 
 **Amended**: 2026-12-15. Added FR-032 to FR-038, motion and interaction built with GSAP, after Dave chose six of seven proposed changes to raise the design and creativity scores (tasks T088 to T096). The seventh, a drive-time scrubber, was declined.
 
+**Amended**: 2026-12-15. Added FR-039 to FR-042 and revised FR-033 and FR-034, after Dave reported that moving between steps sometimes felt stuck, or ahead of or behind the content (tasks T098 to T102). Measured causes: the drive text held still for about a screen, the race and band fill ran on a clock, the map switched before its text arrived, and nothing showed where the reader was.
+
 **Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
 
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
@@ -174,12 +176,16 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 **Motion and interaction (GSAP)**
 
 - **FR-032**: Beat one's marker MUST move along the route in step with drive time, not distance, so the counter and the marker agree; marks at each half hour of driving MUST appear as the marker passes them. Route timing comes from the routing engine's per-maneuver times, scaled like every other trip.
-- **FR-033**: Beat two MUST draw both trips from their starts at the same time scale, so the Madison trip finishes almost at once and is marked as arrived while the Crandon trip keeps driving. The ratio of the two durations MUST be the true ratio of the two trip times.
-- **FR-034**: The move from beat one to beat two MUST zoom out from the route to the whole state, and beat three MUST fill in the tracts band by band, lightest first.
+- **FR-033**: Beat two MUST draw both trips from their starts at the same time scale, so the Madison trip finishes almost at once and is marked as arrived while the Crandon trip keeps driving. The ratio of the two durations MUST be the true ratio of the two trip times. The race MUST follow the reader's scroll, like the drive, and stop when the reader stops (amended T098).
+- **FR-034**: The move from beat one to beat two MUST zoom out from the route to the whole state, and beat three MUST fill in the tracts band by band, lightest first. Neither MAY last more than about 1.5 seconds, since they do not follow the scroll (amended T098).
 - **FR-035**: The "On the road" counter MUST enter as the first screen leaves, and at beat three it MUST shrink onto the map's Northwoods label and fade as that label appears (amended 2026-12-15, T097: flying to the stat sign at the lower left drew the eye away from the map); the stat sign's number MUST count up to its value when it comes into view. The finder's sign MUST rise from the search field after a pick.
 - **FR-036**: The legend's bars MUST grow and their counts MUST count up when the legend comes into view. The first screen MUST NOT animate, so the headline is readable at once (FR-001, SC-001).
 - **FR-037**: After a finder pick, the map MUST zoom to the place and its clinic and draw a dashed straight line between them, labeled as a straight line and not the road, and the sign's minutes MUST roll to their value.
 - **FR-038**: Every animation MUST end in the same state the page shows without it. With reduced motion requested, the page MUST show each end state at once (FR-015). Screen readers MUST get final values only, never intermediate ones. The animation library MUST load after the first screen and MUST NOT slow it (SC-004).
+- **FR-039**: Any part of a beat that plays over time MUST either follow the reader's scroll or finish within about 1.5 seconds, so the map is never far ahead of or behind the reader. A keyboard user who moves focus to a scroll-played step MUST see it play to the end on its own (FR-018).
+- **FR-040**: The drive's text MUST NOT stay still for more than about 0.6 of a screen of scrolling, and a status line under it MUST say when the trip is under way and when it has arrived, ending with a prompt to keep scrolling.
+- **FR-041**: On wide screens, the step whose text matches the map MUST be marked with a red rule, and the other steps' text MUST fade to a gray that still meets WCAG 2.2 AA contrast (FR-018). The map MUST switch beats as the old step's text leaves and the new step's text reaches the middle of the screen.
+- **FR-042**: A progress marker beside the map MUST show the story's four stops (the trip, Madison, the state, your town), mark the current one, and fill the line after it as the drive and the race play. It is a visual aid only; the steps' headings carry the same structure for screen readers.
 
 ### Key Entities
 

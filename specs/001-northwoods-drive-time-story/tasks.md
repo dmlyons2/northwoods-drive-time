@@ -218,6 +218,14 @@ Dave chose changes 1 to 6 of 7 on 2026-12-15. GSAP 3.15 is used under its Standa
 - [X] T096 Recheck: `npm run check` at both viewports, reduced motion, keyboard autoplay, `npm run load-time`, and screenshots; update `contracts/page.md` and `a11y-check.md`
 - [X] T097 [US2] Counter exit at beat three (FR-035, amended): the counter shrinks onto the map's "Northwoods" label while the bands fill and fades as the label appears, in place of flying to the stat sign, in `site/src/main.js`, `site/src/beats.js`, and `site/src/map.js`. Dave found the flight to the lower left confusing
 
+## Phase 12: Wayfinding between steps (FR-039 to FR-042)
+
+- [X] T098 [US2] The race follows the scroll (FR-033, FR-039): `site/src/beats.js` treats the drive and the race as scroll-played steps with keyboard play; the zoom out drops to 0.6 s and the band fill to about 1.4 s, in `site/src/map.js`
+- [X] T099 [US2] Mark the active step and switch at mid-screen (FR-041): trigger at 50% in `site/src/beats.js`; steps sized to their text with the gap split above and below, the red rule, and the faded gray (#646e69, 4.6 to 1 on the page ground) in `site/styles.css`
+- [X] T100 [US2] Shorter drive and its status line (FR-040): the drive step drops from 160svh to 105svh, and `#drive-cue` reads "On the way to Green Bay" then "Arrived in Green Bay. Keep scrolling." from `site/src/copy.js`
+- [X] T101 [US2] Progress marker (FR-042): `site/src/progress.js`, `#progress` in `site/index.html`, styles for wide screens and a compact phone form
+- [X] T102 Recheck: `npm run check`, the new wayfinding test in `site/tests/beats.spec.js`, the step handoff measurements, `npm run load-time`, static images, and screenshots; record in `a11y-check.md`
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission
