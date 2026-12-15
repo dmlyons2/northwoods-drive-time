@@ -201,6 +201,7 @@ Dave chose tiers 1 to 3 of the score-lift plan on 2026-12-14, after an independe
 - [X] T084 **Dave:** decided on 2026-12-15 to use public data only, then, after the evidence in research R3, to count only network clinics everywhere (T086)
 - [ ] T085 **Dave:** review the changed copy (T079, T082, T086), which updates text approved under T025
 - [X] T086 Network-only clinic rule (FR-007, FR-028, FR-029): headline "the nearest memory clinic in the state's network" in `pipeline/pipeline/story.py` and `site/index.html`; Northwoods rule no longer drops a county for a border clinic, so Florence rejoins; per-place border note, its data, and build check removed; method note and beat three note name general neurology clinics that are not counted, and the finder intro says one may be closer, with Aspirus pages added to `data/interim/sources.csv`; fallback images and thumbnail regenerated. Trip data and `places.json` are identical to main
+- [X] T087 Remove the "Water, no residents" row from the statewide legend (Dave asked 2026-12-15): the two drawn water tracts are Lakes Mendota and Monona, about 11 by 10 and 7 by 6 pixels on a 1422 px wide screen and under the Madison markers, so no reader can match the swatch. The map keeps the hatch and the method note keeps the T076 wording. Change in `site/src/main.js` and `site/styles.css`; `site/tests/beats.spec.js` now expects no hatch swatch
 
 ## Phase 7: Polish & Submission
 

@@ -63,9 +63,6 @@ function boldFirstSentence(el) {
 function renderLegend(el, story, counts) {
   const pop = story.beats[2].band_pop65;
   const max = pop ? Math.max(...Object.values(pop)) : 0;
-  const hatch = story.no_population_drawn
-    ? '<li><span class="swatch swatch--hatch"></span><span class="legend__label">Water, no residents</span></li>'
-    : "";
   const bar = (band) => pop
     ? `<span class="legend__bar" style="--w:${Math.max(2, (100 * pop[band]) / max).toFixed(1)}%"></span>` +
       `<span class="legend__count">${counts[band]}</span>`
@@ -77,7 +74,6 @@ function renderLegend(el, story, counts) {
       .map(([band, text]) => `<li class="legend__row"><span class="swatch" style="background:var(--band-${band})"></span>` +
         `<span class="legend__label">${text}</span>${bar(band)}</li>`)
       .join("") +
-    hatch +
     '<li><span class="swatch swatch--clinic"></span><span class="legend__label">Memory clinic in the Wisconsin Alzheimer\'s Institute network, open to the public</span></li></ul>';
 }
 

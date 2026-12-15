@@ -38,7 +38,9 @@ test("beats render in order and re-render on the way back", async ({ page }) => 
   await scrollToStep(page, 3);
   await expect(page.locator("#map .tract").first()).toBeVisible();
   await expect(page.locator("#legend")).toBeVisible();
-  await expect(page.locator("#legend .swatch--hatch")).toHaveCount(story.no_population_drawn ? 1 : 0);
+  // The two drawn water tracts are too small to see at state scale, so the legend leaves the
+  // hatch out (T087); the method note still explains them.
+  await expect(page.locator("#legend .swatch--hatch")).toHaveCount(0);
   // T082: legend counts are story.json's people 65 and older per band, rounded to hundreds.
   const near = (n) => (Math.round(n / 100) * 100).toLocaleString("en-US");
   for (const [band, n] of Object.entries(story.beats[2].band_pop65)) {
