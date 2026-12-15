@@ -144,6 +144,15 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Deploy of the credits lines and repo links (2026-12-15)
+
+- **Deploy:** main at 66308cb, Pages run 49665492638, success.
+- **Live check** at 1366 by 768 and 390 by 844: the credits read on four lines ("Built with D3,
+  TopoJSON, Scrollama, and GSAP.", "Set in Overpass.", "Software licenses", "Code and data on
+  GitHub"); the GitHub link goes to the public repo and "full log" in the AI-use paragraph to
+  `ai-use.md` on `main`; `licenses.txt` returns 200; no sideways scrolling, failed requests, or
+  page errors.
+
 ## Deploy of the phone map panel and label fixes (T112, 2026-12-15)
 
 - **Deploy:** main at dbc2925, Pages run 49652872852, success.
