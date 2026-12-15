@@ -21,6 +21,24 @@
 | 4 | Method note: the network is "the one statewide list of memory clinics" | Unsupported | Rests only on `research.md`; no cited source. | Cite a source, or soften to "the only statewide list we found" |
 | 5 | First screen: "Finding out whether memory loss is dementia usually starts at a memory clinic" | Unsupported | No source cited. The page's own Essentia source suggests talking to a primary care doctor first, who may refer on. | Cite a source, or soften, for example "often involves a memory clinic" |
 
+## Fixes (T111, 2026-12-15, on branch `001-fact-check`, not yet deployed)
+
+Dave approved the five wording fixes. Each new claim was checked again before commit.
+
+| # | New wording | Check |
+| --- | --- | --- |
+| 1 | "Florence, Forest, Vilas, and Oneida counties, which we chose at the start of the project. From each one's most populous census tract, the drive to the nearest clinic is 90 minutes or more." | The idea brief `specs/ideas/rural-dementia-drive-time.md` and the first `spec.md` (88d582e) name the four counties; the four times are 109.7, 123.7, 104.7, 108.0 |
+| 2 | "The census tracts in that band are also older: 29%" | 28.6% across the 47 tracts in the 90-minute band |
+| 3 | VA clinics "serve veterans and some family members who qualify for VA care" | WAI pages for the Milwaukee VA clinics |
+| 4 | "the only statewide list of memory clinics we found" | States the project's own search, no outside claim |
+| 5 | Dek: "Clinics in the Wisconsin Alzheimer's Institute network diagnose and treat Alzheimer's and related dementias. In Florence, Forest, Vilas, and Oneida counties, half of people 65 and older live 1 hour 48 minutes or more from the nearest one." | WAI network page: clinic teams train in "the diagnosis and treatment of Alzheimer's dementia and related disorders"; Northwoods 65+ median 108.0 min |
+
+A plain-language pass (Dave asked for `stop-slop`) also changed wording without changing any number:
+"Those are the two ends" was cut (no source shows the two trips are the extremes); the drive
+paragraph, finder intro, AI-use line ("The project's public repository holds the full log",
+checked: `ai-use.md` is on `origin/main`), and the method note's drive-time, finder, and limits
+paragraphs moved to active voice; three sentences gained the comma after "Forest County".
+
 ## Verified
 
 | Claim | Evidence |
