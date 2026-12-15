@@ -137,6 +137,17 @@ Not yet run. Needs a person listening: Dave.
   race step, with Madison marked "arrived".
 - **Not done:** VoiceOver (T037).
 
+## Deploy of the motion and wayfinding work (2026-12-15)
+
+- **Merged:** `001-consistency-depth` fast-forwarded into `main` at 1a5d52e and pushed.
+- **Deployed:** Pages workflow run 49567362307 succeeded. Its only warning is GitHub's notice that
+  Node.js 20 actions now run on Node.js 24.
+- **Live check:** https://dmlyons2.github.io/northwoods-drive-time/ at 1366 by 768 and 390 by
+  844. The drive reached 2:02 and its status line read "Arrived in Green Bay. Keep scrolling."
+  The race stood at 0:52 partway into the Madison step and at 2:02 at its end. The progress marker
+  moved from The trip to Madison to The state. The GSAP file loaded (HTTP 200), with no failed
+  requests and no console errors.
+
 ## Deployed page (T048, FR-020, SC-004)
 
 - **Date:** 2026-12-14.
