@@ -226,6 +226,11 @@ Dave chose changes 1 to 6 of 7 on 2026-12-15. GSAP 3.15 is used under its Standa
 - [X] T101 [US2] Progress marker (FR-042): `site/src/progress.js`, `#progress` in `site/index.html`, styles for wide screens and a compact phone form
 - [X] T102 Recheck: `npm run check`, the new wayfinding test in `site/tests/beats.spec.js`, the step handoff measurements, `npm run load-time`, static images, and screenshots; record in `a11y-check.md`
 
+## Phase 13: Layout that adapts to any window (FR-043)
+
+- [X] T103 [US1] Adaptive layout (FR-043): text column at most 40% of the width and the map SVG allowed to shrink, in `site/styles.css`; the first screen stacks between 761 and 900 px wide; the progress marker and the legend size themselves to their own width with container queries; `fitFirstScreen()` in `site/src/main.js` measures the first screen on load, after the font loads, and on resize, and sets `--fit`; `site/src/map.js` measures the marker, counter, and band key on every render, insets the drawing below a marker across the top, and moves labels clear of them and of each other
+- [X] T104 Recheck: the 17-size layout sweep, the new `site/tests/layout.spec.js` (10 sizes), `npm run check`, `npm run load-time`, static images; record in `a11y-check.md`
+
 ## Phase 7: Polish & Submission
 
 **Purpose**: Checks and steps that span stories and lead to submission

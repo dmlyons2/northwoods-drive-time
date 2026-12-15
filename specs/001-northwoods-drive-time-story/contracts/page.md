@@ -4,7 +4,7 @@ This is the viewer-facing interface. Each item maps to a spec requirement and is
 
 ## First screen, before any scrolling (FR-001, FR-019)
 
-At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible with no scrolling:
+At 1366 by 768 on a laptop and 390 by 844 on a phone, and at any window from 320 by 568 to 3440 by 1440 (FR-043), all of these are visible with no scrolling:
 
 1. The headline from `story.json`, as the page's main heading.
 2. The beat-one sign, a highway-style guide sign naming the beat-one clinic's city and showing the beat-one `minutes` as hours and minutes.
@@ -28,6 +28,14 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 - The drive step is 105svh tall; its text holds still for about half a screen. Under it, a status line (hidden from screen readers, which hear the step text and map description) reads "On the way to Green Bay", then "Arrived in Green Bay. Keep scrolling."
 - Under the map, a marker shows four stops: The trip, Madison, The state, Your town. The current stop is red, earlier stops are filled, and the line after the current stop fills with the drive or the race. On phones it sits at the top left and names only the current stop. It is inside the map graphic, which screen readers skip.
 - Keyboard focus on the drive or the race step plays it to the end, over 4 s and 2.5 s.
+
+## Layout that adapts to the window (FR-043)
+
+- The text column takes at most 40% of the width (between 17rem and 30rem), and the map takes the rest. Below 761 px the phone layout applies: the map fills the screen and each step is a card over it.
+- Between 761 and 900 px wide the first screen stacks: headline, sign, then locator.
+- Once the first screen is drawn, after the font loads, and on every resize, the page measures it. If it runs past one screen, the headline, sign, and locator scale down in steps of 4% until it fits, but not below 60%.
+- The progress marker names every stop when the map is wider than 540 px, only the current stop when narrower, and shows dots only at 360 px or narrower. The legend shrinks its swatches and wraps band names at 360 px or narrower. Both respond to their own width, not the window's.
+- On every render the map measures the progress marker, the counter, and the band key. A marker across the top of the map pushes the drawing down below it, and each label moves clear of these and of labels already placed.
 
 ## Reduced motion and no-script (FR-015)
 

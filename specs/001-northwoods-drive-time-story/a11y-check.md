@@ -137,6 +137,37 @@ Not yet run. Needs a person listening: Dave.
   race step, with Madison marked "arrived".
 - **Not done:** VoiceOver (T037).
 
+## Recheck after the adaptive layout work (T104)
+
+- **Date:** 2026-12-15, on branch `001-responsive-fit`, not yet deployed.
+- **Sweep of 17 window sizes**, from 320 by 568 to 3440 by 1440, including 844 by 390 (phone held
+  sideways) and portrait tablets. Each size checked the first screen (sign cut off, sign over the
+  headline), sideways scrolling, and map labels at the drive, the race, and the state map.
+
+| Window | Before | After |
+| --- | --- | --- |
+| 320 by 568 | sign cut off by 122 px; scrolls sideways 81 px; marker covers a label | pass, first screen at 72% |
+| 360 by 740, 390 by 844 | scrolls sideways 41 px and 11 px | pass |
+| 844 by 390 | first screen far too tall; map 232 px wide; labels spill and overlap | pass, first screen at 60% |
+| 768 by 1024, 820 by 1180 | map 163 and 210 px wide; labels spill; scrolls sideways | pass, map 367 and 395 px wide |
+| 1024 by 768 | sign cut off by 50 px | pass, first screen at 76% |
+| 1280 by 650 | pass | pass, first screen at 96% |
+| Others (430 to 3440 wide) | pass | pass |
+
+- **Causes found:** the map SVG's own drawing size held the phone column at 401 px; the legend
+  rows' fixed columns needed 336 px; the text column took its full 480 px before the map got any
+  space; the progress marker (429 px) overflowed narrow maps.
+- **Found by looking, not by the first sweep:** at 768 by 1024 the first screen fit but the sign
+  covered a headline squeezed to a narrow strip; the sweep and the new test now check for it.
+  At 320 px the marker overlapped the counter by 2 px; the dots-only form now leaves 32 px.
+- **Automated:** `npm run check` passed 30 tests, 2 skipped (each runs at one viewport only),
+  including the new layout test across 10 sizes.
+- **Load time:** Pass. 0.29 s on home broadband and 1.16 to 1.17 s on slow 4G, 145 to 146 KB.
+  The thumbnail did not change; in `beat-3.png` only the legend's clinic dot changed, from an oval
+  to a circle.
+- **Known limit:** on a phone held sideways (844 by 390) the "near Crandon" label sits over its own
+  dot during the drive.
+
 ## Deploy of the motion and wayfinding work (2026-12-15)
 
 - **Merged:** `001-consistency-depth` fast-forwarded into `main` at 1a5d52e and pushed.
