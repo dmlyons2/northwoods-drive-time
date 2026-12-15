@@ -144,6 +144,14 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Deploy of the phone map panel and label fixes (T112, 2026-12-15)
+
+- **Deploy:** main at dbc2925, Pages run 49652872852, success.
+- **Live check:** scrolling the story in 60 px steps from the trip to the finder, no story card was
+  drawn over the map at any stop, at 390 by 844 (checked by the element on top at each overlap)
+  or at 1366 by 768 (no card box meets the map box). Signs read "Nearest network memory clinic";
+  the legend reads "30 to under 60 minutes"; no sideways scrolling, failed requests, or page errors.
+
 ## Deploy of the fact-check copy fixes (T111, 2026-12-15)
 
 - **Deploy:** main at 1ba0edb, Pages run 49635294331, success.
