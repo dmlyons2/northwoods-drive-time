@@ -144,6 +144,12 @@ Not yet run. Needs a person listening: Dave.
   sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
   wide, no failed requests or page errors.
 
+## Deploy of the fact-check copy fixes (T111, 2026-12-15)
+
+- **Deploy:** main at 1ba0edb, Pages run 49635294331, success.
+- **Live check** at 1366 by 768 and 390 by 844: new wording present, old wording gone (details in
+  `fact-check.md`); no SVG `<title>`; no sideways scrolling; no failed requests or page errors.
+
 ## Deploy of the map tooltip fix (T110, 2026-12-15)
 
 - **Deploy:** main at fee9007, Pages run 49633484421, success.

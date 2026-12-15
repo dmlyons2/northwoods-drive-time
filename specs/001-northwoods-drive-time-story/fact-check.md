@@ -21,7 +21,7 @@
 | 4 | Method note: the network is "the one statewide list of memory clinics" | Unsupported | Rests only on `research.md`; no cited source. | Cite a source, or soften to "the only statewide list we found" |
 | 5 | First screen: "Finding out whether memory loss is dementia usually starts at a memory clinic" | Unsupported | No source cited. The page's own Essentia source suggests talking to a primary care doctor first, who may refer on. | Cite a source, or soften, for example "often involves a memory clinic" |
 
-## Fixes (T111, 2026-12-15, on branch `001-fact-check`, not yet deployed)
+## Fixes (T111, 2026-12-15, deployed at 1ba0edb, Pages run 49635294331)
 
 Dave approved the five wording fixes. Each new claim was checked again before commit.
 
@@ -38,6 +38,11 @@ A plain-language pass (Dave asked for `stop-slop`) also changed wording without 
 paragraph, finder intro, AI-use line ("The project's public repository holds the full log",
 checked: `ai-use.md` is on `origin/main`), and the method note's drive-time, finder, and limits
 paragraphs moved to active voice; three sentences gained the comma after "Forest County".
+
+After the deploy, the live page at 1366 by 768 showed all eight new phrases and checked numbers
+(including 2 hr 04 min and 34,400) and none of the five old ones. At 390 by 844 the same held,
+except the dek, which the phone layout hides by design (since f76ac85) in favor of the locator
+caption.
 
 ## Verified
 
