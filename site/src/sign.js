@@ -74,11 +74,14 @@ export function statSign({ number, text }) {
   const [outer, inner] = frame("small");
   inner.classList.add("sign__inner--stat");
   // The digits may count up (FR-035); screen readers get the final number only (FR-038).
-  const stat = el("p", "sign__stat");
+  // One paragraph, so the number and its sentence are read together (T105).
+  const line = el("p", "sign__stat-line");
+  const stat = el("span", "sign__stat");
   const digits = el("span", "sign__stat-digits", number);
   digits.setAttribute("aria-hidden", "true");
   stat.append(digits, el("span", "visually-hidden", number));
-  inner.append(stat, el("p", "sign__stat-text", text));
+  line.append(stat, " ", el("span", "sign__stat-text", text));
+  inner.append(line);
   return outer;
 }
 

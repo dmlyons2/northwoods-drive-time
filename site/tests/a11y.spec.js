@@ -82,4 +82,7 @@ test("animated numbers are hidden from screen readers and carry their final valu
   }
   const stat = page.locator("#sign-stat .sign__stat");
   await expect(stat.locator(".visually-hidden")).toHaveText(/^\d{1,3}(,\d{3})*$/);
+  // T105: the number and its sentence are one paragraph, read together, not a lone large number.
+  await expect(page.locator("#sign-stat p")).toHaveCount(1);
+  await expect(page.locator("#sign-stat")).toMatchAriaSnapshot("- paragraph: /\\d{1,3}(,\\d{3})* people .*/");
 });
