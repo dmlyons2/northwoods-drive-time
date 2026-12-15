@@ -320,6 +320,15 @@ def build() -> dict:
         "checks_max_error_minutes": round(max(
             abs(float(c["valhalla_minutes"]) * factor - float(c["reference_minutes"]))
             for c in place_checks), 1),
+        # SC-008 asks that at least 5 checked places fall within the SC-002 tolerance; any that
+        # do not are named in the method note, not hidden (T108).
+        "check_misses": [
+            {"place": c["label"].split(" to ")[0], "clinic_city": c["label"].split(" to ")[-1],
+             "minutes": round(float(c["valhalla_minutes"]) * factor),
+             "reference": round(float(c["reference_minutes"]))}
+            for c in place_checks
+            if not calibrate.passes_sc002(float(c["valhalla_minutes"]) * factor, float(c["reference_minutes"]))
+        ],
     }
     (config.SITE_DATA / "places.json").write_text(json.dumps(place_data, separators=(",", ":")) + "\n")
     (config.SITE_DATA / "story.json").write_text(json.dumps(story, indent=2) + "\n")

@@ -67,5 +67,22 @@ def build() -> dict:
     return result
 
 
+def refresh_place_checks() -> list[dict]:
+    """Recompute the Valhalla minutes of the finder's hand checks (SC-008) with today's routing,
+    so a routing change can never leave them stale (T108). Reference times stay as recorded."""
+    path = config.INTERIM / "place_checks.csv"
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        origin = {"lat": r["o_lat"], "lon": r["o_lon"]}
+        dest = {"lat": r["d_lat"], "lon": r["d_lon"]}
+        r["valhalla_minutes"] = round(routing.route(origin, dest)[0], 1)
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
 def factor() -> float:
     return json.loads((config.INTERIM / "calibration.json").read_text())["factor"]

@@ -30,14 +30,25 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def _loc(row: dict) -> dict:
-    return {"lat": float(row["lat"]), "lon": float(row["lon"])}
+# A trip's start may not snap to the lowest road class (driveways, service and some forest
+# roads), which Valhalla can price at walking pace: Ackley to Marshfield read 140 minutes against
+# Google's 78 because its point snapped to 7.5 km of such road (FR-046, T108). The clinic end is
+# left as it was. Valhalla location search_filter, road classes from highest to lowest: motorway,
+# trunk, primary, secondary, tertiary, unclassified, residential, service_other.
+ORIGIN_FILTER = {"min_road_class": "residential"}
+
+
+def _loc(row: dict, origin: bool = False) -> dict:
+    loc = {"lat": float(row["lat"]), "lon": float(row["lon"])}
+    if origin:
+        loc["search_filter"] = dict(ORIGIN_FILTER)
+    return loc
 
 
 def matrix(sources: list[dict], targets: list[dict]) -> list[list[float | None]]:
     """Minutes from each source to each target. None when Valhalla finds no route."""
     payload = {
-        "sources": [_loc(s) for s in sources],
+        "sources": [_loc(s, origin=True) for s in sources],
         "targets": [_loc(t) for t in targets],
         "costing": "auto",
         "units": "kilometers",
@@ -81,7 +92,7 @@ def decode_polyline6(encoded: str) -> list[list[float]]:
 def route(origin: dict, clinic: dict) -> tuple[float, list[list[float]]]:
     """Minutes and the route shape as [lon, lat] pairs, for a named story trip."""
     payload = {
-        "locations": [_loc(origin), _loc(clinic)],
+        "locations": [_loc(origin, origin=True), _loc(clinic)],
         "costing": "auto",
         "units": "kilometers",
         "directions_type": "none",
@@ -98,7 +109,7 @@ def route_timed(origin: dict, clinic: dict) -> tuple[float, list[list[float]], l
     in proportion to distance, so the marker on the page slows where the road is slow.
     """
     payload = {
-        "locations": [_loc(origin), _loc(clinic)],
+        "locations": [_loc(origin, origin=True), _loc(clinic)],
         "costing": "auto",
         "units": "kilometers",
         "directions_type": "maneuvers",

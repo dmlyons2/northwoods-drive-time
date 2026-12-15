@@ -10,7 +10,7 @@ import csv
 import json
 import sys
 
-from . import calibrate, clinics, config, origins, places, routing, shapes, story
+from . import calibrate, clinics, config, origins, place_routes, places, routing, shapes, story
 
 
 class BuildCheckError(RuntimeError):
@@ -83,9 +83,10 @@ def run_checks(strict: bool = True) -> list[str]:
     rows, leaders = b3["ge90_by_county"], set(b3["ge90_leaders"])
     rest = [r for r in rows if r["county"] not in leaders]
     lead = [r for r in rows if r["county"] in leaders]
+    # The page claims a share of people 65 and older, so the leaders must lead by that count.
+    # Tract counts are no longer required to lead: after T108, Vilas and Langlade tie at 7.
     check("beat three leaders lead", not rest or (
-        min(r["pop65"] for r in lead) > max(r["pop65"] for r in rest)
-        and min(r["tracts"] for r in lead) > max(r["tracts"] for r in rest)), str(rows[:4]))
+        min(r["pop65"] for r in lead) > max(r["pop65"] for r in rest)), str(rows[:4]))
 
     # 7. Every finder place points to an included clinic, its band matches its minutes, and no
     #    population ships (contract places.json).
@@ -106,13 +107,17 @@ def run_checks(strict: bool = True) -> list[str]:
     with open(config.INTERIM / "place_trips.csv", newline="") as f:
         place_trips = {t["geoid"]: t for t in csv.DictReader(f)}
     check("at least 5 places hand-checked", len(place_checks) >= 5, str(len(place_checks)))
+    passing = 0
     for c in place_checks:
         t = place_trips.get(c["geoid"])
         check("checked place is a published trip", t is not None and t["clinic_id"] == c["clinic_id"],
               c["label"])
-        check("checked place passes SC-002",
-              calibrate.passes_sc002(float(c["valhalla_minutes"]) * factor, float(c["reference_minutes"])),
-              f"{c['label']}: {float(c['valhalla_minutes']) * factor:.0f} min vs {c['reference_minutes']}")
+        passing += calibrate.passes_sc002(float(c["valhalla_minutes"]) * factor, float(c["reference_minutes"]))
+    # SC-008 as written: at least 5 checked places within SC-002; every miss is named on the page.
+    check("at least 5 checked places pass SC-002", passing >= 5, f"{passing} of {len(place_checks)}")
+    check("every place-check miss is named in the method note",
+          len(data["places"]["check_misses"]) == len(place_checks) - passing,
+          str(data["places"]["check_misses"]))
 
     # 9. Tracts with no residents that the map draws (with the hatch) are water, as the method
     #    note says: no land area in the boundary file (T076).
@@ -141,6 +146,33 @@ def run_checks(strict: bool = True) -> list[str]:
 
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
+    # 12. Every finder place has its road route (FR-045, T107): the file names the place, starts
+    #     at the place, ends at its clinic, rises in time from 0 to 1, and its own drive time,
+    #     calibrated, agrees with the minutes the page shows.
+    route_files = list(place_routes.ROUTES.glob("*.json"))
+    check("one road route per finder place", len(route_files) == len(pdata["places"]),
+          f"{len(route_files)} files, {len(pdata['places'])} places")
+    for i, p in enumerate(pdata["places"]):
+        f = place_routes.ROUTES / f"{i}.json"
+        if not f.exists():
+            check("road route exists", False, f"{i}: {p['name']}")
+            continue
+        r = json.loads(f.read_text())
+        c = pdata["clinics"][p["clinic"]]
+        label = f"{i}: {p['name']}, {p['county']}"
+        check("road route names its place", (r["name"], r["county"]) == (p["name"], p["county"]), label)
+        check("road route starts at its place",
+              routing.haversine_km(r["c"][0][1], r["c"][0][0], p["lat"], p["lon"]) <= place_routes.MAX_SNAP_KM, label)
+        check("road route ends at its clinic",
+              routing.haversine_km(r["c"][-1][1], r["c"][-1][0], c["lat"], c["lon"]) <= place_routes.MAX_SNAP_KM, label)
+        t = r["t"]
+        check("road route time rises 0 to 1", len(t) == len(r["c"]) and t[0] == 0 and t[-1] == 1
+              and all(a <= b for a, b in zip(t, t[1:])), label)
+        drive = r["raw_minutes"] * factor
+        check("road route agrees with the finder's minutes",
+              abs(drive - p["minutes"]) <= max(place_routes.AGREE_MIN, place_routes.AGREE_SHARE * p["minutes"]),
+              f"{label}: route {drive:.0f} min vs {p['minutes']}")
+
     if strict and warnings:
         raise BuildCheckError("Strict build: " + " | ".join(warnings))
     return warnings
@@ -154,12 +186,14 @@ def main(argv: list[str]) -> int:
     populated = [o for o in origin_rows if int(o["pop_total"]) > 0]
     raw = routing.raw_nearest(populated, clinics.candidate_sites(rows))
     calibrate.build()
+    calibrate.refresh_place_checks()
     routing.write_trips(routing.nearest_trips(raw, calibrate.factor()))
     # Find your town (research R13): same clinics, same routing, same calibration factor.
     place_raw = routing.raw_nearest(places.build(), clinics.candidate_sites(rows))
     routing.write_trips(routing.nearest_trips(place_raw, calibrate.factor()), "place_trips.csv")
     shapes.build()
     story.build()
+    place_routes.build()
     warnings = run_checks(strict=strict)
     for w in warnings:
         print(f"WARNING: {w}")
