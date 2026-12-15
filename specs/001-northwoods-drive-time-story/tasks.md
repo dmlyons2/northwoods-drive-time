@@ -129,7 +129,7 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 
 - [X] T038 [US4] Write the method note in `site/index.html`: the clinic rule (public clinics only, VA excluded, border check), trip origins, Valhalla with OpenStreetMap, the calibration factor and per-trip error, the Northwoods county list, unroutable origins, typical-conditions timing, and the composite caregiver. Fill numbers from `story.json`, not by hand (FR-011)
 - [X] T039 [P] [US4] Render the sources list and the "© OpenStreetMap contributors" attribution from `sources.json` in `site/src/main.js` (FR-011, research R10)
-- [ ] T040 [P] [US4] Add the AI-use statement, drawn from `specs/001-northwoods-drive-time-story/ai-use.md`, and the author credits to `site/index.html`. Dave: confirm who is credited (FR-013, FR-014)
+- [X] T040 [P] [US4] Add the AI-use statement, drawn from `specs/001-northwoods-drive-time-story/ai-use.md`, and the author credits to `site/index.html`. Dave: confirm who is credited (FR-013, FR-014). Dave confirmed the credit on 2026-12-15: "Made by Dave Lyons, UW-Madison."
 - [X] T041 [US4] Write `site/tests/method.spec.js` with Playwright: every `sources.json` entry is listed with a working link, the method note shows the calibration factor and the Northwoods counties, and the page has no download control (FR-020)
 - [ ] T042 [US4] Dave: email WAI to confirm the clinic list may be cited in a public visualization, and ask about the Rhinelander clinic. Record the answer in the WAI row's `terms` in `data/interim/sources.csv` (research R10, constitution Principle II)
 
