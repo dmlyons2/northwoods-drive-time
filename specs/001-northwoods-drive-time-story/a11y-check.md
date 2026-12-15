@@ -137,6 +137,24 @@ Not yet run. Needs a person listening: Dave.
   race step, with Madison marked "arrived".
 - **Not done:** VoiceOver (T037).
 
+## Deploy of the adaptive layout work (2026-12-15)
+
+- **Deploy:** main at 548fcea, Pages run 49574146322, success.
+- **Live check** at 320 by 568, 768 by 1024, and 1366 by 768: no sideways scrolling, first-screen
+  sign above the fold at each, first-screen scale 72%, 100%, and 100%, map 320, 367, and 695 px
+  wide, no failed requests or page errors.
+
+## Stat sign flagged by an automated scan (T105)
+
+- **Finding:** Dave's WCAG scan flagged `.sign__stat` ("33,500") as a paragraph styled as a
+  heading (best practice, not a WCAG failure). The number is a figure, not a section title, so a
+  heading would be wrong. The fair part: the number and its sentence were two paragraphs.
+- **Fix:** one paragraph holding both. Playwright's accessibility snapshot reads "33,500 people 65
+  and older live 90 minutes or more from a memory clinic"; in Chrome's accessibility tree the
+  number and sentence are separate text runs inside one paragraph. The count-up digits stay hidden
+  from screen readers (FR-038).
+- **Checks:** `npm run check` passed 30, 2 skipped; static images unchanged.
+
 ## Recheck after the adaptive layout work (T104)
 
 - **Date:** 2026-12-15, on branch `001-responsive-fit`, not yet deployed.
