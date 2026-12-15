@@ -72,7 +72,43 @@
     "page_obligation": "Show \"\u00a9 OpenStreetMap contributors\" with a link to the copyright page"
   },
   {
-    "name": "Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology), Duluth, MN (checked for the border rule)",
+    "name": "When to seek help for possible memory loss",
+    "publisher": "Wisconsin Alzheimer's Institute, UW-Madison",
+    "vintage": "Web page (no date shown)",
+    "url": "https://wai.wisc.edu/when-to-seek-help/",
+    "retrieved": "2026-12-14",
+    "terms": "Public web page; paraphrased and cited",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Neurology (conditions treated include memory disorders and cognitive changes)",
+    "publisher": "Aspirus Health",
+    "vintage": "Web page (no date shown)",
+    "url": "https://www.aspirus.org/neurology",
+    "retrieved": "2026-12-15",
+    "terms": "Public web page; paraphrased and cited",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Aspirus Rhinelander Clinic, North Shore Drive (lists neurology)",
+    "publisher": "Aspirus Health",
+    "vintage": "Web page (no date shown)",
+    "url": "https://locations.aspirus.org/wi/rhinelander/2251-north-shore-drive/primary-care-clinics",
+    "retrieved": "2026-12-15",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Aspirus Ironwood Clinic, Ironwood, Michigan (lists neurology)",
+    "publisher": "Aspirus Health",
+    "vintage": "Web page (no date shown)",
+    "url": "https://locations.aspirus.org/mi/ironwood/n10565-grand-view-lane/primary-care-clinics",
+    "retrieved": "2026-12-15",
+    "terms": "Public web page; name and address cited as facts",
+    "page_obligation": "Cite the page"
+  },
+  {
+    "name": "Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology), Duluth, MN (neurology outside the state network)",
     "publisher": "Essentia Health-Duluth Clinic 3rd Street (Neuropsychology and Neurology)",
     "vintage": "Web page",
     "url": "https://www.essentiahealth.org/services/neurology/neuropsychology",
@@ -81,7 +117,7 @@
     "page_obligation": "Cite the page"
   },
   {
-    "name": "Essentia Health-Miller Hill Clinic (Neurology), Duluth, MN (checked for the border rule)",
+    "name": "Essentia Health-Miller Hill Clinic (Neurology), Duluth, MN (neurology outside the state network)",
     "publisher": "Essentia Health-Miller Hill Clinic (Neurology)",
     "vintage": "Web page",
     "url": "https://www.essentiahealth.org/services/neurology",
@@ -90,19 +126,10 @@
     "page_obligation": "Cite the page"
   },
   {
-    "name": "UP Health System Marquette (Neuropsychology and Neurology), Marquette, MI (checked for the border rule)",
+    "name": "UP Health System Marquette (Neuropsychology and Neurology), Marquette, MI (neurology outside the state network)",
     "publisher": "UP Health System Marquette (Neuropsychology and Neurology)",
     "vintage": "Web page",
     "url": "https://www.uphealthsystem.com/neuropsychology",
-    "retrieved": "2026-12-14",
-    "terms": "Public web page; name and address cited as facts",
-    "page_obligation": "Cite the page"
-  },
-  {
-    "name": "Oscar G. Johnson VA Medical Center, Iron Mountain, MI (checked for the border rule)",
-    "publisher": "Oscar G. Johnson VA Medical Center",
-    "vintage": "Web page",
-    "url": "https://www.va.gov/iron-mountain-health-care/locations/oscar-g-johnson-department-of-veterans-affairs-medical-facility/",
     "retrieved": "2026-12-14",
     "terms": "Public web page; name and address cited as facts",
     "page_obligation": "Cite the page"

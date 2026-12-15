@@ -12,7 +12,7 @@ import re
 
 from . import calibrate, config, routing
 
-HEADLINE = "In Wisconsin's Northwoods, the nearest memory clinic open to the public is close to two hours away."
+HEADLINE = "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
 CAREGIVER_LABEL = (
     "A composite story. The trip starts at a census population center, not a real home."
 )
@@ -89,9 +89,9 @@ def northwoods(origins, trips_by_geoid) -> tuple[list[str], list[dict]]:
         t = trips_by_geoid[reps[county]["geoid"]]
         minutes = float(t["minutes"]) if t["minutes"] else None
         reason = None
-        if t["border_closer"] == "true":
-            reason = "a clinic across the state line is closer"
-        elif minutes is None or minutes < config.NORTHWOODS_MIN_MINUTES:
+        # The border check was retired on 2026-12-15 (Dave): the story counts only the state
+        # network's memory clinics, in Wisconsin and across the line alike (FR-007, T086).
+        if minutes is None or minutes < config.NORTHWOODS_MIN_MINUTES:
             reason = f"calibrated time under {config.NORTHWOODS_MIN_MINUTES} minutes"
         decisions.append({"county": county, "geoid": t["geoid"], "minutes": minutes,
                           "clinic_id": t["clinic_id"], "kept": reason is None, "reason": reason})
@@ -141,9 +141,9 @@ def sources(clinics: list[dict]) -> list[dict]:
     rows = read_csv("sources.csv")
     check_source_rows(rows)
     for c in clinics:
-        if c["network"] == "border":
+        if c["network"] == "border" and c["access"] == "public":
             rows.append({
-                "name": f"{c['name']}, {c['city']}, {c['state']} (checked for the border rule)",
+                "name": f"{c['name']}, {c['city']}, {c['state']} (neurology outside the state network)",
                 "publisher": c["name"],
                 "vintage": "Web page",
                 "url": c["source_url"],
@@ -154,24 +154,13 @@ def sources(clinics: list[dict]) -> list[dict]:
     return rows
 
 
-STATE_NAMES = {"MN": "Minnesota", "MI": "Michigan", "IA": "Iowa", "IL": "Illinois"}
-
-
-def short_name(name: str) -> str:
-    """'Essentia Health-Duluth Clinic 3rd Street (Neurology)' -> 'Essentia Health-Duluth Clinic 3rd Street'."""
-    return re.sub(r"\s*\(.*\)\s*$", "", name)
-
-
 def places_data(clinics: list[dict]) -> dict:
     """The find-your-town lookup, per contract places.json (research R13)."""
     places = {p["geoid"]: p for p in read_csv("places.csv")}
     trips = read_csv("place_trips.csv")
     included = sorted((c for c in clinics if c["included"] == "true"), key=lambda c: c["clinic_id"])
     index = {c["clinic_id"]: i for i, c in enumerate(included)}
-    # Border clinics that are closer for some place, so the finder can say so (T078).
-    by_id = {c["clinic_id"]: c for c in clinics}
-    border_ids = sorted({t["border_clinic_id"] for t in trips if t.get("border_clinic_id")})
-    border_index = {cid: i for i, cid in enumerate(border_ids)}
+
     rows = []
     for t in trips:
         if t["unroutable"] == "true":
@@ -185,16 +174,11 @@ def places_data(clinics: list[dict]) -> dict:
             # as "under 30 minutes".
             "minutes": minutes, "band": config.band_for(minutes), "clinic": index[t["clinic_id"]],
         })
-        if t.get("border_clinic_id"):
-            rows[-1]["border"] = [border_index[t["border_clinic_id"]],
-                                  round(float(t["border_minutes"]))]
+
     rows.sort(key=lambda r: (r["name"], r["county"], r["kind"]))
     return {
         "clinics": [{"name": c["name"], "city": c["city"], "lat": round(float(c["lat"]), 4),
                      "lon": round(float(c["lon"]), 4)} for c in included],
-        "border_clinics": [{"name": short_name(by_id[cid]["name"]), "city": by_id[cid]["city"],
-                            "state": STATE_NAMES.get(by_id[cid]["state"], by_id[cid]["state"])}
-                           for cid in border_ids],
         "places": rows,
         "unroutable": sum(1 for t in trips if t["unroutable"] == "true"),
     }
@@ -266,11 +250,6 @@ def build() -> dict:
                                    if origin_by[t["geoid"]]["county_name"] in kept])
     ge90_total65 = sum(r["pop65"] for r in ge90_by_county)
     leaders_share = round(100 * sum(r["pop65"] for r in ge90_by_county[:2]) / ge90_total65) if ge90_total65 else None
-    # Tracts where a clinic across the state line is closer than the shading shows (T079).
-    border_tracts = [t for t in routed if t["border_closer"] == "true"]
-    border_counties = sorted({origin_by[t["geoid"]]["county_name"] for t in border_tracts},
-                             key=lambda c: -sum(1 for t in border_tracts
-                                                if origin_by[t["geoid"]]["county_name"] == c))
 
     story = {
         "built": dt.date.today().isoformat(),
@@ -299,10 +278,9 @@ def build() -> dict:
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
         "no_population_drawn": no_people_drawn,
-        "border_closer": {"tracts": len(border_tracts), "counties": border_counties},
         "alt_text": {
             "first_screen": (
-                f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest memory clinic, "
+                f"{HEADLINE} The drive from {BEAT1_LABEL} to the nearest network memory clinic, "
                 f"in {c1['city']}, takes about {hours_minutes(beat1['minutes'])}."
             ),
             "beat1": (
@@ -310,13 +288,13 @@ def build() -> dict:
                 f"The drive takes about {hours_minutes(beat1['minutes'])}."
             ),
             "beat2": (
-                f"Map comparing two trips. From {BEAT2_LABEL}, the nearest memory clinic is "
+                f"Map comparing two trips. From {BEAT2_LABEL}, the nearest network memory clinic is "
                 f"about {hours_minutes(beat2['minutes'])} away. From {BEAT1_LABEL}, it is about "
                 f"{hours_minutes(beat1['minutes'])}."
             ),
             "beat3": (
                 "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
-                "open to the public. The longest drives, 90 minutes or more, cluster in the "
+                "in the state's network. The longest drives, 90 minutes or more, cluster in the "
                 f"Northwoods; {leaders_share}% of the people 65 and older in that band live in "
                 f"{' and '.join(leaders)} counties. {HEADLINE}"
             ),
