@@ -86,3 +86,16 @@ test("animated numbers are hidden from screen readers and carry their final valu
   await expect(page.locator("#sign-stat p")).toHaveCount(1);
   await expect(page.locator("#sign-stat")).toMatchAriaSnapshot("- paragraph: /\\d{1,3}(,\\d{3})* people .*/");
 });
+
+// T040: the credits name the libraries, and licenses.txt ships with each bundled library's license.
+test("credits name the libraries and link to their licenses", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-ready=true]");
+  const link = page.getByRole("link", { name: "Software licenses" });
+  await expect(link).toHaveAttribute("href", "licenses.txt");
+  const text = await (await page.request.get("/licenses.txt")).text();
+  for (const lib of ["@fontsource/overpass", "d3-geo", "gsap", "scrollama", "topojson-client"]) {
+    expect(text).toContain(`## ${lib} `);
+  }
+  expect(text).toContain("SIL OPEN FONT LICENSE");
+});

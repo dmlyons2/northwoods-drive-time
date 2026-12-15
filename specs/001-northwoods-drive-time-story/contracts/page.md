@@ -63,7 +63,7 @@ The finder intro says a general neurology clinic, in Wisconsin or across the sta
 
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 
-After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. No recommendations or need rankings appear anywhere.
+After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. The credits also name the libraries the page ships (D3, TopoJSON, Scrollama, GSAP) and its typeface (Overpass), and link to `licenses.txt`, which the build writes from each bundled dependency's license (T109). No recommendations or need rankings appear anywhere.
 
 ## Not on the page (FR-009, FR-020)
 
