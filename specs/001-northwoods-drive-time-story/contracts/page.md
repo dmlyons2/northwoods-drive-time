@@ -16,7 +16,7 @@ At 1366 by 768 on a laptop and 390 by 844 on a phone, all of these are visible w
 |---|---|---|---|
 | 1 | Its step reaches the trigger line | Route draws from origin to clinic as the "On the road" counter advances in step with scroll progress | Full route and the final `minutes` |
 | 2 | Its step reaches the trigger line | The Madison trip, with both trip times readable together | Both times on screen |
-| 3 | Its step reaches the trigger line | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the border caveat | Full map |
+| 3 | Its step reaches the trigger line | Statewide tract map by band with a compact band key, included clinics, legend with people 65 and older per band, headline, count of people 65 and older in the 90-minute-or-more band, and the note that only network clinics count | Full map |
 
 - Scrolling back re-enters each beat in its correct state (spec Story 2, scenario 4).
 - The composite label is visible whenever the caregiver is named (FR-008).
@@ -39,7 +39,7 @@ A fourth story step after the statewide map holds a labeled search box. Typing o
 
 On a phone the finder card sits at the bottom of the screen and the statewide map is drawn in the space above it, so the marked place and clinic are not covered. After a pick, the heading and intro leave the screen (screen readers still reach them) and the page scrolls the card's bottom edge to the bottom of the screen. Focus stays in the search box (T077).
 
-Where a checked clinic across the state line is closer, a note under the sign names that clinic, its city and state, and its drive time, and the result sentence carries the same text (FR-029, T078). The finder map keeps its full colors (T080).
+The finder intro says a general neurology clinic, in Wisconsin or across the state line, may be closer than the network clinic shown (FR-029, T086). The finder map keeps its full colors (T080).
 
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build a public, scroll-driven story that makes one finding land on the first screen: in Wisconsin's Northwoods, the nearest memory clinic open to the public is close to two hours away. A Python pipeline turns public data (the WAI clinic list, 2020 census tract population centers and 65+ counts, and Valhalla drive times calibrated against Google Maps) into a small set of story data files. A static D3 and Scrollama page reads only those files and tells the story in three beats: the Crandon-area trip, the Madison comparison, and the statewide map. Decisions and alternatives are in [research.md](research.md).
+Build a public, scroll-driven story that makes one finding land on the first screen: in Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. A Python pipeline turns public data (the WAI clinic list, 2020 census tract population centers and 65+ counts, and Valhalla drive times calibrated against Google Maps) into a small set of story data files. A static D3 and Scrollama page reads only those files and tells the story in three beats: the Crandon-area trip, the Madison comparison, and the statewide map. Decisions and alternatives are in [research.md](research.md).
 
 ## Technical Context
 

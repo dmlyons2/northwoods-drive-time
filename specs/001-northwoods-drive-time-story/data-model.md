@@ -98,7 +98,7 @@ One row per place with its nearest included clinic. File: `data/interim/place_tr
 
 ## Northwoods
 
-A stated county list, held in the story data so the page and the method note use the same list. Starts as Florence, Forest, Vilas, and Oneida. A county leaves the list if its trips set `border_closer` (FR-007) or its calibrated time falls under 90 minutes.
+A stated county list, held in the story data so the page and the method note use the same list. Starts as Florence, Forest, Vilas, and Oneida. A county leaves the list if its calibrated time falls under 90 minutes. Since 2026-12-15, `border_closer` no longer removes a county (FR-007, T086); border clinics are still routed and recorded, and cited as neurology outside the state network.
 
 ## Composite caregiver
 

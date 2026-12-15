@@ -10,6 +10,8 @@
 
 **Amended**: 2026-12-14. Added FR-028 to FR-031 after an independent rubric score of the live page (31 of 40) found the finder contradicting the method note near the state line. Dave chose tiers 1 to 3 of the resulting plan (tasks T078 to T083).
 
+**Amended**: 2026-12-15. FR-007 changed and FR-028 and FR-029 revised: the story counts only the WAI network's memory clinics, in Wisconsin and across the state line alike, and the border check is retired (Dave, 2026-12-15, task T086). A public-page search found general neurology clinics that could evaluate memory both across the line (Ironwood, Iron Mountain, Escanaba) and inside the Northwoods (Rhinelander), so no border rule could be applied evenly. Research R3 has the evidence.
+
 **Amended**: 2026-12-14. Visual direction C, "Road sign" (`design/design-handoff.md`): the first-screen clock becomes a highway-style guide sign, and the beat-one map clock becomes an "On the road" drive-time counter (FR-001, FR-003). The story, data, and message are unchanged.
 
 **Input**: User description: "Northwoods memory clinic drive-time story: an entry for UW-Madison Bucky's Data Viz Challenge 2027 (faculty/staff), due 11:59 pm Wednesday, January 6, 2027. Source brief: specs/ideas/rural-dementia-drive-time.md." The full description, with the problem, slice, non-goals, and success test, is in the brief.
@@ -106,7 +108,7 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 - The viewer is on a small phone screen or rotates the device mid-story. The first screen still shows the headline and drive-time sign, and beats re-lay out without losing place.
 - The viewer scrolls very fast, jumps to the end, or scrolls backward. Each beat shows a correct, complete state for its position.
 - The nearest clinic to a trip origin serves only a restricted population, such as the Green Bay VA Memory Assessment Clinic, which serves veterans. FR-006 excludes it, and the trip goes to the nearest public clinic.
-- A memory clinic just across the state line, such as in Iron Mountain, Michigan, is closer to a Northwoods origin than any included clinic. FR-007 drops that county from the headline.
+- A clinic just across the state line, such as in Iron Mountain, Michigan, is closer to a Northwoods origin than any included clinic. FR-007 counts only network clinics, and the method note says such clinics exist.
 - The clinic network list changes between analysis and publishing, for example if a clinic joins or leaves (the Rhinelander clinic is not on the current list).
 - A census tract population center falls where routing cannot reach it, such as on water or far from a road.
 - Two clinics are nearly tied for nearest. The story names one destination and the drive time is the shorter of the two.
@@ -126,7 +128,7 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 - **FR-004**: In beat two, the Madison trip's drive time MUST be shown so that it and the Crandon-area drive time can be read and compared at the same time.
 - **FR-005**: In beat three, the statewide map MUST shade Wisconsin by drive-time band to the nearest included memory clinic, mark every included clinic, include a legend, and restate the headline.
 - **FR-006**: Only clinics open to the general public count as included clinics, for both the beat-one trip and the statewide map. Clinics that serve a restricted population, such as the four VA memory clinics on the WAI list, MUST be excluded, and the method note MUST say so.
-- **FR-007**: Included clinics are the WAI network memory clinics open to the general public. Before publishing, memory clinics just across the state line in Michigan and Minnesota MUST be checked for any that are closer to a Northwoods origin than the nearest included clinic. A county with a closer out-of-state clinic MUST be dropped from the headline and named in the method note. The clinic rule MUST be stated on the page and applied the same way everywhere in the story.
+- **FR-007**: Included clinics are the WAI network memory clinics open to the general public, and only they count, in every county and across the state line alike. The headline and the method note MUST say the clinics are the state's network, and the method note MUST say that general neurology clinics, some of them closer, are not counted. The clinic rule MUST be stated on the page and applied the same way everywhere in the story. (Amended 2026-12-15: the earlier border check is retired.)
 - **FR-008**: The caregiver and parent MUST be labeled on the page as a composite, and every trip MUST start at a public census tract population center. The page MUST NOT contain any real person's health information or home location.
 - **FR-009**: The page MUST NOT recommend clinic locations, rank counties by need, or propose fixes.
 
@@ -162,8 +164,8 @@ After the statewide map, a viewer wants to know how their own place compares. Th
 
 **Consistency and depth**
 
-- **FR-028**: The page MUST name the clinic rule where it is first used: the headline says "open to the public", and the dek, legend, and finder intro name the Wisconsin Alzheimer's Institute network.
-- **FR-029**: Where a checked clinic across the state line is closer than the nearest included clinic, the finder MUST still show the included clinic, and MUST add a sentence naming the closer clinic, its city and state, and its drive time. Beat three MUST say in which counties the shading overstates the drive for this reason. Neither changes the bands, the headline counts, or the Northwoods rule (FR-007).
+- **FR-028**: The page MUST name the clinic rule where it is first used: the headline says "in the state's network", and the dek, legend, and finder intro name the Wisconsin Alzheimer's Institute network.
+- **FR-029**: The finder intro and beat three MUST say that a general neurology clinic, in Wisconsin or across the state line, may be closer than the network clinic shown. (Revised 2026-12-15: the per-place border note is removed, because it named out-of-state clinics but not in-state ones.)
 - **FR-030**: The legend MUST show, for each band, the number of people 65 and older in it, rounded to hundreds, and its 90-minute-or-more count MUST equal the count on the stat sign. A compact band key MUST also appear inside the statewide map.
 - **FR-031**: Beats one to three MAY add, from the pipeline: the round trip, with the Wisconsin Alzheimer's Institute's advice to bring a companion and its note that results may come at a follow-up visit; the drive half of Wisconsinites 65 and older live within, statewide and in the Northwoods; and the share of residents 65 and older in the 90-minute-or-more band against the state. None of these may rank places by need (FR-009, FR-027).
 
