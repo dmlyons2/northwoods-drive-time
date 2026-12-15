@@ -128,6 +128,19 @@ h1 {
 
 /* Guide signs (handoff section 4). */
 .sign { background: var(--text-primary); border-radius: 22px; padding: 12px; color: var(--surface-1); }
+/* Posts (T106): a big sign stands on two, a small sign on one, each fading out toward the ground.
+   They are drawn by CSS, so screen readers never meet them, and the margin keeps them in the
+   layout so the first-screen fit and the content below account for them. */
+.sign { position: relative; --post-h: 4.5rem; --post-w: 16px; margin-bottom: var(--post-h); }
+.sign::before, .sign::after {
+  content: ""; position: absolute; top: 100%; height: var(--post-h); width: var(--post-w);
+  background: linear-gradient(to bottom, var(--text-primary) 0%, rgb(36 66 56 / 0.55) 45%, rgb(36 66 56 / 0) 100%);
+}
+.sign::before { left: 20%; }
+.sign::after { right: 20%; }
+.sign--small { --post-h: 3rem; --post-w: 12px; }
+.sign--small::before { display: none; }
+.sign--small::after { right: auto; left: 50%; transform: translateX(-50%); }
 .sign__inner {
   border: 5px solid var(--surface-1); border-radius: 14px;
   padding: 30px 40px 34px;
@@ -469,7 +482,8 @@ h1 {
     position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
     font-size: 0.95rem; color: var(--text-secondary);
   }
-  .sign { border-radius: 16px; padding: 8px; }
+  .sign { border-radius: 16px; padding: 8px; --post-h: 3rem; --post-w: 12px; }
+  .sign--small { --post-h: 2.25rem; --post-w: 10px; }
   .sign__inner { border-width: 4px; border-radius: 10px; padding: 16px 22px 18px; }
   .sign__eyebrow { font-size: 0.9rem; }
   .sign__place, .sign--small .sign__place { font-size: 2.625rem; }
