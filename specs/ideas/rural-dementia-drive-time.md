@@ -24,7 +24,7 @@ A rough drive-time check, calibrated against Google Maps, puts about 94% of Wisc
 
 - Done 2026-12-08: Dave emailed dapir@provost.wisc.edu to ask whether DAPIR staff can enter. DAPIR confirmed by 2026-12-11 that he can go ahead.
 - Done 2026-12-08: pulled the full county table and the WAI clinic list (35 clinic pages), and ran a rough drive-time check calibrated against Google Maps for 8 trips.
-- Dave: send the heads-up to Amy Kind. A draft exists, and the DAPIR go-ahead unblocks it.
+- Not sent: the heads-up to Amy Kind. The project dropped the Area Deprivation Index, so the note was no longer needed (Dave, 2026-12-16).
 - Ask WAI whether the Rhinelander (Oneida County) clinic left the network. It is not on the current list.
 - Check for memory clinics just across the state line, especially near Florence County (Iron Mountain, Michigan), before naming that county in the headline.
 - Get a free Census API key for block-group 65+ counts.

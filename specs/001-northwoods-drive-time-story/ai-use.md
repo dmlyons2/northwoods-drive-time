@@ -11,7 +11,7 @@ Tools so far: Claude Code (Anthropic), working in this repository, and the Claud
 | 2026-12-08 | Searched for prior art at UW and elsewhere. | Reviewed findings. |
 | 2026-12-08 | Wrote exploration scripts in `explore/`, parsed the WAI clinic list, geocoded clinics, and ran a rough drive-time check with OSRM. | Reviewed results. |
 | 2026-12-08 | Looked up 8 trips in Google Maps through a browser extension and compared routing engines (`data/interim/validation_results.csv`). | Chose to reframe the headline around the Northwoods. |
-| 2026-12-08 | Drafted two emails (DAPIR eligibility, a courtesy note to Amy Kind) with a separate fact-check pass. | Edited and sent them himself. |
+| 2026-12-08 | Drafted two emails (DAPIR eligibility, a courtesy note to Amy Kind) with a separate fact-check pass. | Edited and sent the DAPIR email himself. Did not send the note to Amy Kind: it was about a map using the Area Deprivation Index, which the project dropped. |
 | 2026-12-11 | Researched past contest winners and entries. | Chose an interactive screen piece over a physical object. |
 | 2026-12-14 | Ran a second idea-shaping pass on the creativity treatment, then drafted the spec, plan, and tasks under `specs/001-northwoods-drive-time-story/`. | Chose the guided scroll story, the composite caregiver, the VA clinic rule, and the border clinic check. |
 | 2026-12-14 | Wrote the pipeline, page, and tests; searched border clinics by hand; looked up 14 more trips in Google Maps through a browser extension; drafted the page copy. | Reviews each commit; approves the page copy (T025). |
