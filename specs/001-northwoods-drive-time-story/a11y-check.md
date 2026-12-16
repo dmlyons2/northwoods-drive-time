@@ -137,6 +137,13 @@ Not yet run. Needs a person listening: Dave.
   race step, with Madison marked "arrived".
 - **Not done:** VoiceOver (T037).
 
+## Deploy of the map as text and text resize work (T113, T114, 2026-12-16)
+
+- **Deploy:** main at ca1105e, Pages run 49788011624, success.
+- **Live check** at laptop (1366 by 768) and phone (390 by 844): 72 county rows, 31 clinics, the
+  state step link opens the table, Forest reads 2,380 people 65 and older, 2 hr 03 min, 100%. At
+  double text size no sideways scroll. No download links, page errors, or failed requests.
+
 ## Map as text, text resize, and band contrast (T113 to T115, 2026-12-15)
 
 From the review against university guides (`dataviz-practices-review.md`).
