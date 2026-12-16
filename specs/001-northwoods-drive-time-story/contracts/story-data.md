@@ -37,6 +37,9 @@ The values shown are placeholders for shape only. Rules:
 - `northwoods_counties` matches the method note exactly.
 - Beat one carries `round_trip_minutes`, twice `minutes` (T082).
 - Beat three carries aggregates only (T082): `band_pop65` (people 65 and older per band), `share65_within_60`, `older_share_ge90` and `older_share_state` (percent of residents 65 and older), `median65_minutes_state` and `median65_minutes_northwoods` (the drive half of people 65 and older live within), and `leaders_share_ge90`. No tract values ship (research R8).
+- `counties` lists all 72 counties, by name, with `pop65`, `median65_minutes` (weighted by
+  people 65 and older), `pop65_ge90`, and `share65_ge90` (percent). Aggregates only, like beat
+  three. The page shows them as a table (T113, FR-048).
 
 ## `tracts.topojson`
 
@@ -107,5 +110,7 @@ The pipeline fails the build if any of these is false:
 - The two counties beat three names lead the 90-minute band by people 65 and older, the count
   its sentence claims (T108; before, tract counts had to lead too).
 - Beat three's `band_pop65.ge90` equals `pop65_ge90`, so the legend and the stat sign agree (T082).
+- `counties` has all 72 counties once; its `pop65` sums to the legend's total and its
+  `pop65_ge90` to the stat sign's count (T113).
 - Every tract with no residents that the map draws has no land area in the boundary file, and
   `story.json` `no_population_drawn` counts them (T076).

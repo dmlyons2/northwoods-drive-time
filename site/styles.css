@@ -295,12 +295,13 @@ h1 {
 .progress__seg { width: 2.25rem; height: 3px; border-radius: 2px; background: var(--county-line); overflow: hidden; }
 .progress__fill { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
 /* A narrow map names only the current stop; the narrowest shows the stops as dots only, so the
-   marker clears the counter on small phones. */
-@container (max-width: 540px) {
+   marker clears the counter on small phones. Thresholds are in rem (540 and 360 px at the default
+   size), so larger text switches to the compact forms too (T114, WCAG 1.4.4). */
+@container (max-width: 33.75rem) {
   .progress__stop:not(.is-current) .progress__label { display: none; }
   .progress__seg { width: 1rem; }
 }
-@container (max-width: 360px) {
+@container (max-width: 22.5rem) {
   .progress__label { display: none; }
   .progress { gap: 0.25rem; }
   .progress__seg { width: 0.6rem; }
@@ -393,7 +394,7 @@ h1 {
 }
 .legend__count { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
 /* A narrow legend (small phones) shrinks its swatches and lets the band names wrap (T103). */
-@container (max-width: 360px) {
+@container (max-width: 22.5rem) {
   .legend li.legend__row { grid-template-columns: 2.25rem minmax(0, 1fr) minmax(1.5rem, 0.8fr) auto; gap: 0.5rem; }
   .legend li.legend__row .swatch { width: 2.25rem; }
   .legend .swatch--clinic { margin: 0 0.675rem; }
@@ -458,6 +459,22 @@ h1 {
 .sources { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--text-primary); font-size: 0.9375rem; }
 .sources li { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
 .sources a { display: block; font-weight: 700; }
+/* The map as text (T113, FR-048): closed by default, so the method note stays short. */
+.method__data { margin-top: 3rem; max-width: 46rem; }
+.data-block { border-top: 2px solid var(--text-primary); }
+.data-block + .data-block { border-top-width: 1px; border-top-color: var(--rule); }
+.data-block summary { cursor: pointer; padding: 0.75rem 0; font-weight: 700; min-height: 24px; }
+.data-block summary:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+.data-table-wrap { overflow-x: auto; max-height: 32rem; overflow-y: auto; margin-bottom: 1rem; }
+.data-table-wrap:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+.data-table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.data-table caption { text-align: left; padding-bottom: 0.75rem; color: var(--text-secondary); }
+.data-table th, .data-table td { padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.data-table thead th { position: sticky; top: 0; background: var(--surface-1); border-bottom: 2px solid var(--text-primary); vertical-align: bottom; }
+.data-table .num { text-align: right; }
+.data-table tbody th { font-weight: 600; }
+.clinic-list { margin: 0 0 1rem; padding-left: 1.25rem; columns: 2 18rem; column-gap: 2rem; font-size: 0.9375rem; }
+.clinic-list li { break-inside: avoid; padding: 0.2rem 0; }
 .sources__meta { display: block; color: var(--text-secondary); }
 .attribution { font-size: 0.9375rem; }
 .noscript { max-width: var(--measure); margin: 2rem auto; padding: 0 1rem; }

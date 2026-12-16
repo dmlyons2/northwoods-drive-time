@@ -47,3 +47,28 @@ test("the layout fits windows from small phones to ultrawide", async ({ page }) 
   }
   expect(problems).toEqual([]);
 });
+
+// T114: WCAG 2.2 1.4.4 (text resized to 200%) and 1.4.12 (text spacing). Nothing that holds text
+// may clip it, and the page must not scroll sideways.
+test("text holds at 200% size and with WCAG text spacing", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-ready=true]");
+  await page.addStyleTag({ content: `
+    html { font-size: 200% !important; }
+    * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+    p { margin-bottom: 2em !important; }` });
+  await page.waitForTimeout(300);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(width, "no sideways scroll").toBeLessThanOrEqual(1);
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(
+    ".step p, .step h2, .method p, .method h2, .method h3, .first-screen h1, .finder label, .sign *, .legend *, .credits p")]
+    .filter((el) => {
+      if (!el.offsetParent || !el.textContent.trim() || el.closest(".visually-hidden")) return false;
+      const s = getComputedStyle(el);
+      const hides = (v) => v === "hidden" || v === "clip";
+      return (hides(s.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
+             (hides(s.overflowY) && el.scrollHeight > el.clientHeight + 1);
+    })
+    .map((el) => `${el.className || el.tagName}: ${el.textContent.trim().slice(0, 40)}`));
+  expect(clipped).toEqual([]);
+});

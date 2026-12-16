@@ -258,6 +258,19 @@ def build() -> dict:
     median65_state = weighted_median([(float(t["minutes"]), p65(t["geoid"])) for t in routed])
     median65_nw = weighted_median([(float(t["minutes"]), p65(t["geoid"])) for t in routed
                                    if origin_by[t["geoid"]]["county_name"] in kept])
+    # The map as a table, by county (T113, FR-048): aggregates only, like the rest of story.json.
+    by_county: dict[str, list[dict]] = {}
+    for t in routed:
+        by_county.setdefault(origin_by[t["geoid"]]["county_name"], []).append(t)
+    counties = []
+    for name in sorted(by_county):
+        ts = by_county[name]
+        c65 = sum(p65(t["geoid"]) for t in ts)
+        med = weighted_median([(float(t["minutes"]), p65(t["geoid"])) for t in ts])
+        g90 = sum(p65(t["geoid"]) for t in ts if t["band"] == "ge90")
+        counties.append({"county": name, "pop65": c65,
+                         "median65_minutes": None if med is None else round(med),
+                         "pop65_ge90": g90, "share65_ge90": round(100 * g90 / c65) if c65 else None})
     ge90_total65 = sum(r["pop65"] for r in ge90_by_county)
     leaders_share = round(100 * sum(r["pop65"] for r in ge90_by_county[:2]) / ge90_total65) if ge90_total65 else None
 
@@ -285,6 +298,7 @@ def build() -> dict:
              "median65_minutes_state": None if median65_state is None else round(median65_state),
              "median65_minutes_northwoods": None if median65_nw is None else round(median65_nw)},
         ],
+        "counties": counties if have65 else [],
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
         "no_population_drawn": no_people_drawn,
@@ -306,7 +320,8 @@ def build() -> dict:
                 "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
                 "in the state's network. The longest drives, 90 minutes or more, cluster in the "
                 f"Northwoods; {leaders_share}% of the people 65 and older in that band live in "
-                f"{' and '.join(leaders)} counties. {HEADLINE}"
+                f"{' and '.join(leaders)} counties. {HEADLINE} A table of drive times by county "
+                "is in the method section at the end of the page."
             ),
         },
     }

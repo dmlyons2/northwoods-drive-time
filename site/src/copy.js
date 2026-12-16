@@ -98,6 +98,13 @@ export function buildCopy(story) {
       "Find your Wisconsin city, village, or town to see its nearest memory clinic in the " +
       "Wisconsin Alzheimer's Institute network and the drive there. A general neurology clinic, " +
       "in Wisconsin or across the state line, may be closer.",
+    // The map as text (T113, FR-048). Counts come from story.json and the clinic layer.
+    county_link: "See drive times by county, and the clinics, as text",
+    county_summary: `Drive time by county (${(story.counties ?? []).length} counties)`,
+    county_caption:
+      "People 65 and older in each county, the median drive from where they live to the nearest " +
+      "memory clinic in the state's network, and the share who live 90 minutes or more away.",
+    clinic_summary: (n) => `Memory clinics on the map (${n})`,
     legend_counts: Object.fromEntries(Object.entries(b3.band_pop65 ?? {}).map(([b, n]) => [b, near(n)])),
     method: methodHtml(story, countyList, cal),
     ai_use:

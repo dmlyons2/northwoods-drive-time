@@ -144,6 +144,17 @@ def run_checks(strict: bool = True) -> list[str]:
         check("legend and stat sign agree", b3["band_pop65"]["ge90"] == b3["pop65_ge90"],
               f"{b3['band_pop65']['ge90']} vs {b3['pop65_ge90']}")
 
+    # 13. The county table adds up to the map (T113, FR-048): every county once, its people 65 and
+    #     older summing to the legend's total, and its 90-minute counts to the stat sign's.
+    if b3["pop65_ge90"] is not None:
+        counties = data["counties"]
+        check("county table has every county", len(counties) == 72 and len({c["county"] for c in counties}) == 72,
+              str(len(counties)))
+        check("county table sums to the legend", sum(c["pop65"] for c in counties) == sum(b3["band_pop65"].values()),
+              f"{sum(c['pop65'] for c in counties)} vs {sum(b3['band_pop65'].values())}")
+        check("county table sums to the stat sign", sum(c["pop65_ge90"] for c in counties) == b3["pop65_ge90"],
+              f"{sum(c['pop65_ge90'] for c in counties)} vs {b3['pop65_ge90']}")
+
     if data["beats"][2]["pop65_ge90"] is None:
         warnings.append("No 65+ counts yet (T006): beat three has no count of older adults.")
     # 12. Every finder place has its road route (FR-045, T107): the file names the place, starts

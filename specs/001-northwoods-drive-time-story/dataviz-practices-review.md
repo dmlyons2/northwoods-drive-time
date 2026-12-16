@@ -57,6 +57,17 @@ Ranked by how directly a guide calls for the change, then by effort. Effort assu
 | 6 | **Explain the band breaks in one sentence** in the method note: half-hour steps, with 60 minutes matching "within an hour" and 90 minutes defining the Northwoods. | Penn State: annotate why a break sits where it does. | 15 minutes, copy change |
 | 7 | **Consider step headings that state the finding**, such as "2 hours 4 minutes each way" for "The trip". | CMU: titles should state the story the chart tells. The headline already does; the step headings ("The trip", "From Madison", "The whole state") only name the topic. | 30 minutes, copy change |
 
+## Outcome (2026-12-15)
+
+Dave approved items 1, 2, 4, and 5. Built as T113 to T115 (see `tasks.md` and `a11y-check.md`).
+
+- **Item 2, changed:** the county table shipped; the CSV download did not. FR-020 and the
+  constitution's BTAA rule forbid data downloads on the page, so this review should not have
+  suggested one.
+- **Item 4, corrected:** the state outline already exists in every map step, so no outline was
+  added; the decision is recorded instead.
+- **Items 3, 6, and 7:** not built. Item 3 is T037, Dave's VoiceOver pass.
+
 ## Considered and not recommended
 
 - **All caps in sign eyebrows and the kicker.** Berkeley and Northeastern advise against all caps.

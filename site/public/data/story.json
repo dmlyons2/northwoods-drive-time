@@ -153,6 +153,512 @@
       "median65_minutes_northwoods": 108
     }
   ],
+  "counties": [
+    {
+      "county": "Adams",
+      "pop65": 5957,
+      "median65_minutes": 34,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Ashland",
+      "pop65": 3409,
+      "median65_minutes": 8,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Barron",
+      "pop65": 10631,
+      "median65_minutes": 14,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Bayfield",
+      "pop65": 4826,
+      "median65_minutes": 33,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Brown",
+      "pop65": 42279,
+      "median65_minutes": 13,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Buffalo",
+      "pop65": 2982,
+      "median65_minutes": 49,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Burnett",
+      "pop65": 4914,
+      "median65_minutes": 52,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Calumet",
+      "pop65": 8243,
+      "median65_minutes": 25,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Chippewa",
+      "pop65": 12644,
+      "median65_minutes": 25,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Clark",
+      "pop65": 6218,
+      "median65_minutes": 34,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Columbia",
+      "pop65": 11322,
+      "median65_minutes": 30,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Crawford",
+      "pop65": 3871,
+      "median65_minutes": 64,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Dane",
+      "pop65": 82453,
+      "median65_minutes": 13,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Dodge",
+      "pop65": 16949,
+      "median65_minutes": 37,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Door",
+      "pop65": 9484,
+      "median65_minutes": 20,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Douglas",
+      "pop65": 8810,
+      "median65_minutes": 68,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Dunn",
+      "pop65": 7484,
+      "median65_minutes": 28,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Eau Claire",
+      "pop65": 17894,
+      "median65_minutes": 9,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Florence",
+      "pop65": 1310,
+      "median65_minutes": 118,
+      "pop65_ge90": 1310,
+      "share65_ge90": 100
+    },
+    {
+      "county": "Fond du Lac",
+      "pop65": 19979,
+      "median65_minutes": 40,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Forest",
+      "pop65": 2380,
+      "median65_minutes": 123,
+      "pop65_ge90": 2380,
+      "share65_ge90": 100
+    },
+    {
+      "county": "Grant",
+      "pop65": 9684,
+      "median65_minutes": 24,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Green",
+      "pop65": 7463,
+      "median65_minutes": 14,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Green Lake",
+      "pop65": 4487,
+      "median65_minutes": 61,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Iowa",
+      "pop65": 4755,
+      "median65_minutes": 32,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Iron",
+      "pop65": 1955,
+      "median65_minutes": 47,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Jackson",
+      "pop65": 4172,
+      "median65_minutes": 52,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Jefferson",
+      "pop65": 15172,
+      "median65_minutes": 28,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Juneau",
+      "pop65": 5654,
+      "median65_minutes": 16,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Kenosha",
+      "pop65": 25713,
+      "median65_minutes": 40,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Kewaunee",
+      "pop65": 4245,
+      "median65_minutes": 33,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "La Crosse",
+      "pop65": 21103,
+      "median65_minutes": 14,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Lafayette",
+      "pop65": 3114,
+      "median65_minutes": 29,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Langlade",
+      "pop65": 4906,
+      "median65_minutes": 92,
+      "pop65_ge90": 4906,
+      "share65_ge90": 100
+    },
+    {
+      "county": "Lincoln",
+      "pop65": 6714,
+      "median65_minutes": 74,
+      "pop65_ge90": 1319,
+      "share65_ge90": 20
+    },
+    {
+      "county": "Manitowoc",
+      "pop65": 17424,
+      "median65_minutes": 8,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Marathon",
+      "pop65": 25538,
+      "median65_minutes": 56,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Marinette",
+      "pop65": 10537,
+      "median65_minutes": 83,
+      "pop65_ge90": 4437,
+      "share65_ge90": 42
+    },
+    {
+      "county": "Marquette",
+      "pop65": 3982,
+      "median65_minutes": 51,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Menominee",
+      "pop65": 661,
+      "median65_minutes": 59,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Milwaukee",
+      "pop65": 134553,
+      "median65_minutes": 10,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Monroe",
+      "pop65": 8326,
+      "median65_minutes": 33,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Oconto",
+      "pop65": 8377,
+      "median65_minutes": 40,
+      "pop65_ge90": 1353,
+      "share65_ge90": 16
+    },
+    {
+      "county": "Oneida",
+      "pop65": 10646,
+      "median65_minutes": 107,
+      "pop65_ge90": 10646,
+      "share65_ge90": 100
+    },
+    {
+      "county": "Outagamie",
+      "pop65": 29902,
+      "median65_minutes": 12,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Ozaukee",
+      "pop65": 19214,
+      "median65_minutes": 25,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Pepin",
+      "pop65": 1671,
+      "median65_minutes": 59,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Pierce",
+      "pop65": 6735,
+      "median65_minutes": 62,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Polk",
+      "pop65": 9984,
+      "median65_minutes": 21,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Portage",
+      "pop65": 12652,
+      "median65_minutes": 48,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Price",
+      "pop65": 3922,
+      "median65_minutes": 82,
+      "pop65_ge90": 1175,
+      "share65_ge90": 30
+    },
+    {
+      "county": "Racine",
+      "pop65": 34757,
+      "median65_minutes": 32,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Richland",
+      "pop65": 4048,
+      "median65_minutes": 6,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Rock",
+      "pop65": 28834,
+      "median65_minutes": 39,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Rusk",
+      "pop65": 3670,
+      "median65_minutes": 43,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Sauk",
+      "pop65": 13022,
+      "median65_minutes": 22,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Sawyer",
+      "pop65": 5181,
+      "median65_minutes": 59,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Shawano",
+      "pop65": 8954,
+      "median65_minutes": 48,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Sheboygan",
+      "pop65": 22246,
+      "median65_minutes": 33,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "St. Croix",
+      "pop65": 14375,
+      "median65_minutes": 46,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Taylor",
+      "pop65": 3849,
+      "median65_minutes": 50,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Trempealeau",
+      "pop65": 5664,
+      "median65_minutes": 33,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Vernon",
+      "pop65": 6380,
+      "median65_minutes": 34,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Vilas",
+      "pop65": 7762,
+      "median65_minutes": 106,
+      "pop65_ge90": 6888,
+      "share65_ge90": 89
+    },
+    {
+      "county": "Walworth",
+      "pop65": 20068,
+      "median65_minutes": 43,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Washburn",
+      "pop65": 4784,
+      "median65_minutes": 32,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Washington",
+      "pop65": 26184,
+      "median65_minutes": 26,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Waukesha",
+      "pop65": 79964,
+      "median65_minutes": 12,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Waupaca",
+      "pop65": 11572,
+      "median65_minutes": 35,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Waushara",
+      "pop65": 6121,
+      "median65_minutes": 57,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Winnebago",
+      "pop65": 29217,
+      "median65_minutes": 18,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    },
+    {
+      "county": "Wood",
+      "pop65": 16065,
+      "median65_minutes": 44,
+      "pop65_ge90": 0,
+      "share65_ge90": 0
+    }
+  ],
   "unroutable_tracts": 0,
   "no_population_tracts": 16,
   "no_population_drawn": 2,
@@ -160,7 +666,7 @@
     "first_screen": "In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. The drive from near Crandon, Forest County, to the nearest network memory clinic, in Green Bay, takes about 2 hours 4 minutes.",
     "beat1": "Map of a route from near Crandon, Forest County, to Prevea Health Clinic in Green Bay. The drive takes about 2 hours 4 minutes.",
     "beat2": "Map comparing two trips. From downtown Madison, the nearest network memory clinic is about 3 minutes away. From near Crandon, Forest County, it is about 2 hours 4 minutes.",
-    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the Northwoods; 51% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away."
+    "beat3": "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic in the state's network. The longest drives, 90 minutes or more, cluster in the Northwoods; 51% of the people 65 and older in that band live in Oneida and Vilas counties. In Wisconsin's Northwoods, the nearest memory clinic in the state's network is close to two hours away. A table of drive times by county is in the method section at the end of the page."
   },
   "places": {
     "count": 1909,

@@ -137,6 +137,27 @@ Not yet run. Needs a person listening: Dave.
   race step, with Madison marked "arrived".
 - **Not done:** VoiceOver (T037).
 
+## Map as text, text resize, and band contrast (T113 to T115, 2026-12-15)
+
+From the review against university guides (`dataviz-practices-review.md`).
+
+- **Clinic names and a table (T113, FR-048):** clinic names showed only on mouse hover, and the
+  map is hidden from screen readers. The page now lists all 31 clinics and a 72-county table
+  under "The map as text". The build checks the table: its people 65 and older sum to the
+  legend's total and its 90-minute counts to the stat sign's.
+- **Text resize and spacing (T114):** at double text size with WCAG 1.4.12 spacing, the progress
+  marker ran 124 px past a 1366 px screen. Its container queries now use rem. The new test passes
+  at laptop and phone sizes: no sideways scroll, no clipped text.
+- **Band contrast (T115):** UW-Madison's complex images guidance asks 3:1 for chart marks such as
+  bars and lines. Neighboring bands measure 1.61, 2.25, and 2.37 to 1, and the lightest band
+  against the page measures 1.12 to 1 (computed from the band colors in `site/styles.css`). A
+  four-class, one-hue ramp cannot reach 3:1 between every pair while staying light to dark.
+  Decision: keep the ramp. Color is never the only cue: the state outline (1.4 px, text color)
+  edges the lightest band against the page, every band has a text label and a count in the
+  legend, the step text states the finding, the finder gives each place's band in words, and the
+  county table gives the same figures as text.
+- **Checks:** strict build passed; `pytest` 18 passed; `npm run check` 40 passed, 2 skipped.
+
 ## Deploy of the adaptive layout work (2026-12-15)
 
 - **Deploy:** main at 548fcea, Pages run 49574146322, success.

@@ -13,6 +13,7 @@ import { createFinder } from "./finder.js";
 import { BAND_LABELS, createStoryMap, drawLocator } from "./map.js";
 import { createProgress } from "./progress.js";
 import { compareSign, guideSign, mount, statSign } from "./sign.js";
+import { feature } from "topojson-client";
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 
@@ -50,6 +51,39 @@ function bindText(copy) {
     if (copy[key] != null) el.innerHTML = copy[key];
   }
 }
+
+// The map as text (T113, FR-048): the county table from story.json, and the clinics on the map
+// in a list, since their names otherwise show only on hover.
+function renderCountyTable(counties) {
+  const body = document.querySelector("#county-table tbody");
+  body.replaceChildren(...counties.map((c) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = c.county;
+    const cells = [c.pop65.toLocaleString("en-US"), c.median65_minutes == null ? "" : formatMinutes(c.median65_minutes),
+      c.share65_ge90 == null ? "" : `${c.share65_ge90}%`];
+    tr.append(th, ...cells.map((v) => { const td = document.createElement("td"); td.className = "num"; td.textContent = v; return td; }));
+    return tr;
+  }));
+}
+
+function renderClinicList(context, copy) {
+  const clinics = feature(context, context.objects.clinics).features.map((f) => f.properties)
+    .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+  document.querySelector('[data-bind="clinic_summary"]').textContent = copy.clinic_summary(clinics.length);
+  document.getElementById("clinic-list").replaceChildren(...clinics.map((c) => {
+    const li = document.createElement("li");
+    li.textContent = `${c.city}: ${c.name}`;
+    return li;
+  }));
+}
+
+// A link to a closed section opens it, so the reader lands on the content, not a summary line.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-open]");
+  if (a) document.getElementById(a.dataset.open).open = true;
+});
 
 // Each source: its linked name, then publisher, vintage, and retrieval date (handoff 5.5).
 function renderSources(sources) {
@@ -120,6 +154,8 @@ async function main() {
   bindText(copy);
   boldFirstSentence(document.querySelector(".composite-label"));
   renderSources(sources);
+  renderCountyTable(story.counties ?? []);
+  renderClinicList(context, copy);
 
   mount(document.getElementById("sign-hero"), guideSign(copy.hero_sign));
   drawLocator(document.getElementById("locator"), context, story.northwoods_counties);

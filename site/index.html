@@ -68,6 +68,7 @@
             <div class="sign-slot" id="sign-stat"></div>
             <div class="legend" id="legend"></div>
             <p class="step__note" data-bind="network_note"></p>
+            <p class="step__note"><a href="#data" data-open="county-details" data-bind="county_link"></a></p>
             <p class="visually-hidden" data-bind="alt_beat3"></p>
           </article>
           <article class="step step--finder" data-step="4" aria-labelledby="finder-title">
@@ -120,6 +121,31 @@
             <h3 id="sources-title">Sources</h3>
             <ul class="sources" id="sources" aria-labelledby="sources-title"></ul>
           </div>
+        </div>
+        <!-- T113 (FR-048): the map's content as text, for readers who cannot see or hover it. -->
+        <div class="method__data" id="data">
+          <h3 id="data-title">The map as text</h3>
+          <details class="data-block" id="county-details">
+            <summary data-bind="county_summary"></summary>
+            <div class="data-table-wrap" tabindex="0" role="region" aria-labelledby="county-caption">
+              <table class="data-table" id="county-table">
+                <caption id="county-caption" data-bind="county_caption"></caption>
+                <thead>
+                  <tr>
+                    <th scope="col">County</th>
+                    <th scope="col" class="num">People 65 and older</th>
+                    <th scope="col" class="num">Median drive</th>
+                    <th scope="col" class="num">90 minutes or more</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="data-block" id="clinic-details">
+            <summary data-bind="clinic_summary"></summary>
+            <ul class="clinic-list" id="clinic-list"></ul>
+          </details>
         </div>
       </section>
     </main>

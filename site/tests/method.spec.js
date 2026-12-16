@@ -24,3 +24,24 @@ test("method and sources are complete", async ({ page }) => {
   await expect(method).toContainText(`the other ${left} lie past the shoreline`);
   await expect(page.locator("a[download], button:has-text('Download'), a:has-text('Download')")).toHaveCount(0);
 });
+
+// T113 (FR-048): the map as text. The county table matches story.json, the clinic list names
+// every clinic on the map, and the link in the state step opens the table.
+test("the county table and clinic list carry the map's content", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-ready=true]");
+  const story = await (await page.request.get("/data/story.json")).json();
+  const rows = page.locator("#county-table tbody tr");
+  await expect(rows).toHaveCount(72);
+  const forest = story.counties.find((c) => c.county === "Forest");
+  const row = page.locator("#county-table tbody tr", { has: page.locator("th", { hasText: /^Forest$/ }) });
+  await expect(row.locator("td").nth(0)).toHaveText(forest.pop65.toLocaleString("en-US"));
+  await expect(row.locator("td").nth(2)).toHaveText(`${forest.share65_ge90}%`);
+  expect(story.counties.reduce((s, c) => s + c.pop65, 0))
+    .toBe(Object.values(story.beats[2].band_pop65).reduce((s, n) => s + n, 0));
+  await expect(page.locator("#clinic-list li")).toHaveCount(31);
+  await expect(page.locator("#clinic-details summary")).toHaveText("Memory clinics on the map (31)");
+  await expect(page.locator("#county-details")).not.toHaveAttribute("open", "");
+  await page.locator('a[data-open="county-details"]').evaluate((a) => a.click());
+  await expect(page.locator("#county-details")).toHaveAttribute("open", "");
+});

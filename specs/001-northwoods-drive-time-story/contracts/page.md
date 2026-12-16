@@ -63,7 +63,7 @@ The finder intro says a general neurology clinic, in Wisconsin or across the sta
 
 ## Method, sources, credits (FR-009, FR-011, FR-013, FR-014)
 
-After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. The credits also name the libraries the page ships (D3, TopoJSON, Scrollama, GSAP) and its typeface (Overpass), and link to `licenses.txt`, which the build writes from each bundled dependency's license (T109). No recommendations or need rankings appear anywhere.
+After beat three, in this order: a plain-language method note, the sources list from `sources.json`, the OpenStreetMap attribution, the AI-use statement, and author credits. The credits also name the libraries the page ships (D3, TopoJSON, Scrollama, GSAP) and its typeface (Overpass), and link to `licenses.txt`, which the build writes from each bundled dependency's license (T109). After the sources, "The map as text" holds two closed disclosure sections: a table of drive time by county from `story.json` `counties`, and the list of memory clinics on the map. A link at the end of the state step opens the table (T113, FR-048). Neither section offers a download (FR-020). No recommendations or need rankings appear anywhere.
 
 ## Not on the page (FR-009, FR-020)
 
