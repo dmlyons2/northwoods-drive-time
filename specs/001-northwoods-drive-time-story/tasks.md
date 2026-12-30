@@ -115,7 +115,7 @@ Two parts per [plan.md](plan.md): `pipeline/` (Python, owns every number) and `s
 - [X] T034 [US3] Make every step and link keyboard reachable with visible focus, and add a skip link to the method and sources, in `site/index.html` and `site/styles.css` (FR-018)
 - [X] T035 [US3] Write `site/tests/a11y.spec.js` with Playwright and axe-core: no WCAG 2.2 AA violations, and with reduced motion emulated, beats show end states with no animation
 - [X] T036 [P] [US3] Write `site/scripts/check-palette.js` to check band and text colors for WCAG 2.2 AA contrast and for distinguishability under common color-vision deficiencies, and wire it into `npm run check` (FR-017)
-- [ ] T037 [US3] Run the manual keyboard, VoiceOver, and reduced-motion passes from quickstart step 3 and record results in `specs/001-northwoods-drive-time-story/a11y-check.md`
+- [X] T037 [US3] Run the manual keyboard, VoiceOver, and reduced-motion passes from quickstart step 3 and record results in `specs/001-northwoods-drive-time-story/a11y-check.md`. Dave ran the VoiceOver pass on 2026-12-30, with two fixes (162a2bb, e27ef0c); the keyboard and reduced-motion passes were scripted
 
 **Checkpoint**: Every beat's finding is reachable without sight, without a mouse, and without motion.
 

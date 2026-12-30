@@ -59,4 +59,4 @@ The piece shows the gap. It does not say where new clinics should go.
 | 1,909 places in the finder | `story.json` `places.count`: 1909 |
 | Checked against Google Maps on 22 trips | `story.json` `calibration.check_trips`: 22 |
 | 62% in four Northwoods counties | `story.json` `counties` `pop65_ge90` for Florence, Forest, Oneida, and Vilas: 21,224 of 34,414 |
-| Keyboard, reduced motion, text descriptions, county table | `a11y-check.md` and the Playwright tests; no claim that a screen reader was tested by a person (VoiceOver pass is T037) |
+| Keyboard, reduced motion, text descriptions, county table | `a11y-check.md` and the Playwright tests; Dave ran the VoiceOver pass on 2026-12-30 (T037) |

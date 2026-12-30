@@ -69,7 +69,17 @@ T048.
 
 ### VoiceOver (FR-016)
 
-Not yet run. Needs a person listening: Dave.
+- **Date:** 2026-12-30
+- **How:** Dave listened to the page with VoiceOver on his Mac.
+- **Result:** Pass, after two fixes. Dave reported that the finished pass went well.
+- **Fixed in 162a2bb:** in the state map's legend, the end of each count ran into the next drive
+  time ("637,200 30 to under 60 minutes"). Each row is now one sentence. Dave heard the fix.
+- **Fixed in e27ef0c:** "2 hours 4 minutes" came up six times before the state map, and the Madison
+  step did not sound like a comparison. The time now comes up three times, the first sign is one
+  sentence, and the step is headed "Compared with Madison". VoiceOver skips the sign in that step
+  because the paragraph beside it gives both times.
+- **Kept:** "Skip to method and sources" is read first, so people can jump past the story.
+- **Tests:** `npm run check` passed 40, 2 skipped, run by Dave before the second deploy.
 
 ## Recheck after the road sign restyle (T073)
 
