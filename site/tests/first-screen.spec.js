@@ -21,5 +21,9 @@ test("headline, sign, and locator are visible without scrolling", async ({ page 
   await expect(page.locator("#sign-hero .sign__place")).toHaveText(b1.clinic_city);
   await expect(page.locator("#sign-hero .sign__time")).toContainText(formatMinutes(b1.minutes));
   // Read aloud in words, not "hr" and "min" (FR-016).
-  await expect(page.locator("#sign-hero .sign__time .visually-hidden")).toHaveText(spokenMinutes(b1.minutes));
+  // Screen readers get the whole sign as one sentence, so the drive time is read once (T037).
+  const spoken = page.locator("#sign-hero .sign > .visually-hidden");
+  await expect(spoken).toHaveCount(1);
+  await expect(spoken).toContainText(`${b1.clinic_city}, ${spokenMinutes(b1.minutes)} by car from ${b1.origin_label}`);
+  await expect(page.locator("#sign-hero .sign__inner")).toHaveAttribute("aria-hidden", "true");
 });

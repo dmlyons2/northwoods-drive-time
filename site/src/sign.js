@@ -1,6 +1,6 @@
-// Highway-style guide signs (T064, handoff section 4). Signs are real text in reading order;
-// only the arrow and the divider are hidden from screen readers. Drive times read aloud in
-// words ("2 hours 2 minutes"), while the sign shows "2 hr 02 min".
+// Highway-style guide signs (T064, handoff section 4). Screen readers get the guide sign as one
+// sentence, with the drive time in words ("2 hours 2 minutes") where the sign shows "2 hr 02 min".
+// The comparison sign repeats the step text beside it, so index.html hides it from them (T037).
 import { formatMinutes, spokenMinutes } from "./format.js";
 
 const ARROW =
@@ -51,6 +51,9 @@ export function guideSign({ eyebrow, place, minutes, from, size = "" }) {
     fromEl.textContent = from;
   }
   inner.append(fromEl);
+  inner.setAttribute("aria-hidden", "true");
+  const fromText = Array.isArray(from) ? from[0] : from;
+  outer.prepend(el("p", "visually-hidden", `${eyebrow}: ${place}, ${spokenMinutes(minutes)} ${fromText}.`));
   return outer;
 }
 

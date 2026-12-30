@@ -38,8 +38,9 @@ export function buildCopy(story) {
       "the drive twice.",
     alt_beat1: story.alt_text.beat1,
     beat2_text:
-      `From ${b2.origin_label}, the nearest memory clinic is about ${spokenMinutes(b2.minutes)} ` +
-      `away. From ${b1.origin_label}, it is about ${spokenMinutes(b1.minutes)}.` +
+      `Compare that drive with one in Madison. The family ${shortPlace(b1.origin_label)} drives about ` +
+      `${spokenMinutes(b1.minutes)} to the nearest network memory clinic. From ` +
+      `${b2.origin_label}, the drive is about ${spokenMinutes(b2.minutes)}.` +
       (b3.median65_minutes_state != null && b3.median65_minutes_northwoods != null
         ? ` Half of Wisconsinites 65 and older live within about ` +
           `${spokenMinutes(b3.median65_minutes_state)} of a network memory clinic. In ` +

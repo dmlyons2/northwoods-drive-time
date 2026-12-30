@@ -302,19 +302,19 @@ def build() -> dict:
         "unroutable_tracts": sum(1 for t in trips if t["unroutable"] == "true"),
         "no_population_tracts": no_people,
         "no_population_drawn": no_people_drawn,
+        # The step text beside each trip map gives the drive times, so these two descriptions
+        # leave them out; screen readers heard the same time in nearly every section (T037).
         "alt_text": {
             "first_screen": (
                 f"{HEADLINE} The drive from {BEAT1_LABEL}, to the nearest network memory clinic, "
                 f"in {c1['city']}, takes about {hours_minutes(beat1['minutes'])}."
             ),
             "beat1": (
-                f"Map of a route from {BEAT1_LABEL}, to {c1['name']} in {c1['city']}. "
-                f"The drive takes about {hours_minutes(beat1['minutes'])}."
+                f"Map of the long drive from {BEAT1_LABEL}, to {c1['name']} in {c1['city']}."
             ),
             "beat2": (
-                f"Map comparing two trips. From {BEAT2_LABEL}, the nearest network memory clinic is "
-                f"about {hours_minutes(beat2['minutes'])} away. From {BEAT1_LABEL}, it is about "
-                f"{hours_minutes(beat1['minutes'])}."
+                f"Map comparing the two drives: a long one from {BEAT1_LABEL}, to {c1['city']}, "
+                f"and a very short one from {BEAT2_LABEL} to a clinic in {c2['city']}."
             ),
             "beat3": (
                 "Map of Wisconsin census tracts shaded by drive time to the nearest memory clinic "
