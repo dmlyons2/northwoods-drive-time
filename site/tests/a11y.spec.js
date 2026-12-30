@@ -85,6 +85,12 @@ test("animated numbers are hidden from screen readers and carry their final valu
   // T105: the number and its sentence are one paragraph, read together, not a lone large number.
   await expect(page.locator("#sign-stat p")).toHaveCount(1);
   await expect(page.locator("#sign-stat")).toMatchAriaSnapshot("- paragraph: /\\d{1,3}(,\\d{3})* people .*/");
+  // Each legend row reads as one sentence, so a count never runs into the next band's label (T037).
+  const rows = page.locator("#legend .legend__row");
+  await expect(rows).toHaveCount(4);
+  for (const row of await rows.all()) {
+    await expect(row).toMatchAriaSnapshot("- listitem: /^(Under|\\d+) .*minutes.* \\d{1,3}(,\\d{3})* people 65 and older\\.$/");
+  }
 });
 
 // T040: the credits name the libraries, and licenses.txt ships with each bundled library's license.

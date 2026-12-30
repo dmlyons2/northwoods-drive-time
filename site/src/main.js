@@ -118,18 +118,22 @@ function boldFirstSentence(el) {
 function renderLegend(el, story, counts) {
   const pop = story.beats[2].band_pop65;
   const max = pop ? Math.max(...Object.values(pop)) : 0;
-  // The visible count may count up (FR-036); screen readers get the final count only.
+  // The visible count may count up (FR-036). Screen readers get each row as one sentence with the
+  // final count: as separate pieces, VoiceOver ran the end of one count into the next band's label.
   const bar = (band) => pop
     ? `<span class="legend__bar" style="--w:${Math.max(2, (100 * pop[band]) / max).toFixed(1)}%"></span>` +
-      `<span class="legend__count" aria-hidden="true" data-value="${pop[band]}">${counts[band]}</span>` +
-      `<span class="visually-hidden">${counts[band]}</span>`
+      `<span class="legend__count" aria-hidden="true" data-value="${pop[band]}">${counts[band]}</span>`
     : "";
+  const label = (band, text) => pop
+    ? `<span class="visually-hidden">${text}: ${counts[band]} people 65 and older.</span>` +
+      `<span class="legend__label" aria-hidden="true">${text}</span>`
+    : `<span class="legend__label">${text}</span>`;
   el.innerHTML =
     '<p class="legend__title">Drive to the nearest memory clinic' +
     (pop ? '<span class="legend__unit">People 65 and older</span>' : "") + "</p><ul>" +
     Object.entries(BAND_LABELS)
       .map(([band, text]) => `<li class="legend__row"><span class="swatch" style="background:var(--band-${band})"></span>` +
-        `<span class="legend__label">${text}</span>${bar(band)}</li>`)
+        `${label(band, text)}${bar(band)}</li>`)
       .join("") +
     '<li><span class="swatch swatch--clinic"></span><span class="legend__label">Memory clinic in the Wisconsin Alzheimer\'s Institute network, open to the public</span></li></ul>';
 }
